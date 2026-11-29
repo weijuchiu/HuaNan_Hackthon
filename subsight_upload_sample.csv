@@ -1,0 +1,16 @@
+txn_id,account_id,txn_date,posted_date,amount_twd,raw_description,orig_amount,orig_currency,channel,is_refund
+UP-NET-01,card_a,2026-08-05,2026-08-05,390,NETFLIX.COM,,,card,false
+UP-NEWS-01,card_b,2026-08-12,2026-08-12,99,○○日報 數位版,,,card,false
+UP-NOT-01,card_a,2026-08-18,2026-08-18,270,NOTION LABS INC SAN FRAN,8,USD,card,false
+UP-NET-02,card_a,2026-09-05,2026-09-07,390,NETFLIX.COM,,,card,false
+UP-NEWS-02,card_b,2026-09-12,2026-09-12,99,○○日報 數位版,,,card,false
+UP-NOT-02,card_a,2026-09-18,2026-09-18,273,NOTION LABS INC SAN FRAN,8,USD,card,false
+UP-NET-03,card_a,2026-10-05,2026-10-05,390,NETFLIX.COM,,,card,false
+UP-NEWS-03,card_b,2026-10-12,2026-10-12,99,○○日報 數位版,,,card,false
+UP-NOT-03,card_a,2026-10-18,2026-10-18,350,NOTION LABS INC SAN FRAN,10,USD,card,false
+UP-NET-04,card_a,2026-11-05,2026-11-06,390,NETFLIX.COM,,,card,false
+UP-MINI-01,card_a,2026-11-06,2026-11-06,19,ORBIT STORE,,,card,false
+UP-MINI-02,card_a,2026-11-06,2026-11-06,22,ORBIT STORE,,,card,false
+UP-MINI-03,card_a,2026-11-06,2026-11-06,29,ORBIT STORE,,,card,false
+UP-TYPO-01,card_a,2026-11-06,2026-11-06,390,NETFLX.COM,,,card,false
+UP-TEL-01,card_b,2026-11-06,2026-11-06,49,電信代收 商家未詳,,,card,false

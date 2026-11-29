@@ -1,0 +1,141 @@
+{
+  "synthetic": true,
+  "cancellation_cases": [
+    {
+      "case": "post_cancellation_charge",
+      "transaction_date": "2026-12-06",
+      "posting_date": "2026-12-07",
+      "existing_status": "active",
+      "existing_verdict": "keep",
+      "existing_flags": [],
+      "existing_has_dispute_evidence": false,
+      "posting_date_only_alert": true,
+      "research_decision": "prepare_dispute_evidence",
+      "evidence": {
+        "synthetic": true,
+        "status": "candidate_for_user_review",
+        "finding": "Matching charge transaction date is after the recorded cancellation effective date.",
+        "cancellation": {
+          "receipt_id": "SYN-NFLX-CANCEL-001",
+          "service": "Netflix",
+          "account_id": "card_a",
+          "confirmed_on": "2026-12-02",
+          "effective_at": "2026-12-05T12:00:00+08:00",
+          "status": "confirmed",
+          "excerpt": "Synthetic merchant confirmation: recurring billing will end on 2026-12-05 at 12:00 Asia/Taipei."
+        },
+        "charge": {
+          "txn_id": "SYN-NFLX-POST-001",
+          "service": "Netflix",
+          "source_id": "SOURCE_01",
+          "amount_twd": 390,
+          "merchant_descriptor": "NETFLIX.COM",
+          "transaction_date": "2026-12-06",
+          "posting_date": "2026-12-07"
+        },
+        "review_required": [
+          "Verify the original confirmation and that it applies to this subscription and card.",
+          "Check for later refunds or reactivation. This fixture does not supply that evidence."
+        ],
+        "prior_charge_reference": [
+          {
+            "txn_id": "T00241",
+            "date": "2026-11-05",
+            "amount_twd": 390
+          }
+        ]
+      }
+    },
+    {
+      "case": "pre_cancellation_late_posting",
+      "transaction_date": "2026-12-04",
+      "posting_date": "2026-12-07",
+      "existing_status": "active",
+      "existing_verdict": "keep",
+      "existing_flags": [],
+      "existing_has_dispute_evidence": false,
+      "posting_date_only_alert": true,
+      "research_decision": "pre_cancellation_transaction",
+      "evidence": null
+    },
+    {
+      "case": "same_day_without_transaction_time",
+      "transaction_date": "2026-12-05",
+      "posting_date": "2026-12-07",
+      "existing_status": "active",
+      "existing_verdict": "keep",
+      "existing_flags": [],
+      "existing_has_dispute_evidence": false,
+      "posting_date_only_alert": true,
+      "research_decision": "confirm_transaction_time",
+      "evidence": null
+    },
+    {
+      "case": "no_merchant_confirmation",
+      "transaction_date": "2026-12-06",
+      "posting_date": "2026-12-07",
+      "existing_status": "active",
+      "existing_verdict": "keep",
+      "existing_flags": [],
+      "existing_has_dispute_evidence": false,
+      "posting_date_only_alert": false,
+      "research_decision": "request_cancellation_receipt",
+      "evidence": null
+    }
+  ],
+  "existing_controls": [
+    {
+      "service": "○○日報數位版",
+      "flag": "promo_ending",
+      "existing_verdict": "review",
+      "research_route": "scheduled_price_change",
+      "evidence_txn_ids": [
+        "T00030",
+        "T00101",
+        "T00162"
+      ]
+    },
+    {
+      "service": "Notion",
+      "flag": "price_up",
+      "existing_verdict": "review",
+      "research_route": "confirm_price_terms",
+      "evidence_txn_ids": [
+        "T00112",
+        "T00173"
+      ]
+    },
+    {
+      "service": "Canva Pro",
+      "flag": "trial_to_paid",
+      "existing_verdict": "review",
+      "research_route": "confirm_trial_terms",
+      "evidence_txn_ids": [
+        "T00117",
+        "T00177"
+      ]
+    },
+    {
+      "service": "Disney+",
+      "flag": "duplicate_charge",
+      "existing_verdict": "review",
+      "research_route": "review_historical_duplicate",
+      "evidence_txn_ids": [
+        "T00155",
+        "T00156"
+      ]
+    }
+  ],
+  "annual_confirmation": {
+    "deadline": "2026-11-18",
+    "candidate": "Switch Online",
+    "evidence_txn_ids": [
+      "T00002"
+    ],
+    "with_renewal_twd": 2446.0,
+    "without_renewal_twd": 1766.0,
+    "ask_at_2000": true,
+    "ask_at_2500": false,
+    "observed_at_90_days": false
+  }
+}

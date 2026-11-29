@@ -1,0 +1,50 @@
+{
+  "synthetic": true,
+  "as_of": "2026-12-07",
+  "cancellation": {
+    "receipt_id": "SYN-NFLX-CANCEL-001",
+    "service": "Netflix",
+    "account_id": "card_a",
+    "confirmed_on": "2026-12-02",
+    "effective_at": "2026-12-05T12:00:00+08:00",
+    "status": "confirmed",
+    "excerpt": "Synthetic merchant confirmation: recurring billing will end on 2026-12-05 at 12:00 Asia/Taipei."
+  },
+  "transaction_template": {
+    "account_id": "card_a",
+    "posted_date": "2026-12-07",
+    "amount_twd": "390",
+    "raw_description": "NETFLIX.COM",
+    "merchant_code": "4899",
+    "channel": "card",
+    "is_refund": "false",
+    "source": "synthetic_research"
+  },
+  "cases": [
+    {
+      "id": "post_cancellation_charge",
+      "txn_id": "SYN-NFLX-POST-001",
+      "txn_date": "2026-12-06",
+      "expected": "prepare_dispute_evidence"
+    },
+    {
+      "id": "pre_cancellation_late_posting",
+      "txn_id": "SYN-NFLX-PRE-001",
+      "txn_date": "2026-12-04",
+      "expected": "pre_cancellation_transaction"
+    },
+    {
+      "id": "same_day_without_transaction_time",
+      "txn_id": "SYN-NFLX-SAME-001",
+      "txn_date": "2026-12-05",
+      "expected": "confirm_transaction_time"
+    },
+    {
+      "id": "no_merchant_confirmation",
+      "txn_id": "SYN-NFLX-NOPROOF-001",
+      "txn_date": "2026-12-06",
+      "has_receipt": false,
+      "expected": "request_cancellation_receipt"
+    }
+  ]
+}

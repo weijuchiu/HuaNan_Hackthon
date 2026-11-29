@@ -1,0 +1,4 @@
+﻿account_id,type,display_name,issuer,benefit_id
+card_a,credit_card,信用卡 A（尾號 1234）,,
+card_b,credit_card,信用卡 B（尾號 5678）,,
+bank_main,bank_account,扣款帳戶（尾號 9012）,,

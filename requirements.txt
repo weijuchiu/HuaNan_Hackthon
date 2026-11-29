@@ -1,0 +1,3 @@
+# The transaction engine and other UI features work without third-party packages.
+# Required for local extraction of text-based PDF contracts.
+pypdf>=6.21,<8

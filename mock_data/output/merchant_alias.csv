@@ -1,0 +1,39 @@
+﻿pattern,canonical_name,category,is_subscription_hint,source
+NETFLIX,Netflix,影音串流,True,manual
+DISNEYPLUS|DISNEY\+,Disney+,影音串流,True,manual
+MYVIDEO,myVideo,影音串流,True,manual
+SPOTIFY,Spotify,音樂,True,manual
+YouTubePremium|YouTube Premium,YouTube Premium,音樂,True,manual
+APPLE\.COM/BILL,iCloud+,雲端,True,manual
+NOTION LABS,Notion,SaaS,True,manual
+CANVA,Canva Pro,SaaS,True,manual
+世界○○健身,○○健身房月費,運動,True,manual
+FOODPANDA PRO,foodpanda pro,外送會員,True,manual
+○○日報,○○日報數位版,新聞,True,manual
+NINTENDO,Switch Online,遊戲,True,manual
+○○電信,○○電信月租,電信,True,manual
+○○人壽,○○人壽醫療險,保險,True,manual
+○○基金會,○○基金會定期捐款,捐款,True,manual
+轉帳\s*房租|房租,房租,房租,False,manual
+悠遊卡自動加值,悠遊卡自動加值,交通儲值,False,manual
+○○小吃店,○○小吃店,餐飲,False,manual
+FOODPANDA(?!\s*PRO),FOODPANDA（一般訂單，非 PRO）,外送訂單,False,manual
+MOMO購物\s*退款,MOMO 退款,網購,False,manual
+超商代收,超商代收,超商,False,manual
+7-ELEVEN,7-ELEVEN,超商,False,manual
+全家,全家,超商,False,manual
+○○便利店,○○便利店,超商,False,manual
+○○牛肉麵,○○牛肉麵,餐飲,False,manual
+○○便當,○○便當,餐飲,False,manual
+○○咖啡,○○咖啡,咖啡,False,manual
+星巴克,星巴克,咖啡,False,manual
+台灣大車隊,台灣大車隊,交通,False,manual
+Uber,Uber,交通,False,manual
+台灣高鐵,台灣高鐵,交通,False,manual
+全聯,全聯,超市,False,manual
+家樂福,家樂福,超市,False,manual
+PChome,PChome,網購,False,manual
+momo,momo,網購,False,manual
+蝦皮,蝦皮,網購,False,manual
+○○加油站,○○加油站,加油,False,manual
+○○藥局|○○診所,\g<0>,藥局診所,False,manual

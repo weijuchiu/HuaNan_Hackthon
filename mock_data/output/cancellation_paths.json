@@ -1,0 +1,114 @@
+{
+  "Netflix": [{
+    "scope": "Netflix 直接扣款 · 網頁", "method": "self_service",
+    "steps": ["開啟會員管理頁面", "選擇取消會員資格", "確認完成取消"],
+    "signup_steps": ["開啟註冊頁", "選擇方案", "建立帳號", "設定付款方式"],
+    "signup_source_url": "https://help.netflix.com/en/node/112419",
+    "entry_url": "https://www.netflix.com/cancelplan",
+    "note": "由其他公司代收時，請在會員頁查看付款合作夥伴的取消方式。",
+    "source_url": "https://help.netflix.com/en/node/407", "checked_on": "2026-11-28"
+  }, {
+    "scope": "Netflix 舊有 Apple 代收 · iPhone", "channel": "app_store", "method": "self_service",
+    "steps": ["在設定中開啟 Apple 帳號", "選擇訂閱項目", "選擇 Netflix", "取消訂閱"],
+    "note": "適用於收據顯示 Apple 代收的既有帳戶。Netflix 目前已停止讓新會員以此方式付款。",
+    "source_url": "https://help.netflix.com/en/node/25097", "checked_on": "2026-11-28"
+  }, {
+    "scope": "中華電信 Netflix 影視娛樂方案 · 合約期滿", "channel": "carrier", "method": "phone", "minimum_steps": true,
+    "steps": [],
+    "note": "期滿可致電或到門市辦理，業者未公布完整操作步數。提前解約須到門市，費用依同意書。其他電信方案請查原帳單。",
+    "entry_url": "https://www.cht.com.tw/zh-tw/home/cht/contact-cht", "entry_label": "查中華電信客服與門市",
+    "source_url": "https://www.cht.com.tw/home/campaign/video/netflix", "checked_on": "2026-11-28"
+  }],
+  "Disney+": [{
+    "scope": "Disney+ 直接扣款 · 美國官方網頁流程", "method": "self_service",
+    "steps": ["登入 Disney+", "選擇個人檔案", "進入帳戶", "選擇 Disney+ 方案", "選擇取消訂閱"],
+    "entry_url": "https://www.disneyplus.com/account",
+    "note": "台灣帳戶與第三方代收方案請以實際付款管道的說明為準。",
+    "source_url": "https://help.disneyplus.com/article/disneyplus-cancel", "checked_on": "2026-11-28"
+  }],
+  "Spotify": [{
+    "scope": "Spotify 直接訂閱 · 帳戶網頁", "method": "self_service",
+    "steps": ["進入管理方案", "選擇停止訂閱"],
+    "entry_url": "https://www.spotify.com/account/",
+    "note": "合購方案須由管理員處理。電信或網路業者代收依該業者流程。",
+    "source_url": "https://support.spotify.com/tw/article/cancel-premium/", "checked_on": "2026-11-28"
+  }],
+  "Notion": [{
+    "scope": "Notion 工作區直接付款 · 網頁", "method": "self_service", "reason_prompt": true,
+    "steps": ["開啟工作區設定", "進入帳單設定", "選擇變更方案", "選免費方案並繼續", "填寫回饋並確認降級"],
+    "signup_steps": ["開啟工作區設定", "進入升級方案", "選擇付費方案", "核對訂單並確認升級"],
+    "signup_source_url": "https://www.notion.com/help/upgrade-or-downgrade-your-plan",
+    "entry_url": "https://www.notion.so/",
+    "source_url": "https://www.notion.com/help/plan-downgrade", "checked_on": "2026-11-28"
+  }, {
+    "scope": "Apple App Store 代收 · iPhone", "channel": "app_store", "method": "self_service",
+    "steps": ["在設定中開啟 Apple 帳號", "選擇訂閱項目", "選擇 Notion", "取消訂閱"],
+    "signup_steps": ["開啟 Notion App", "由選單進入升級方案", "選方案並依提示完成訂閱"],
+    "signup_minimum_steps": true, "signup_source_url": "https://www.notion.com/help/upgrade-or-downgrade-your-plan",
+    "source_url": "https://support.apple.com/zh-tw/118428", "checked_on": "2026-11-28"
+  }],
+  "Canva Pro": [{
+    "scope": "由 Canva 直接管理的方案 · 電腦網頁", "method": "self_service", "minimum_steps": true,
+    "steps": ["開啟帳戶選單", "進入設定", "選擇帳單", "選擇取消方案", "依畫面指示完成確認"],
+    "signup_steps": ["在首頁開啟升級", "選擇 Canva Pro 並繼續升級", "選擇週期", "前往下一步", "選擇付款方式", "輸入付款資料並確認"],
+    "signup_source_url": "https://www.canva.com/help/upgrade-to-canva-pro-or-business/",
+    "entry_url": "https://www.canva.com/settings/billing-and-plans",
+    "note": "官方將最後確認流程合併成一項，實際畫面可能更多。應用程式商店訂閱依原付款平台操作。",
+    "source_url": "https://www.canva.com/help/cancel-canva-plan/", "checked_on": "2026-11-28"
+  }, {
+    "scope": "Canva Pro · Apple App Store 代收 · iPhone", "channel": "app_store", "method": "self_service",
+    "steps": ["在設定中開啟 Apple 帳號", "選擇訂閱項目", "選擇 Canva", "取消訂閱"],
+    "source_url": "https://support.apple.com/zh-tw/118428", "checked_on": "2026-11-28"
+  }],
+  "YouTube Premium": [{
+    "scope": "YouTube 網頁訂閱 · 電腦", "method": "self_service", "reason_prompt": true,
+    "steps": ["開啟付費會員頁", "進入會員管理", "選擇停用", "選擇繼續取消", "選取消原因並繼續", "確認取消"],
+    "signup_steps": ["開啟 YouTube Premium 頁面", "選擇試用或訂閱"],
+    "signup_minimum_steps": true,
+    "signup_source_url": "https://support.google.com/youtubemusic/answer/6305537?co=GENIE.Platform%3DDesktop&hl=zh-Hant",
+    "entry_url": "https://www.youtube.com/paid_memberships",
+    "note": "Apple 或 Google Play 代收時，依原付款平台流程。",
+    "source_url": "https://support.google.com/youtube/answer/6308278?hl=zh-Hant", "checked_on": "2026-11-28"
+  }, {
+    "scope": "YouTube Premium · Apple App Store 代收 · iPhone", "channel": "app_store", "method": "self_service",
+    "steps": ["在設定中開啟 Apple 帳號", "選擇訂閱項目", "選擇 YouTube Premium", "取消訂閱"],
+    "source_url": "https://support.apple.com/zh-tw/118428", "checked_on": "2026-11-28"
+  }],
+  "iCloud+": [{
+    "scope": "iPhone · iOS 18.4 以上", "channel": "app_store", "method": "self_service",
+    "steps": ["由設定進入 Apple 帳號", "從訂閱清單選 iCloud+", "選擇取消訂閱"],
+    "note": "其他版本、裝置與 Apple One 綁定情況的流程可能不同。降級前可先確認儲存空間。",
+    "source_url": "https://support.apple.com/zh-tw/108318", "checked_on": "2026-11-28"
+  }, {
+    "scope": "iPhone · iOS 18 至 18.3", "channel": "app_store", "method": "self_service",
+    "steps": ["由設定進入 Apple 帳號", "開啟 iCloud", "選擇管理方案", "開啟降級選項並依提示驗證", "選取免費方案並完成"],
+    "source_url": "https://support.apple.com/zh-tw/108318", "checked_on": "2026-11-28"
+  }],
+  "foodpanda pro": [{
+    "scope": "台灣 pandapro · 帳戶", "method": "self_service", "advance_deadline": "方案到期日 24 小時前",
+    "steps": ["開啟帳戶", "進入訂閱", "選擇取消續訂"],
+    "source_url": "https://www.foodpanda.com.tw/contents/subscription-faq", "checked_on": "2026-11-28"
+  }],
+  "Switch Online": [{
+    "scope": "台灣任天堂說明 · 電腦或手機網頁", "method": "self_service",
+    "steps": ["登入購買方案的 Nintendo Account", "開啟商店選單", "在會員狀態中選停止更新", "確認停止自動續費"],
+    "entry_url": "https://accounts.nintendo.com/",
+    "source_url": "https://support.nintendo.com/tw/switch/qna_sub/35585.html", "checked_on": "2026-11-28"
+  }],
+  "myVideo": [{
+    "scope": "豪華月租 · MyVideo App", "method": "self_service",
+    "steps": ["進入會員中心", "開啟服務總覽", "取消豪華月租"],
+    "note": "有合約限制的方案依原合約。若經 App Store 付款，請從 Apple 訂閱管理取消。",
+    "source_url": "https://www.myvideo.net.tw/event/lite/", "checked_on": "2026-11-28"
+  }, {
+    "scope": "MyVideo 月租 · Apple App Store 代收 · iPhone", "channel": "app_store", "method": "self_service",
+    "steps": ["在設定中開啟 Apple 帳號", "選擇訂閱項目", "選擇 MyVideo 月租", "關閉自動續訂"],
+    "source_url": "https://www.myvideo.net.tw/event/in-app-purchase/apple/", "checked_on": "2026-11-28"
+  }],
+  "○○健身房月費": [{
+    "scope": "虛構健身房 · 網頁訂閱、電話取消", "method": "phone", "simulated": true,
+    "steps": ["準備會員資料", "在營業時間致電客服", "確認停約日期並索取憑據"],
+    "signup_steps": ["選擇方案", "確認付款"],
+    "note": "合成演示情境，用於展示需電話辦理的評分。"
+  }]
+}

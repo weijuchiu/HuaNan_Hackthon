@@ -1,0 +1,16 @@
+﻿canonical_name,aliases,billing_descriptions,category,typical_prices_twd,cycle,cancel_url,overlap_group,bundle_relationships,catalog_version,promo_price_twd,promo_periods,regular_price_twd,promo_start_date,note
+Netflix,NETFLIX,NETFLIX.COM,影音串流,390,monthly,,OG01,,2026-11-v1,,,,,
+Disney+,DISNEYPLUS|DISNEY+,DISNEYPLUS,影音串流,289,monthly,,OG01,,2026-11-v1,,,,,
+myVideo,MYVIDEO,MYVIDEO 影音,影音串流,199,monthly,,OG01,covered_by:○○電信月租,2026-11-v1,,,,,
+Spotify,SPOTIFY,SPOTIFY,音樂,149,monthly,,OG02,,2026-11-v1,,,,,
+YouTube Premium,YOUTUBE PREMIUM|YOUTUBEPREMIUM,GOOGLE YOUTUBEPREMIUM,音樂,179,monthly,,OG02,,2026-11-v1,,,,,
+iCloud+,ICLOUD,APPLE.COM/BILL,雲端,90,monthly,,,,2026-11-v1,,,,,
+Notion,NOTION,NOTION LABS,SaaS,270|273|350,monthly,,,,2026-11-v1,,,,,
+Canva Pro,CANVA,CANVA PRO,SaaS,389,monthly,,,,2026-11-v1,0,1,389,2026-09-20,試用 30 天
+○○健身房月費,世界○○健身,健身 自動扣繳,運動,1290,monthly,,,,2026-11-v1,,,,,
+foodpanda pro,FOODPANDA PRO,FOODPANDA PRO,外送會員,99,monthly,,,,2026-11-v1,,,,,
+○○日報數位版,○○日報,○○日報 數位版,新聞,99|299,monthly,,,,2026-11-v1,99,3,299,2026-08-12,優惠結束後年化變為 3588
+Switch Online,NINTENDO,NINTENDO CO LTD,遊戲,680,yearly,,,,2026-11-v1,,,,,
+○○電信月租,○○電信,○○電信 帳單,電信,799,monthly,,,covers:myVideo,2026-11-v1,,,,,
+○○人壽醫療險,○○人壽,○○人壽 保費,保險,1050,monthly,,,,2026-11-v1,,,,,
+○○基金會定期捐款,○○基金會,○○基金會 定期捐款,捐款,500,monthly,,,,2026-11-v1,,,,,

@@ -1,0 +1,6 @@
+﻿group_id,group_name,canonical_name,mode
+OG01,影音串流,Netflix,rotate
+OG01,影音串流,Disney+,rotate
+OG01,影音串流,myVideo,rotate
+OG02,音樂,Spotify,partial
+OG02,音樂,YouTube Premium,partial

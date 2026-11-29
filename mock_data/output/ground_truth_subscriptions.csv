@@ -1,0 +1,20 @@
+﻿gt_id,canonical_name,category,cycle,expected_class,actionability,expected_status,expected_flags,expected_verdict,expected_next_charge_date,expected_annual_cost_twd,trap_ids,notes
+GT01,Netflix,影音串流,monthly,subscription,full,active,overlap,keep,2026-12-05,4680,,
+GT02,Disney+,影音串流,monthly,subscription,full,active,overlap;duplicate_charge,review,2026-11-10,3468,,
+GT03,myVideo,影音串流,monthly,subscription,full,active,bundle_covered,cancel,2026-11-20,2388,,
+GT04,Spotify,音樂,monthly,subscription,full,active,overlap,review,2026-11-08,1788,T9,
+GT05,YouTube Premium,音樂,monthly,subscription,full,active,overlap,review,2026-11-15,2148,,
+GT06,iCloud+,雲端,monthly,subscription,full,active,無,keep,2026-12-03,1080,T13,聚合商家另有一次性 App 購買雜訊
+GT07,Notion,SaaS,monthly,subscription,full,active,price_up,review,2026-11-18,4200,,USD 8.00→270、USD 8.00→273、USD 10.00→350；年化依最新月費計算
+GT08,Canva Pro,SaaS,monthly,subscription,full,suspected,trial_to_paid,review,2026-11-20,4668,,2026-09-20 為 30 天試用授權，年化按付費價格
+GT09,○○健身房月費,運動,monthly,subscription,full,active,low_usage_unknown,review,2026-12-01,15480,,
+GT10,foodpanda pro,外送會員,monthly,subscription,full,active,low_usage_strong,cancel,2026-11-22,1188,,
+GT11,○○日報數位版,新聞,monthly,subscription,full,active,promo_ending,review,2026-11-12,1188,,優惠結束後年化變為 3588
+GT12,Switch Online,遊戲,yearly,subscription,full,active,annual_upcoming,review,2026-11-18,680,T6,區間外僅有 2024 與 2025 年歷史交易
+GT13,○○電信月租,電信,monthly,subscription,limited,active,無,keep,2026-11-25,9588,,
+GT14,○○人壽醫療險,保險,monthly,subscription,protected,active,無,keep,2026-11-28,12600,,
+GT15,○○基金會定期捐款,捐款,monthly,subscription,protected,active,無,keep,2026-11-06,6000,,
+GT16,LINGUAGO,unknown,monthly,subscription,full,ended,無,n/a,無,0,,商家刻意未收錄於 merchant_alias.csv
+GT_RENT,房租,房租,monthly,fixed_expense,protected,active,無,keep,2026-12-01,144000,,
+GT_TOPUP,悠遊卡自動加值,交通儲值,irregular,not_subscription,full,n/a,無,n/a,無,0,T8,
+GT_T9,○○小吃店,餐飲,irregular,not_subscription,full,n/a,無,n/a,無,0,T9,同金額巧合
