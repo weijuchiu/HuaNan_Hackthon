@@ -13,6 +13,10 @@ assert.ok(findings.some(row => row.article === "第 204 條" && row.code === "co
 assert.ok(!scan(annex.sections, "general").some(row => row.code === "gym_percentage"));
 const nearMatches = scan([{label: "第 2 頁", text: "第 2 條\n提前解約不收取任何違約金。\n不會自動續約。\n業者不得約定消費者放棄審閱權。"}], "gym");
 assert.equal(nearMatches.length, 0);
+const protectedPriceRule = scan([{label: "合約", text: "第 1 條 費用保障：本館不得片面調高月費。"}], "gym");
+assert.equal(protectedPriceRule.length, 0);
+const mixedPriceRule = scan([{label: "合約", text: "第 3 條 本館不得片面調高月費；但本館得單方調高續約月費。"}], "gym");
+assert.ok(mixedPriceRule.some(row => row.code === "one_sided_change"));
 const wrapped = scan([{label: "第 9 頁", text: "第 14 條\n會籍到期自動續\n約，不另通知。"}], "gym");
 assert.ok(wrapped.some(row => row.location === "第 9 頁" && row.line === 2 && row.code === "silent_renewal"));
 console.log("Long clauses, split lines, legal profile boundaries, and protective wording passed.");

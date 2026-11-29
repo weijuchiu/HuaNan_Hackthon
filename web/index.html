@@ -366,6 +366,14 @@
     .event-evidence li > span:last-child { flex: none; color: var(--muted); }
     .subscription-workspace { margin-bottom: 14px; }
     .subscription-workspace .list-toolbar { margin-bottom: 8px; }
+    .subscription-query { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 12px 0; }
+    .subscription-query label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; flex: 1 1 160px; max-width: 340px; }
+    .subscription-query input, .subscription-query select { width: 100%; min-width: 0; }
+    .subscription-pages { justify-content: center; margin: 14px 0; }
+    .subscription-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+    .portfolio-outcome { display: grid; gap: 6px; }
+    .portfolio-outcome h3, .portfolio-outcome p { margin: 0; }
+    .portfolio-outcome button { justify-self: start; }
     .subscription-sort { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; }
     .subscription-sort select { padding: 6px 9px; border: 1px solid #ded9ce; border-radius: 8px; background: #fffdf9; color: inherit; font: inherit; }
     .subscription-list-guide { margin: 0 0 12px; }
@@ -413,6 +421,11 @@
     .terms-service-list label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .terms-service-list input { margin: 0; accent-color: var(--ink); }
     .terms-service-list label:has(input:checked) { background: #eee4d8; border-color: #a87957; }
+    #terms-service-filter { width: min(100%, 320px); }
+    .contract-queue { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .contract-queue p { margin: 2px 0 4px; }
+    .contract-queue ul { list-style: none; padding: 0; margin: 0; }
+    .contract-queue li { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 5px 10px; padding: 4px 0; overflow-wrap: anywhere; }
     .terms-batch-result { padding: 14px; margin-block: 10px; border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
     .terms-batch-result h4 { margin: 0; font-size: 16px; }
     .terms-batch-result p { margin-block: 6px; }
@@ -431,13 +444,26 @@
     .metric:first-child .metric-value { color: #ffab89; }
     .metric-note { color: var(--muted); }
     .portfolio-panel { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
-    .budget-conditions, .budget-category-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px 14px; }
+    .budget-conditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px 14px; }
     .budget-input-panel, .budget-preferences { border: 1px solid var(--line); border-radius: 13px; background: var(--paper); padding: 19px; }
     .budget-input-panel .portfolio-budget { margin-top: 10px; font-size: 13px; }
     .budget-conditions .portfolio-budget input { font-size: 19px; }
-    .budget-category-settings { margin-top: 16px; }
-    .budget-category-settings summary { width: fit-content; cursor: pointer; font-weight: 700; }
-    .budget-category-settings p { margin: 6px 0 0; }
+    .portfolio-feature-providers { margin-top: 12px; font-size: 13px; }
+    .portfolio-feature-providers ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+    .portfolio-groups { display: grid; gap: 9px; margin-top: 14px; }
+    .portfolio-group { border: 1px solid var(--line); border-radius: 12px; background: #fcfbf7; overflow: clip; }
+    .portfolio-group > summary { cursor: pointer; padding: 12px; overflow-wrap: anywhere; }
+    .portfolio-group > summary strong { margin-inline: 3px 8px; }
+    .portfolio-group > summary small { color: var(--muted); }
+    .portfolio-group-body { padding: 0 12px 12px; }
+    .portfolio-group-body > .portfolio-budget { max-width: 245px; font-size: 12px; }
+    .portfolio-group .portfolio-items { margin-top: 10px; }
+    .portfolio-group .portfolio-page-controls { margin-top: 10px; }
+    .portfolio-category-toggle { border: 0; padding: 2px 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .portfolio-category-table .portfolio-category-members > td { padding: 10px 4px 13px; text-align: left; }
+    .portfolio-category-members ul { list-style: none; padding: 0; margin: 0 0 8px; }
+    .portfolio-category-members li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .portfolio-category-members li > small { grid-column: 1 / -1; }
     .portfolio-results-section { margin-top: 18px; }
     .portfolio-results-section > h2 { margin-bottom: 8px; }
     .portfolio-chart-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 10px; }
@@ -450,31 +476,11 @@
     .budget-preferences .portfolio-explain { margin-top: 4px; color: var(--muted); font-size: 12px; }
     .portfolio-chart h3 { font-size: 14px; }
     .portfolio-method { font-size: 12px; }
-    .subscription-risk-demo { margin: 12px 0; }
-    .subscription-risk-demo > summary { cursor: pointer; font-weight: 750; }
-    .demo-layout { display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.35fr); gap: 14px; align-items: start; }
-    .demo-workspace { display: grid; gap: 13px; min-width: 0; }
-    .demo-inputs { display: flex; flex-direction: column; gap: 9px; border-radius: 14px; }
-    .demo-inputs h3 { margin: 12px 0 0; font-size: 15px; }
-    .demo-inputs label, .draft-result label { color: var(--muted); font-size: 13px; font-weight: 650; }
-    .demo-inputs select, .demo-inputs input[type="number"], .draft-result textarea { width: 100%; min-width: 0; padding: 8px 9px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 7px; }
-    .demo-inputs .button { align-self: flex-start; margin-top: 5px; }
-    .demo-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 9px 0; }
-    .demo-facts div { min-width: 0; border-bottom: 1px solid var(--line); padding-bottom: 5px; }
-    .demo-facts dt { color: var(--muted); font-size: 12px; }
-    .demo-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-    .demo-result { padding: 19px 20px; border-radius: 14px; background: #24211e; color: #fffefa; }
-    .demo-result .demo-facts div { border-color: #655a53; }
-    .demo-result .demo-facts dt { color: #e3d5cb; }
-    .demo-result [role="status"] { color: #e8ddd3; }
-    .demo-verdict { display: block; margin: 9px 0 3px; font-size: 23px; color: #ffad8d; line-height: 1.35; }
-    .demo-result p { margin: 5px 0; }
-    .demo-evidence { border-radius: 14px; border-top: 3px solid #a74528; }
-    .demo-evidence .demo-facts { margin-bottom: 12px; }
     .demo-check { display: flex; align-items: baseline; gap: 6px; margin: 10px 0; }
     .draft-result { margin-top: 12px; }
-    .draft-result textarea { display: block; min-height: 170px; resize: vertical; margin-top: 5px; }
-    .draft-result p, .demo-footnote { color: var(--muted); font-size: 13px; }
+    .draft-result label { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .draft-result textarea { display: block; width: 100%; min-width: 0; min-height: 170px; resize: vertical; margin-top: 5px; padding: 8px 9px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 7px; }
+    .draft-result p { color: var(--muted); font-size: 13px; }
     .baseline-list { list-style: none; margin: 0; padding: 0; }
     .baseline-list li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
     .baseline-list span { color: var(--muted); }
@@ -504,7 +510,7 @@
       .workspace-nav a { padding: 6px 9px; }
     }
     @media (max-width: 700px) {
-      .demo-layout, .csv-rule-forms { grid-template-columns: minmax(0, 1fr); }
+      .csv-rule-forms { grid-template-columns: minmax(0, 1fr); }
       .shell { padding: 0 16px 33px; }
       .hero { padding: 25px 0 21px; }
       .hero h1 { margin-bottom: 11px; font-size: clamp(39px, 9vw, 61px); }
@@ -561,7 +567,6 @@
           <button type="button" class="workspace-nav-toggle" aria-label="我的訂閱分項" aria-expanded="false" aria-controls="review-subnav"></button>
           <div class="workspace-subnav" id="review-subnav" hidden>
             <a href="#review">扣款待辦</a><a href="#subscriptions">訂閱總覽</a><a href="#portfolio">預算試算</a>
-            <a href="#firewall">申訴信與扣款規則示範</a>
           </div>
         </div>
         <div class="workspace-nav-group">
@@ -591,10 +596,10 @@
         </section>
         <span class="workflow-arrow" aria-hidden="true">→</span>
         <section class="workflow-stage" aria-labelledby="workflow-output-title">
-          <h2 id="workflow-output-title">2. 再查看分析結果</h2>
+          <h2 id="workflow-output-title">2. 查看訂閱與權益</h2>
           <div class="workflow-outputs">
             <a class="feature-link feature-subscriptions" href="#review"><div class="feature-icon icon-subscriptions" aria-hidden="true"><i></i><i></i><i></i></div><h3>我的訂閱</h3><p>查看辨識出的服務、扣款待辦和退訂方式。</p><span class="feature-arrow" aria-hidden="true">↗</span></a>
-            <a class="feature-link feature-review" href="#terms"><div class="feature-icon icon-review" aria-hidden="true"><i></i></div><h3>條款與權益</h3><p>依辨識出的訂閱查詢條款及近期公開新聞。</p><span class="feature-arrow" aria-hidden="true">↗</span></a>
+            <a class="feature-link feature-review" href="#terms"><div class="feature-icon icon-review" aria-hidden="true"><i></i></div><h3>條款與權益</h3><p>可直接查條款或檢查合約；分析帳單後會帶入訂閱品牌。</p><span class="feature-arrow" aria-hidden="true">↗</span></a>
           </div>
         </section>
       </nav>
@@ -696,7 +701,7 @@
           <ul class="compare-readiness">
             <li data-source-ready="api"><strong>銀行 API</strong><span data-source-status>尚未授權</span><a href="#data">連結模擬銀行</a></li>
             <li data-source-ready="csv"><strong>CSV（Excel）</strong><span data-source-status>尚未選檔</span><a href="#data-file">選擇交易 CSV</a></li>
-            <li data-source-ready="email"><strong>Email 收據</strong><span data-source-status>尚未讀取收據</span><a href="#email-receipt-tools">讀取 Apple 訂閱收據</a></li>
+            <li data-source-ready="email"><strong>Apple 訂閱收據</strong><span data-source-status>尚未讀取單封收據</span><a href="#email-receipt-tools">讀取 Apple 訂閱收據</a></li>
           </ul>
         </div>
         <h3>2. 選擇已就緒的來源並比對</h3>
@@ -711,11 +716,11 @@
           </fieldset>
           <div class="comparison-fields">
             <label id="compare-bank-field">已授權銀行<select id="source-compare-bank" required><option value="">請先連結模擬銀行</option></select></label>
-            <label data-compare-pair>CSV 對應帳戶<input name="csv_account" autocomplete="off" maxlength="120" placeholder="CSV 的 account_id，例如 card_a" required></label>
+            <label data-compare-pair>CSV 對應帳戶<select name="csv_account" required><option value="">請選擇 CSV 帳戶</option></select></label>
             <label data-compare-pair>CSV 匯出開始日<input name="csv_start" type="date" required></label>
             <label data-compare-pair>CSV 匯出結束日<input name="csv_end" type="date" required></label>
           </div>
-          <label class="demo-check" data-compare-pair><input id="compare-confirm" type="checkbox" required> 我已確認銀行 API 與 CSV 是同一帳戶，且以上日期是 CSV 的匯出範圍。</label>
+          <label class="demo-check" data-compare-pair><input id="compare-confirm" type="checkbox" required> 我已確認銀行與 CSV 為同一帳戶，並核對實際匯出期間。預填日期取自檔案內的交易。</label>
           <div class="terms-actions"><button type="submit" id="source-compare-run" class="button button-primary" disabled>開始比對</button></div>
         </form>
         <div id="source-compare-result" hidden></div>
@@ -738,7 +743,7 @@
       <header class="page-heading">
         <h1 class="view-title" id="rules-title" tabindex="-1">扣款規則</h1>
         <p>設定每期可扣多少、多久扣一次，以及訂閱何時取消。分析交易 CSV 時會套用這些條件。</p>
-        <div class="review-help"><a href="#review">返回我的訂閱</a><a href="#firewall">試跑合成案例</a></div>
+        <div class="review-help"><a href="#review">返回我的訂閱</a></div>
       </header>
       <section class="panel csv-firewall-settings" aria-label="CSV 扣款條件">
         <p>帳戶請填 CSV 的 <code>account_id</code>，商家請填「我的訂閱」中的服務名稱。</p>
@@ -790,44 +795,18 @@
         <a id="review-tab" href="#review">扣款待辦</a>
         <a id="subscriptions-tab" href="#subscriptions">訂閱總覽</a>
         <a id="portfolio-tab" href="#portfolio">預算試算</a>
-        <a id="firewall-tab" href="#firewall">申訴信與扣款規則示範</a>
       </nav>
     </div>
     <section data-view="review" aria-labelledby="review-tab" hidden>
       <div data-requires-analysis hidden>
         <p class="review-data-note" id="review-data-note" hidden></p>
         <div id="review-summary" class="review-summary" hidden></div>
+        <p id="review-progress-status" class="review-data-note" role="status" tabindex="-1" hidden></p>
         <div class="review-list" id="review-list"></div>
       </div>
     </section>
 
     <section data-view="subscriptions" id="results" class="result-section" aria-labelledby="subscriptions-tab" hidden>
-      <details class="panel subscription-risk-demo" id="risk">
-        <summary id="risk-title">可疑扣款怎麼判斷</summary>
-        <p class="subtle">用平常的商家、金額和頻率比對新扣款，找出需要優先核對的線索。</p>
-        <div class="demo-layout">
-          <section class="panel demo-inputs" aria-labelledby="risk-input-title">
-            <h2 id="risk-input-title">交易情境</h2>
-            <label for="risk-scenario">選擇合成案例</label>
-            <select id="risk-scenario">
-              <option value="price">日報優惠到期，恢復原價</option>
-              <option value="small">陌生商家集中出現小額扣款</option>
-              <option value="lookalike">商家名稱與 Netflix 過於相似</option>
-              <option value="carrier">電信代收，服務未識別</option>
-              <option value="caller">自述接到「解除分期」來電</option>
-            </select>
-            <button id="run-risk-demo" class="button button-primary" type="button">與平常的扣款比對</button>
-            <h3>平常的扣款（範例）</h3>
-            <ul id="risk-baseline" class="baseline-list"></ul>
-          </section>
-          <div class="demo-workspace">
-            <section class="panel" aria-labelledby="risk-observation-title"><h2 id="risk-observation-title">這次觀察</h2><div id="risk-observation"></div></section>
-            <section class="demo-result" aria-labelledby="risk-decision-title"><h2 id="risk-decision-title">風險分流</h2><div id="risk-decision" role="status">執行比對後，這裡會顯示訊號和建議查核方式。</div></section>
-          </div>
-        </div>
-        <p class="demo-footnote">所有案例均為合成資料。演示分數用來比較訊號優先級，尚未用真實詐騙樣本校準。</p>
-        <div class="review-help"><a href="#review">查看我的扣款待辦</a></div>
-      </details>
       <div data-requires-analysis hidden>
       <div class="metrics" id="metrics"></div>
       <section class="panel terms-workbench receipt-confirmations" id="confirmed-receipts" aria-labelledby="confirmed-receipts-title" hidden>
@@ -845,13 +824,25 @@
           </div>
           <label class="subscription-sort">排序 <select id="subscription-sort">
             <option value="default">預設</option>
+            <option value="renewal">最近預計續費</option>
+            <option value="cost">月均費用由高到低</option>
             <option value="cancellation">退訂難度（含步數差）</option>
           </select></label>
-          <span class="list-count" id="list-count" role="status"></span>
         </div>
+        <div class="subscription-query">
+          <label>搜尋服務<input id="subscription-search" type="search" placeholder="例如 Netflix、APPLE.COM/BILL" autocomplete="off"></label>
+          <label>類別<select id="subscription-category"><option value="">全部類別</option></select></label>
+          <button type="button" class="feedback-button" id="subscription-reset-query" hidden>清除搜尋與類別</button>
+        </div>
+        <p class="list-count" id="list-count" role="status" tabindex="-1"></p>
         <p class="subtle subscription-list-guide" id="subscription-list-guide" hidden></p>
         <p class="feedback-status" id="subscription-feedback-status" role="status"></p>
         <div class="subscription-list" id="subscription-list"></div>
+        <div class="portfolio-page-controls subscription-pages" id="subscription-pages" hidden>
+          <button class="button button-secondary" type="button" id="subscription-prev">上一頁</button>
+          <span id="subscription-page-count"></span>
+          <button class="button button-secondary" type="button" id="subscription-next">下一頁</button>
+        </div>
       </div>
       <div class="panel knowledge-suggestions" id="knowledge-suggestions"></div>
       </div>
@@ -872,28 +863,22 @@
               <input id="portfolio-budget" type="number" min="0" step="0.01" inputmode="decimal">
             </label>
             <label class="portfolio-budget">必留功能（選填）
-              <select id="portfolio-required-feature"><option value="">無指定功能</option></select>
+              <select id="portfolio-required-feature" aria-describedby="portfolio-feature-providers"><option value="">無指定功能</option></select>
             </label>
           </div>
-          <details class="budget-category-settings" id="portfolio-category-settings">
-            <summary>設定各類別支出上限（選填）</summary>
-            <p class="subtle">上限適用於目前的計算期間。留空表示該類別只受總預算限制。</p>
-            <div class="budget-category-fields" id="portfolio-category-fields"></div>
-          </details>
+          <div class="portfolio-feature-providers" id="portfolio-feature-providers" aria-live="polite" hidden></div>
         </section>
         <section class="budget-preferences" aria-labelledby="preference-title">
-          <h2 id="preference-title" tabindex="-1">服務保留偏好</h2>
+          <h2 id="preference-title" tabindex="-1">各類別預算與服務偏好</h2>
           <p class="portfolio-explain" id="portfolio-data-note"></p>
           <div class="portfolio-list-controls">
             <label class="portfolio-budget">訂閱類別<select id="portfolio-category-filter"><option value="">全部類別</option></select></label>
+            <label class="portfolio-budget">顯示服務<select id="portfolio-selection-filter">
+              <option value="">全部服務</option><option value="selected">建議保留</option><option value="excluded">未納入組合</option>
+            </select></label>
             <button class="feedback-button" type="button" id="portfolio-view-results">查看試算結果 ↓</button>
-            <div class="portfolio-page-controls" id="portfolio-pages" hidden>
-              <button class="button button-secondary" type="button" id="portfolio-prev">上一頁</button>
-              <span id="portfolio-page-count" aria-live="polite"></span>
-              <button class="button button-secondary" type="button" id="portfolio-next">下一頁</button>
-            </div>
           </div>
-          <div class="portfolio-items" id="portfolio-items"></div>
+          <div class="portfolio-groups" id="portfolio-items"></div>
           <details class="portfolio-method">
             <summary>查看計算方式</summary>
             <p>「必留」會固定納入服務。其餘服務依保留偏好和功能重疊評分。建議組合須符合總預算和已設定的類別上限。有指定必留功能時，組合需包含至少一項提供該功能的服務。</p>
@@ -901,6 +886,7 @@
         </section>
         <section class="portfolio-results-section" aria-labelledby="portfolio-results-title">
           <h2 id="portfolio-results-title" tabindex="-1">試算結果</h2>
+          <p class="portfolio-explain" id="portfolio-result-scope"></p>
           <div class="portfolio-result" id="portfolio-result" aria-live="polite"></div>
           <div class="portfolio-charts">
             <div class="portfolio-chart">
@@ -910,7 +896,6 @@
             <div class="portfolio-chart">
               <div class="portfolio-chart-heading">
                 <h3>按類別看支出</h3>
-                <button class="feedback-button" type="button" id="portfolio-edit-limits">調整類別上限 ↑</button>
               </div>
               <div id="portfolio-category-chart"></div>
             </div>
@@ -918,58 +903,14 @@
         </section>
       </section>
     </section>
-    <section data-view="firewall" aria-labelledby="firewall-tab" hidden>
-      <div data-requires-analysis hidden>
-        <div class="review-help"><a href="#rules">設定我的扣款規則</a><a href="#review">查看我的扣款待辦</a></div>
-      <div class="demo-layout">
-        <section class="panel demo-inputs" aria-labelledby="firewall-input-title">
-          <h2 id="firewall-input-title">扣款情境</h2>
-          <label for="firewall-scenario">選擇合成案例</label>
-          <select id="firewall-scenario">
-            <option value="after">Netflix 取消後仍扣款</option>
-            <option value="before">Netflix 取消前交易、延遲入帳</option>
-            <option value="same">Netflix 取消當日、交易時間不明</option>
-            <option value="raise">Netflix 新扣款超出上限</option>
-            <option value="trial">Canva 試用轉付費</option>
-            <option value="normal">Netflix 正常月費</option>
-          </select>
-          <h3>授權條件</h3>
-          <dl class="demo-facts" id="firewall-contract"></dl>
-          <label for="firewall-limit">扣款金額上限（NT$）</label>
-          <input type="number" id="firewall-limit" min="0" step="1" inputmode="numeric">
-          <button id="run-firewall-demo" class="button button-primary" type="button">執行合成案例</button>
-        </section>
-        <div class="demo-workspace">
-          <section class="demo-result" aria-labelledby="firewall-decision-title">
-            <h2 id="firewall-decision-title">扣款判斷</h2>
-            <div id="firewall-event"></div>
-            <div id="firewall-decision" role="status">執行模擬後，這裡會顯示比對結果。</div>
-          </section>
-          <section class="panel demo-evidence" id="firewall-evidence" hidden aria-labelledby="firewall-evidence-title">
-            <h2 id="firewall-evidence-title">爭議證據包</h2>
-            <div id="firewall-timeline"></div>
-            <label class="demo-check"><input type="checkbox" id="firewall-verify"> 已核對這個合成案例的憑證與交易</label>
-            <button class="button button-primary" id="firewall-draft-button" type="button" disabled>產生申訴信草稿</button>
-            <div class="draft-result" id="firewall-draft-result" hidden>
-              <label for="firewall-draft">申訴草稿</label>
-              <textarea id="firewall-draft" rows="9" readonly></textarea>
-              <p>由證據欄位套版產生，供核對和自行修改。</p>
-            </div>
-          </section>
-        </div>
-      </div>
-      <p class="demo-footnote">演示使用虛構交易。暫緩、放行和申訴都在本機模擬，草稿不會送出。</p>
-      </div>
-    </section>
-
     <div class="panel analysis-empty" id="analysis-empty" hidden>
       <h2 id="analysis-empty-title">先匯入帳單，查看扣款待辦</h2>
-      <p>分析後會列出需要核對的交易與即將續費的項目。</p>
+      <p id="analysis-empty-note">分析後會列出需要核對的交易與即將續費的項目。</p>
       <div class="analysis-actions"><a class="button button-secondary" href="#data">匯入我的帳單</a></div>
     </div>
     <section data-view="terms" aria-labelledby="terms-title" hidden>
       <header class="page-heading">
-        <p class="sample-source page-sample">不知道怎麼操作？ <button type="button" data-page-demo>看分析範例</button></p>
+        <p class="sample-source page-sample">想試查訂閱？ <button type="button" data-page-demo>載入帳單範例</button></p>
         <div class="page-title-row">
           <h1 class="view-title" id="terms-title" tabindex="-1">條款與權益</h1>
           <details class="date-help">
@@ -989,7 +930,16 @@
         <h3>本次資料辨識到的訂閱</h3>
         <p id="terms-services-note" class="subtle">先匯入或分析資料，就會列出辨識到的訂閱。</p>
         <form id="terms-batch-form" hidden>
-          <div id="terms-services-list" class="terms-service-list" role="group" aria-label="本次辨識到的訂閱"></div>
+          <label for="terms-service-filter">搜尋已辨識的服務</label>
+          <input id="terms-service-filter" type="search" autocomplete="off" placeholder="例如 Netflix">
+          <p id="terms-service-no-match" class="subtle" hidden>找不到符合的服務。也可到下方自行輸入公開品牌。</p>
+          <div id="terms-services-list">
+            <div id="terms-current-services" class="terms-service-list" role="group" aria-label="目前訂閱"></div>
+            <details id="terms-history-services" class="source-tools">
+              <summary id="terms-history-summary">歷史訂閱</summary>
+              <div id="terms-ended-services" class="terms-service-list" role="group" aria-label="歷史訂閱"></div>
+            </details>
+          </div>
           <p id="terms-batch-selection" class="subtle" aria-live="polite"></p>
           <p class="subtle">只勾選可公開的品牌名稱。確認後，僅以勾選的名稱與固定關鍵字搜尋，優先讀取台灣版條款。</p>
           <div class="terms-actions">
@@ -999,7 +949,7 @@
         </form>
         <p id="terms-batch-status" role="status" hidden></p>
         <div id="terms-batch-results"></div>
-        <details class="terms-manual-search"><summary>自行輸入公開品牌搜尋</summary>
+        <details class="terms-manual-search" id="terms-manual-search"><summary>自行搜尋公開品牌</summary>
         <form id="terms-search-form">
           <label>公開品牌名稱<input type="text" id="terms-search-brand" maxlength="60" required autocomplete="off"></label>
           <div class="terms-actions"><button class="button button-primary" type="submit">連網搜尋條款</button></div>
@@ -1008,13 +958,12 @@
         <div id="terms-search-results" aria-live="polite"></div>
         <div id="terms-search-report"></div>
         </details>
-        <details class="source-tools"><summary>選擇訂閱或指定官方版本</summary>
+        <details class="terms-manual-search" id="terms-known-versions"><summary>直接讀取已知官網版本</summary>
         <form id="official-terms-form">
           <div class="terms-actions">
             <label for="official-terms-source">品牌與地區或版本</label>
             <select id="official-terms-source" required>
-              <option value="">請選擇訂閱或版本</option>
-              <optgroup id="official-terms-subscriptions" label="本次辨識到的訂閱" hidden></optgroup>
+              <option value="">請選擇官方版本</option>
               <optgroup label="Netflix">
                 <option value="netflix-tw-zh" data-official-url="https://help.netflix.com/zh-tw/legal/termsofuse">Netflix · 台灣繁體中文</option>
                 <option value="netflix-tw-en" data-official-url="https://help.netflix.com/en/legal/termsofuse">Netflix · 台灣英文</option>
@@ -1027,7 +976,7 @@
             <button type="submit" class="button button-primary">擷取並檢查</button>
           </div>
         </form>
-        <p class="subtle">選擇訂閱後，可先核對公開品牌名稱再搜尋。指定官方版本可直接擷取。官網版本可能與簽約當時或代收平台的版本不同。</p>
+        <p class="subtle">官網版本可能與簽約當時或代收平台的版本不同。</p>
         <div id="official-terms-meta" aria-live="polite"></div>
         <div id="official-terms-result"></div>
         </details>
@@ -1038,13 +987,18 @@
           <select id="contract-profile"><option value="general">一般訂閱合約</option><option value="gym">台灣健身中心會籍（非教練課程）</option></select>
           <label for="contract-files">選擇合約、附約及費用表（可複選）</label>
           <input id="contract-files" type="file" multiple accept=".pdf,.docx,.txt">
-          <p id="contract-files-status" class="subtle" role="status">最多 8 份，每份上限 8 MB、40 萬字。PDF 每份最多 160 頁。</p>
-          <label for="terms-input">或貼上完整條文</label>
+          <p class="subtle">最多 8 個檔案。每份上限 8 MB、40 萬字，PDF 每份最多 160 頁。</p>
+          <label for="terms-input">也可貼上完整條文</label>
           <textarea id="terms-input" rows="7" maxlength="400000" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="可貼上整份會籍契約，並保留原有條號。"></textarea>
+          <div class="contract-queue" id="contract-file-queue" hidden>
+            <p id="contract-files-status" class="subtle" role="status">本次待檢查文件</p>
+            <ul id="contract-file-list"></ul>
+          </div>
+          <p id="contract-picker-status" class="subtle" role="status" hidden></p>
           <p class="subtle">合約只在本機讀取及檢查。PDF 需可選取文字。疑點供你核對原文及適用規定。</p>
           <div class="terms-actions">
-            <button type="button" class="button button-primary" id="examine-terms">檢查條文</button>
-            <button type="button" class="button button-secondary" id="example-terms">試讀健身房長約與附約</button>
+            <button type="button" class="button button-primary" id="examine-terms">檢查我的文件</button>
+            <button type="button" class="button button-secondary" id="example-terms">檢查健身房長約範例</button>
             <button type="button" class="button button-secondary" id="clear-terms">清除</button>
           </div>
           <details class="terms-finding">
@@ -1058,12 +1012,14 @@
         <section class="panel terms-workbench" id="public-news" data-terms-panel="public-news" aria-labelledby="public-reports-title" hidden>
           <h2 id="public-reports-title" tabindex="-1">近 90 天公開新聞</h2>
           <section class="terms-finding" aria-labelledby="csv-news-title">
-            <h3 id="csv-news-title">依 CSV 訂閱批次篩查</h3>
-            <p id="csv-news-scope" class="subtle">先到資料來源匯入並分析交易 CSV。</p>
-            <p class="subtle">按下查詢後，只送出列出的公開品牌名稱及固定關鍵字。</p>
-            <p><a href="#data-file">前往匯入 CSV</a></p>
+            <h3 id="csv-news-title">依本次訂閱批次篩查</h3>
+            <p id="csv-news-scope" class="subtle">先分析帳單或載入範例。</p>
+            <div id="news-brand-choices" class="terms-service-list" role="group" aria-label="選擇要查新聞的公開品牌" hidden></div>
+            <p id="news-confirmation" class="subtle" aria-live="polite" hidden></p>
+            <details id="news-skipped" class="source-tools" hidden><summary id="news-skipped-title"></summary><p id="news-skipped-list" class="subtle"></p></details>
+            <p><a href="#data">前往資料來源</a></p>
             <div class="terms-actions">
-              <button id="csv-news-run" type="button" class="button button-primary" disabled>查詢 CSV 訂閱新聞</button>
+              <button id="csv-news-run" type="button" class="button button-primary" disabled>確認並查詢勾選品牌</button>
               <button id="csv-news-cancel" type="button" class="button button-secondary" hidden>停止查詢</button>
             </div>
             <p id="csv-news-status" class="subtle" role="status"></p>
@@ -1076,15 +1032,18 @@
             <p id="public-news-note" class="subtle">查詢只會送出你確認的公開品牌與固定關鍵字。請勿填入姓名、帳號或帳單描述。</p>
             <button type="submit" class="button button-secondary">查退訂與扣款新聞</button>
           </form>
-          <p class="subtle">涵蓋退訂困難、取消後扣款、退款爭議及付款失敗。請開啟來源核對報導內容。</p>
+          <p class="subtle">使用 Google 新聞可取得的標題，以品牌和關鍵字篩選。各篇的分類是查核線索，詳細情況請開啟原始報導。</p>
           <div id="public-report-results" aria-live="polite"></div>
         </section>
       <section class="panel source-tools" id="consumer-rights" data-terms-panel="consumer-rights" aria-labelledby="consumer-rights-title" hidden>
         <h2 id="consumer-rights-title" tabindex="-1">台灣消費規定與申訴管道</h2>
         <div class="legal-links">
           <article><h3>訂閱前應提供哪些資訊</h3><p>《消費者保護法》第 18 條規定通訊交易應揭露服務內容、價格與付款方式、解除契約條件及申訴方式。</p><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0170001&amp;flno=18" target="_blank" rel="noreferrer">查閱第 18 條 ↗</a></article>
-          <article><h3>七日解除權與例外</h3><p>通訊交易一般可在收受商品或接受服務後七日內解除。部分數位內容或線上服務在符合事先同意、業者告知等法定條件時，可能適用例外，請核對契約和實際提供方式。</p><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0170001&amp;flno=19" target="_blank" rel="noreferrer">查閱第 19 條 ↗</a> · <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170012" target="_blank" rel="noreferrer">查閱合理例外準則 ↗</a></article>
-          <article><h3>扣款爭議如何申訴</h3><p>可向業者、消費者保護團體或消費者服務中心申訴。依第 43 條，業者應於申訴之日起 15 日內妥適處理；未獲妥適處理，可向地方政府消保官申訴，也可依第 44 條申請調解。</p><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0170001&amp;flno=43" target="_blank" rel="noreferrer">查閱第 43 條 ↗</a> · <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0170001&amp;flno=44" target="_blank" rel="noreferrer">查閱第 44 條 ↗</a> · <a href="https://appeal.cpc.ey.gov.tw/" target="_blank" rel="noreferrer">行政院線上申訴 ↗</a></article>
+          <article><h3>七日解除權與例外</h3><p>通訊交易通常可在收受商品或接受服務後七日內，以退回商品或書面通知解除。收受或接受時，業者若未提供解除契約資訊，七日期間通常自補提供的次日起算，第 19 條另有自原起算點起逾四個月的限制。</p><p>非實體媒介的數位內容，或提供即完成的線上服務，若業者事前告知排除解除權，且經消費者同意後才提供，可能適用例外。</p><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0170001&amp;flno=19" target="_blank" rel="noreferrer">查閱第 19 條 ↗</a> · <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170012" target="_blank" rel="noreferrer">查閱合理例外準則 ↗</a></article>
+          <article><h3>我想退訂</h3><p>先看收據上的付款方，從官網、App Store、Google Play 或電信代收的原付款管道找退訂入口。保留方案名稱、續費日及任何取消確認。</p><a href="#subscriptions">查看訂閱的退訂入口</a></article>
+          <article><h3>取消後仍被扣款</h3><p>先對照取消生效時間與實際交易時間，再向商家或原付款平台查核。準備取消憑證、交易日、入帳日與金額。需要詢問刷卡爭議程序或期限時，可聯絡發卡銀行。</p><a href="#review">前往扣款待辦與申訴草稿</a></article>
+          <article><h3>我不認得這筆扣款</h3><p>核對原始帳單上的商家描述、金額及日期。仍無法辨識時，從銀行 App 或卡片背面的官方電話聯絡發卡銀行，詢問如何處理。</p><a href="#review">查看這筆扣款的判斷依據</a></article>
+          <article><h3>商家申訴後仍未解決</h3><p>保留最初的申訴日期、聯絡紀錄和回覆。依第 43 條，業者應於申訴之日起 15 日內妥適處理。未獲妥適處理時，可向地方政府消保官申訴，也可依第 44 條向地方消費爭議調解委員會申請調解。</p><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0170001&amp;flno=43" target="_blank" rel="noreferrer">查閱第 43 條 ↗</a> · <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0170001&amp;flno=44" target="_blank" rel="noreferrer">查閱第 44 條 ↗</a> · <a href="https://appeal.cpc.ey.gov.tw/" target="_blank" rel="noreferrer">行政院線上申訴 ↗</a></article>
         </div>
         <p class="subtle">適用條件依個案判斷。銀行交易爭議有各自的程序及期限，請向發卡銀行查詢。</p>
       </section>
@@ -1120,6 +1079,7 @@
         <div id="mail-results" aria-live="polite"></div>
         <p class="subtle">每次最多檢查 20 封符合關鍵字的信。主旨、日期及可取得的摘要只在本機分類，不送往外部 AI。</p>
       </section>
+      <p class="subtle">比對 APPLE.COM/BILL 或進行多來源比對時，請<a href="#email-receipt-tools">讀取單封 Apple 訂閱收據</a>。</p>
       <details class="panel terms-workbench source-tools" id="email-receipt-tools">
       <summary>補充工具 · 貼上或匯入單封 Apple 收據</summary>
       <div class="terms-layout">
@@ -1173,23 +1133,39 @@
     const portfolioBudgetInput = document.getElementById("portfolio-budget");
     const portfolioCostBasis = document.getElementById("portfolio-cost-basis");
     const portfolioFeatureInput = document.getElementById("portfolio-required-feature");
+    const portfolioFeatureProviders = document.getElementById("portfolio-feature-providers");
     const portfolioItemsRoot = document.getElementById("portfolio-items");
     const portfolioCategoryInput = document.getElementById("portfolio-category-filter");
-    const portfolioCategoryFields = document.getElementById("portfolio-category-fields");
-    const portfolioCategorySettings = document.getElementById("portfolio-category-settings");
+    const portfolioCategoryChart = document.getElementById("portfolio-category-chart");
     const portfolioCategoryLimits = {monthly: new Map(), cashflow: new Map()};
-    let portfolioPage = 0;
-    let portfolioRetained = new Set();
+    const portfolioPageSize = 12;
+    const portfolioGroupPages = new Map();
+    const portfolioResultPages = new Map();
+    const expandedPortfolioResults = new Set();
+    let portfolioRetained = null;
+    const portfolioSelectionFilter = document.getElementById("portfolio-selection-filter");
     let selectedFile = null;
     let currentResult = null;
     let analysisBusy = false;
     const receiptNames = new Map();
+    let appleCandidateIds = new Set();
+    let linkedReviewKey = null;
     let currentFilter = "all";
-    let reviewAttentionServices = new Set();
+    let reviewAttentionServices = new Map();
+    const handledReviewKeys = new Set();
+    const reviewDraftState = new Map();
     let analysisVersion = 0;
     const subscriptionSort = document.getElementById("subscription-sort");
+    const subscriptionSearch = document.getElementById("subscription-search");
+    const subscriptionCategory = document.getElementById("subscription-category");
+    const subscriptionQueryReset = document.getElementById("subscription-reset-query");
+    const subscriptionCount = document.getElementById("list-count");
+    let subscriptionPage = 0;
     let portfolioEntries = [];
-    let portfolioBudget = null;
+    let portfolioGroups = new Map();
+    let providersByFeature = new Map();
+    let categoryResultGroups = new Map();
+    const portfolioBudgets = {monthly: null, cashflow: null};
     const portfolioScores = Object.create(null);
     const portfolioRequired = new Set();
     const feedbackStorageKey = "subscription-review-feedback-v1";
@@ -1198,12 +1174,11 @@
     let bankConnections = [];
     const views = [...document.querySelectorAll("[data-view]")];
     const sourcePanels = [...document.querySelectorAll("[data-source-panel]")];
-    const sourceTabs = [...document.querySelectorAll('[data-view="data"] .section-nav a')];
+    const sourceTabs = [...document.querySelectorAll(".source-nav a")];
     const analysisDateLabel = document.getElementById("as-of").closest(".analysis-date-control");
     const brandName = document.getElementById("brand-name").textContent;
     const navLinks = [...document.querySelectorAll(".workspace-nav .workspace-main-link")];
     const termsTabs = document.getElementById("terms-tabs");
-    const riskDemo = document.getElementById("risk");
     const termsPanels = [...document.querySelectorAll("[data-terms-panel]")];
     const termsSections = new Map(termsPanels.map(panel => [panel.dataset.termsPanel, panel]));
     const sourceHeadings = {
@@ -1218,8 +1193,12 @@
       ["review", "按日期查看待確認的續費與已扣款交易。"],
       ["subscriptions", "按服務查看訂閱週期、月均費用和退訂方式，也可切換查看歷史訂閱。"],
       ["portfolio", "按月均支出或未來 30 天的預計扣款，比較可行的訂閱組合。"],
-      ["firewall", "先匯入帳單或載入分析範例，再選擇合成案例體驗扣款判斷與申訴信草稿。"],
     ]);
+    const analysisPrompts = {
+      review: ["先匯入帳單，查看扣款待辦", "分析後會列出需要核對的交易與即將續費的項目。"],
+      subscriptions: ["先匯入帳單，建立訂閱總覽", "分析後可查看訂閱週期、費用與退訂方式。"],
+      portfolio: ["先匯入帳單，再做預算試算", "分析後可比較月均支出或未來 30 天的扣款。"],
+    };
     const csvRules = { authorization_rules: [], cancellation_receipts: [] };
     const reviewPeriods = { "review-before": "upcoming", "review-after": "charged" };
     const compareForm = document.getElementById("source-compare-form");
@@ -1230,24 +1209,28 @@
     let comparisonReceipt = null;
     let compareRequest = null;
     let compareSelectionCustomized = false;
+    let csvProfile = null;
+    let csvProfileStatus = "";
 
     function activeView() {
       const route = window.location.hash.slice(1);
       if (route === "setup-title" || sourcePanels.some(panel => panel.dataset.sourcePanel === route)) return "data";
       if (route === "email-receipt-tools") return "email-receipt";
-      if (route === "risk") return "subscriptions";
+      if (route === "risk") return "review";
       if (Object.hasOwn(reviewPeriods, route)) return "review";
       if (termsSections.has(route)) return "terms";
       return views.some(view => view.dataset.view === route) ? route : "home";
     }
 
     function showView(moveFocus = false) {
+      if (window.location.hash === "#firewall") history.replaceState(null, "", "#review");
       const route = activeView();
       const fragment = window.location.hash.slice(1);
       const isSubscription = subscriptionTabHelp.has(route);
       const parent = route === "email-receipt" ? "data"
         : (isSubscription || route === "rules") ? "review" : route;
       const view = views.find(item => item.dataset.view === route);
+      let sourceTab = route === "email-receipt" ? "email-receipt" : null;
       views.forEach(item => { item.hidden = item !== view; });
       subscriptionHeader.hidden = !isSubscription;
       if (isSubscription) {
@@ -1277,12 +1260,15 @@
         const [title, note] = sourceHeadings[selected.dataset.sourcePanel];
         document.getElementById("data-title").textContent = title;
         document.getElementById("data-view-note").textContent = note;
-        sourceTabs.forEach(link => {
-          if (link.hash === `#${selected.dataset.sourcePanel}`) link.setAttribute("aria-current", "page");
-          else link.removeAttribute("aria-current");
-        });
+        sourceTab = selected.dataset.sourcePanel;
         const dateSlot = selected.querySelector("[data-date-slot]");
         if (dateSlot && analysisDateLabel.parentElement !== dateSlot) dateSlot.prepend(analysisDateLabel);
+      }
+      if (sourceTab) {
+        sourceTabs.forEach(link => {
+          if (link.hash === `#${sourceTab}`) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
       }
       navLinks.forEach(link => {
         if (link.hash === `#${parent}`) link.setAttribute("aria-current", "page");
@@ -1295,15 +1281,22 @@
       document.title = `${title} · ${brandName}`;
       document.querySelectorAll("[data-requires-analysis]").forEach(item => { item.hidden = !currentResult; });
       const emptyPanel = document.getElementById("analysis-empty");
-      emptyPanel.hidden = !isSubscription || Boolean(currentResult);
+      const prompt = analysisPrompts[route];
+      emptyPanel.hidden = !prompt || Boolean(currentResult);
       if (!emptyPanel.hidden) {
+        document.getElementById("analysis-empty-title").textContent = prompt[0];
+        document.getElementById("analysis-empty-note").textContent = prompt[1];
         subscriptionHeader.after(emptyPanel);
       }
       document.getElementById("analysis-context").hidden = !currentResult || (!isSubscription && route !== "terms");
       if (route === "rules") refreshRuleAnalysisAction();
       if (window.location.hash === "#email-receipt-tools") document.getElementById("email-receipt-tools").open = true;
-      if (fragment === "risk") riskDemo.open = true;
       if (moveFocus) {
+        if (route === "review" && linkedReviewKey) {
+          const key = linkedReviewKey;
+          linkedReviewKey = null;
+          if (showLinkedReview(key)) return;
+        }
         if (route === "review" && currentResult && Object.hasOwn(reviewPeriods, window.location.hash.slice(1))) {
           const title = document.getElementById("timeline-title");
           if (title) {
@@ -1321,12 +1314,6 @@
         if (termsSections.has(fragment)) {
           termsSections.get(fragment).querySelector("h2").focus({preventScroll: true});
           termsTabs.scrollIntoView({block: "nearest"});
-          return;
-        }
-        if (fragment === "risk") {
-          const summary = riskDemo.querySelector("summary");
-          summary.focus({preventScroll: true});
-          summary.scrollIntoView({block: "nearest"});
           return;
         }
         heading.focus({ preventScroll: true });
@@ -1402,13 +1389,6 @@
     });
 
     document.getElementById("as-of").value = new Date().toLocaleDateString("en-CA");
-    termsTabs.addEventListener("click", event => {
-      const tab = event.target.closest("a");
-      if (!tab || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (tab.hash !== window.location.hash) history.pushState(null, "", tab.hash);
-      showView();
-    });
     showView(window.location.hash === "#risk" || termsSections.has(window.location.hash.slice(1)));
     window.addEventListener("hashchange", () => showView(true));
     const mainNav = document.querySelector(".workspace-nav");
@@ -1430,12 +1410,16 @@
         setOpenNav(toggle === openNavToggle ? null : toggle);
         return;
       }
-      const link = event.target.closest(".workspace-nav a");
-      if (link || !mainNav.contains(event.target)) setOpenNav(null);
-      if (link?.closest(".workspace-subnav") && link.hash === window.location.hash) {
-        event.preventDefault();
-        showView(true);
-      }
+      if (event.target.closest(".workspace-nav a") || !mainNav.contains(event.target)) setOpenNav(null);
+      const link = event.target.closest('a[href^="#"]');
+      if (!link?.hash || link.hasAttribute("download") || (link.target && link.target !== "_self") ||
+          event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const inPageTab = link.closest("#terms-tabs, .subscription-tabs");
+      if (link.hash !== window.location.hash) history.pushState(null, "", link.hash);
+      else if (inPageTab || link.closest(".source-nav")) return;
+      showView(!inPageTab);
+      if (inPageTab) link.focus({preventScroll: true});
     });
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape" || !openNavToggle) return;
@@ -1452,33 +1436,96 @@
     document.getElementById("cancel-consent-button").addEventListener("click", closeConsentReview);
     document.getElementById("open-finance-analyze-button").addEventListener("click", analyzeOpenFinance);
     portfolioBudgetInput.addEventListener("input", () => {
-      const value = Number(portfolioBudgetInput.value);
-      portfolioBudget = portfolioBudgetInput.value && portfolioBudgetInput.validity.valid ? value : null;
+      portfolioBudgets[portfolioCostBasis.value] = portfolioBudgetInput.value;
       renderPortfolioPlan();
     });
     portfolioCostBasis.addEventListener("change", () => {
+      showPortfolioBudget();
       renderPortfolioCategoryLimits();
+      renderPortfolioPreferences();
       renderPortfolioPlan();
     });
-    portfolioFeatureInput.addEventListener("change", renderPortfolioPlan);
-    portfolioCategoryInput.addEventListener("change", () => { portfolioPage = 0; renderPortfolioPreferences(); });
-    document.getElementById("portfolio-prev").addEventListener("click", () => { portfolioPage -= 1; renderPortfolioPreferences(); });
-    document.getElementById("portfolio-next").addEventListener("click", () => { portfolioPage += 1; renderPortfolioPreferences(); });
+    portfolioFeatureInput.addEventListener("change", () => {
+      renderPortfolioFeatureProviders();
+      renderPortfolioPlan();
+    });
+    portfolioFeatureProviders.addEventListener("click", event => {
+      const button = event.target.closest("[data-portfolio-provider]");
+      if (button) openPortfolioCategory(button.dataset.category, {itemKey: button.dataset.portfolioProvider});
+    });
+    portfolioCategoryInput.addEventListener("change", () => {
+      renderPortfolioPreferences();
+      const group = portfolioPanelFor(portfolioCategoryInput.value);
+      if (group) group.open = true;
+    });
+    portfolioSelectionFilter.addEventListener("change", () => {
+      portfolioGroupPages.clear();
+      renderPortfolioPreferences();
+    });
     document.getElementById("portfolio-result").addEventListener("click", event => {
-      if (event.target.closest("[data-portfolio-show-services]")) document.getElementById("preference-title").focus();
+      const filter = event.target.closest("[data-portfolio-show-services]");
+      if (filter) {
+        portfolioCategoryInput.value = "";
+        portfolioSelectionFilter.value = filter.dataset.portfolioShowServices;
+        portfolioGroupPages.clear();
+        renderPortfolioPreferences();
+        portfolioItemsRoot.querySelector(".portfolio-group:not([hidden])")?.setAttribute("open", "");
+        document.getElementById("preference-title").focus();
+      }
+      const fix = event.target.closest("[data-portfolio-fix]");
+      if (!fix) return;
+      if (fix.dataset.portfolioFix === "category") {
+        openPortfolioCategory(fix.dataset.category, {focusLimit: true});
+      } else {
+        (fix.dataset.portfolioFix === "feature" ? portfolioFeatureInput : portfolioBudgetInput).focus();
+      }
     });
     document.getElementById("portfolio-view-results").addEventListener("click", () =>
       document.getElementById("portfolio-results-title").focus());
-    document.getElementById("portfolio-edit-limits").addEventListener("click", () => {
-      portfolioCategorySettings.open = true;
-      portfolioCategorySettings.querySelector("summary").focus();
-    });
-    portfolioCategoryFields.addEventListener("input", event => {
+    portfolioItemsRoot.addEventListener("input", event => {
       const input = event.target;
+      if (!input.matches("[data-category-limit]")) return;
       const limits = portfolioCategoryLimits[portfolioCostBasis.value];
       if (input.value) limits.set(input.dataset.categoryLimit, input.value);
       else limits.delete(input.dataset.categoryLimit);
       renderPortfolioPlan();
+    });
+    portfolioItemsRoot.addEventListener("click", event => {
+      const button = event.target.closest("[data-portfolio-group-page]");
+      if (!button) return;
+      const group = button.closest(".portfolio-group");
+      const category = group.dataset.portfolioCategory;
+      portfolioGroupPages.set(category, (portfolioGroupPages.get(category) || 0) + Number(button.dataset.portfolioGroupPage));
+      renderPortfolioPreferences();
+      if (button.disabled) group.querySelector("[data-portfolio-group-count]").focus();
+    });
+    portfolioCategoryChart.addEventListener("click", event => {
+      const edit = event.target.closest("[data-edit-portfolio-category]");
+      if (edit) {
+        openPortfolioCategory(edit.dataset.editPortfolioCategory, {focusLimit: true});
+        return;
+      }
+      const toggle = event.target.closest("[data-show-portfolio-category]");
+      if (toggle) {
+        const category = toggle.dataset.showPortfolioCategory;
+        const detail = document.getElementById(toggle.getAttribute("aria-controls"));
+        detail.hidden = !detail.hidden;
+        toggle.setAttribute("aria-expanded", String(!detail.hidden));
+        if (detail.hidden) expandedPortfolioResults.delete(category);
+        else {
+          expandedPortfolioResults.add(category);
+          renderPortfolioResultMembers(detail);
+        }
+        return;
+      }
+      const button = event.target.closest("[data-result-group-page]");
+      if (!button) return;
+      const detail = button.closest(".portfolio-category-members");
+      const category = detail.dataset.category;
+      portfolioResultPages.set(category, (portfolioResultPages.get(category) || 0) + Number(button.dataset.resultGroupPage));
+      renderPortfolioResultMembers(detail);
+      (detail.querySelector(`[data-result-group-page="${button.dataset.resultGroupPage}"]:not(:disabled)`) ||
+        detail.querySelector("[data-result-page-status]")).focus({preventScroll: true});
     });
     portfolioItemsRoot.addEventListener("change", event => {
       const input = event.target;
@@ -1504,17 +1551,33 @@
       analyzeButton.disabled = analysisBusy || !selectedFile;
       refreshRuleAnalysisAction();
       compareConfirm.checked = false;
-      resetSourceComparison();
+      prepareCsvComparison(selectedFile);
       hideError();
     });
 
     document.querySelectorAll(".filter").forEach(button => {
       button.addEventListener("click", () => {
         selectFilter(button.dataset.filter);
+        subscriptionPage = 0;
         renderSubscriptions();
       });
     });
-    subscriptionSort.addEventListener("change", renderSubscriptions);
+    for (const [control, event] of [[subscriptionSearch, "input"], [subscriptionCategory, "change"], [subscriptionSort, "change"]]) {
+      control.addEventListener(event, () => { subscriptionPage = 0; renderSubscriptions(); });
+    }
+    subscriptionQueryReset.addEventListener("click", () => {
+      subscriptionSearch.value = subscriptionCategory.value = "";
+      subscriptionPage = 0;
+      renderSubscriptions();
+      subscriptionSearch.focus();
+    });
+    for (const [id, step] of [["subscription-prev", -1], ["subscription-next", 1]]) {
+      document.getElementById(id).addEventListener("click", () => {
+        subscriptionPage += step;
+        renderSubscriptions();
+        subscriptionCount.focus();
+      });
+    }
 
     analyzeButton.addEventListener("click", analyzeSelectedCsv);
     rulesAnalyzeButton.addEventListener("click", analyzeSelectedCsv);
@@ -1670,17 +1733,54 @@
       return new Set([...compareForm.querySelectorAll("[data-compare-source]:checked:enabled")].map(input => input.dataset.compareSource));
     }
 
+    async function prepareCsvComparison(file) {
+      csvProfile = null;
+      csvProfileStatus = "";
+      const account = compareForm.elements.namedItem("csv_account");
+      account.replaceChildren(new Option("請選擇 CSV 帳戶", ""));
+      for (const name of ["csv_start", "csv_end"]) compareForm.elements.namedItem(name).value = "";
+      resetSourceComparison();
+      if (!file || !file.size || file.size > 10 * 1024 * 1024) return;
+      try {
+        const content = await file.text();
+        if (selectedFile !== file) return;
+        const response = await fetch("/api/source/csv-profile", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({csv_content: content}),
+        });
+        const result = await response.json();
+        if (selectedFile !== file) return;
+        if (!response.ok) throw new Error(response.status === 404 ? "請重啟本機服務以讀取 CSV 帳戶。" : result.error);
+        csvProfile = result;
+        for (const item of result.accounts) account.add(new Option(item.id, item.id));
+        if (result.accounts.length === 1) account.value = result.accounts[0].id;
+        fillCompareDates();
+      } catch (error) {
+        if (selectedFile !== file) return;
+        csvProfileStatus = error.message || "無法檢查 CSV。";
+      }
+      resetSourceComparison();
+    }
+
+    function fillCompareDates() {
+      const account = compareForm.elements.namedItem("csv_account").value;
+      const bounds = csvProfile?.accounts.find(item => item.id === account);
+      compareForm.elements.namedItem("csv_start").value = bounds?.start || "";
+      compareForm.elements.namedItem("csv_end").value = bounds?.end || "";
+    }
+
     function resetSourceComparison() {
       compareRequest?.abort();
       compareRequest = null;
       compareResult.hidden = true;
       compareResult.replaceChildren();
       const bankCount = bankConnections.filter(item => item.status === "active").length;
-      const csvReady = Boolean(selectedFile && selectedFile.size > 0 && selectedFile.size <= 10 * 1024 * 1024);
+      const csvReady = Boolean(csvProfile);
       const readiness = {
         api: {ready: bankCount > 0, label: bankCount ? `已就緒 · ${bankCount} 家模擬銀行已授權` : "尚未授權"},
         csv: {ready: csvReady, label: csvReady ? `已就緒 · ${selectedFile.name}`
-          : selectedFile ? "請選擇非空且不超過 10 MB 的 CSV" : "尚未選檔"},
+          : csvProfileStatus || (selectedFile ? (selectedFile.size && selectedFile.size <= 10 * 1024 * 1024
+            ? "正在檢查 CSV…" : "請選擇非空且不超過 10 MB 的 CSV") : "尚未選檔")},
         email: {ready: Boolean(comparisonReceipt), label: comparisonReceipt
           ? `已就緒 · ${comparisonReceipt.synthetic ? "合成收據" : "Apple 收據"} ${comparisonReceipt.date}` : "尚未讀取收據"},
       };
@@ -1704,20 +1804,23 @@
       const bankAndCsv = sources.has("api") && sources.has("csv");
       document.getElementById("compare-bank-field").hidden = compareBank.disabled = !sources.has("api");
       for (const field of compareForm.querySelectorAll("[data-compare-pair]")) {
-        field.hidden = field.querySelector("input").disabled = !bankAndCsv;
+        field.hidden = field.querySelector("input, select").disabled = !bankAndCsv;
       }
       const needsBank = sources.has("api") && !compareBank.value;
-      document.getElementById("source-compare-run").disabled = sources.size < 2 || needsBank;
+      const missingAccounts = bankAndCsv && csvProfile?.accounts.length === 0;
+      document.getElementById("source-compare-run").disabled = sources.size < 2 || needsBank || missingAccounts;
       compareStatus.textContent = compareForm.hidden
         ? `還需要準備 ${2 - readySources.length} 個來源，才能開始比對。`
         : sources.size < 2 ? "請勾選至少兩個已就緒的來源。"
         : needsBank ? "請選擇要比對的已授權銀行。"
+        : missingAccounts ? "CSV 沒有帳戶欄位，請選含帳戶識別的檔案，或選 CSV 與 Email 比對。"
         : bankAndCsv ? "請核對 CSV 的帳戶與匯出日期。"
         : `已選擇 ${sources.size} 個來源，可以開始比對。`;
     }
 
     compareForm.addEventListener("input", event => {
       if (event.target.matches("[data-compare-source]")) compareSelectionCustomized = true;
+      if (event.target.name === "csv_account") fillCompareDates();
       if (event.target !== compareConfirm) {
         compareConfirm.checked = false;
       }
@@ -1790,6 +1893,7 @@
       compareResult.insertAdjacentHTML("beforeend", `<section class="source-tools">
         <h3>${receipt.synthetic ? "合成 " : ""}Email 收據對照</h3>
         <p>${escapeHtml(receipt.service)} · ${escapeHtml(receipt.date)} · ${escapeHtml(receipt.currency)} ${escapeHtml(receipt.amount)}</p>
+        ${receipt.synthetic ? '<p class="subtle">這封收據來自合成案例。所選帳單可能沒有這筆範例交易。</p>' : ""}
         ${inScope ? matches.map(item => {
           if (item.status === "rejected") return `<p>${escapeHtml(item.reason.message || "無法讀取交易來源。")}</p>`;
           const [source, match] = item.value;
@@ -1945,8 +2049,14 @@
       receiptNames.clear();
       clearReceiptResult();
       currentResult = data;
-      updateCsvNews(data);
+      appleCandidateIds = new Set((data.receipt_candidates || []).map(row => row.txn_id));
+      resetReviewProgress();
+      updateSubscriptionNews(data);
       updateTermsSubscriptions(data.subscriptions);
+      subscriptionPage = 0;
+      subscriptionSearch.value = "";
+      const categories = [...new Set(data.subscriptions.map(item => item.category || "未分類"))].sort((a, b) => a.localeCompare(b, "zh-TW"));
+      subscriptionCategory.replaceChildren(new Option("全部類別", ""), ...categories.map(category => new Option(category)));
       selectFilter("all");
       renderSummary();
       renderReview();
@@ -1959,11 +2069,12 @@
       if (currentResult?.source !== "demo") return;
       analysisVersion += 1;
       currentResult = null;
+      resetReviewProgress();
       reviewAttentionServices.clear();
       receiptNames.clear();
       clearReceiptResult();
       if (comparisonReceipt?.synthetic) setComparisonReceipt();
-      updateCsvNews({});
+      updateSubscriptionNews({});
       updateTermsSubscriptions([]);
       for (const id of ["review-list", "review-summary", "metrics", "subscription-list", "confirmed-receipt-list",
         "knowledge-suggestions", "portfolio-result", "portfolio-items", "portfolio-budget-chart", "portfolio-category-chart"]) {
@@ -1982,7 +2093,7 @@
       const suspected = subscriptions.filter(item => item.status === "suspected").length;
       const metrics = [
         ["月均訂閱支出", money(data.overview.monthly_total_twd), `年化估計 ${money(data.overview.annual_total_twd)}`],
-        ["辨識到的訂閱", String(subscriptions.length), suspected ? `其中 ${suspected} 項待辨識` : "持續訂閱"]
+        ["目前訂閱服務", String(subscriptions.length), suspected ? `含 ${suspected} 項疑似訂閱` : "持續扣款"]
       ];
       document.getElementById("metrics").innerHTML = metrics.map(([label, value, note]) =>
         `<div class="metric"><div class="metric-label">${escapeHtml(label)}</div><div class="metric-value">${escapeHtml(value)}</div><div class="metric-note">${escapeHtml(note)}</div></div>`
@@ -2025,15 +2136,86 @@
             note: `原優惠價 ${money(details.promo_price_twd)}，下次依一般費率估算。` };
         case "review_historical_duplicate": {
           return (details.duplicates || []).map(row => ({ ...common,
-            txnId: row.txn_id, priority: 15, kind: "past", title: "疑似重複扣款",
+            txnId: row.txn_id, priority: 15, kind: "past", title: "疑似重複扣款", draftEligible: true,
             ids: [row.txn_id, row.duplicate_of], amount: row.amount_twd, date: row.date, dateLabel: "疑似重複扣款",
             note: `${row.original_date} 與 ${row.date} 有相同金額的扣款。`, relatedCharges: [row] }));
         }
-        default:
-          return { ...common, kind: "past", title: "核對不同帳戶的扣款",
-            note: "確認是否在不同帳戶各有一份訂閱。" };
+        default: {
+          const latest = (details.pairs || []).flatMap(pair => pair.dates || []).sort().at(-1);
+          return { ...common, kind: "past", title: "核對不同帳戶的扣款", date: latest, dateLabel: "最近交易",
+            note: "先核對兩個帳戶對應的方案，確認是否各有一份訂閱。" };
+        }
       }
     }
+
+    function resetReviewProgress() {
+      handledReviewKeys.clear();
+      reviewDraftState.clear();
+      linkedReviewKey = null;
+      document.getElementById("review-progress-status").hidden = true;
+    }
+
+    function reviewEventKey(event) {
+      return event.txnId ? `txn:${event.txnId}`
+        : JSON.stringify([event.kind, event.service, event.date, event.title, event.amount, event.ids]);
+    }
+
+    function showLinkedReview(key, placeFocus = true) {
+      const panel = document.getElementById("review-list");
+      const card = [...panel.querySelectorAll(".timeline-day [data-review-key]")].find(item => item.dataset.reviewKey === key);
+      if (!card) return false;
+      const day = card.closest(".timeline-day");
+      panel.querySelector("#timeline-title").dispatchEvent(new CustomEvent("review-day", {detail: day.id}));
+      if (placeFocus) {
+        card.focus({preventScroll: true});
+        card.scrollIntoView({block: "nearest"});
+      }
+      return true;
+    }
+
+    list.addEventListener("click", event => {
+      const link = event.target.closest("[data-open-review-key]");
+      if (!link) return;
+      linkedReviewKey = link.dataset.openReviewKey;
+      if (window.location.hash === "#review") {
+        event.preventDefault();
+        showView(true);
+      }
+    });
+
+    function updateReviewProgress(event) {
+      const button = event.target.closest("[data-review-progress]");
+      if (!button || !currentResult) return;
+      const panel = document.getElementById("review-list");
+      for (const form of panel.querySelectorAll("[data-dispute-index]")) {
+        const card = form.closest("[data-review-key]");
+        const inputs = [...form.querySelectorAll("select[name],textarea[name]:not([name=preview])")];
+        reviewDraftState.set(card.dataset.reviewKey, {
+          verified: form.querySelector("input[type=checkbox]").checked,
+          fields: Object.fromEntries(inputs.map(input => [input.name, input.value])),
+          preview: form.querySelector("[data-draft-preview]").hidden ? null : form.querySelector("[name=preview]").value,
+        });
+      }
+      const card = button.closest("[data-review-key]");
+      const key = card.dataset.reviewKey;
+      const date = card.closest(".timeline-day")?.querySelector("h3 time")?.dateTime;
+      const service = card.querySelector("h3").textContent;
+      const handled = button.dataset.reviewProgress === "done";
+      if (handled) handledReviewKeys.add(key);
+      else handledReviewKeys.delete(key);
+      renderReview();
+      renderSubscriptions();
+      const status = document.getElementById("review-progress-status");
+      status.hidden = false;
+      status.textContent = handled ? `${service}已移到「我已處理」。` : `${service}已移回待辦。`;
+      if (!handled && showLinkedReview(key)) return;
+      const title = panel.querySelector("#timeline-title");
+      if (date) title.dispatchEvent(new CustomEvent("review-date", {detail: date}));
+      const nextCard = panel.querySelector(".timeline-day:not([hidden]) [data-review-key]");
+      (nextCard || status).focus({preventScroll: true});
+    }
+
+    document.getElementById("review-list").addEventListener("click", updateReviewProgress);
 
     function renderReview() {
       const panel = document.getElementById("review-list");
@@ -2069,6 +2251,12 @@
         similar_subscription_descriptor: "帳單描述接近既有訂閱",
         unidentified_carrier_billing: "電信代收服務待確認"
       };
+      const riskActions = {
+        unfamiliar_small_charge_burst: "先核對原始帳單。仍不認得時，請透過發卡銀行官方管道查詢。",
+        similar_subscription_descriptor: "比對原本訂閱的帳單商家名稱，並透過商家或銀行官方管道確認。",
+        known_recurring_frequency_spike: "核對同日扣款是否各有對應服務或訂單。",
+        unidentified_carrier_billing: "先看電信帳單的代收明細，找出實際服務名稱。",
+      };
       for (const finding of personalRisk?.findings || []) {
         const note = finding.signal === "known_recurring_frequency_spike"
           ? `歷史單日最多 ${finding.historic_daily_peak} 筆，本次同日有 ${finding.observed_count} 筆。請核對是否為不同用途或重複扣款。`
@@ -2081,6 +2269,7 @@
           service: finding.merchant, kind: "check", title: riskLabels[finding.signal] || "核對扣款線索",
           date: finding.date, dateLabel: "最近交易", amount: finding.observed_count === 1 ? finding.amount_twd : null,
           note: `查核優先分 ${finding.review_score}／100。${note}${finding.account_known ? "" : " CSV 未提供帳戶識別，無法確認是否為同一卡片。"}`,
+          nextAction: riskActions[finding.signal],
           ids: [...finding.evidence_txn_ids, ...(finding.baseline_txn_id ? [finding.baseline_txn_id] : [])],
         });
       }
@@ -2124,6 +2313,8 @@
           txnId: charge.txn_id, priority: 40,
           kind, title, service: charge.service, amount: charge.amount_twd,
           resolved: item.status === "pre_cancellation_transaction" || item.status === "refund_observed",
+          draftEligible: item.status === "prepare_dispute_evidence",
+          draftIds: [charge.txn_id],
           date: charge.transaction_date || charge.posting_date, dateLabel: charge.transaction_date ? "交易日" : "入帳日",
           ids: [charge.txn_id, ...refunds.map(row => row.txn_id)],
           note: refunds.length ? `已找到 ${refunds.length} 筆相連退款，尚未沖銷 ${money(item.unreversed_amount_twd)}。` : null,
@@ -2139,14 +2330,18 @@
           if ("txn_date" in row || !availableEvidence.has(row.txn_id)) availableEvidence.set(row.txn_id, row);
         }
       }
-      const timeline = groupReviewTimeline(events.map(event => {
+      const displayed = events.map(event => {
         const charge = availableEvidence.get(event.txnId);
-        return {...event, displayDate: charge?.txn_date || charge?.posted_date || event.date,
+        return {...event, reviewKey: reviewEventKey(event), displayDate: charge?.txn_date || charge?.posted_date || event.date,
           dateLabel: charge?.txn_date ? "交易日" : charge?.posted_date ? "入帳日" : event.dateLabel};
-      }));
+      });
+      const handled = displayed.filter(event => !event.resolved && handledReviewKeys.has(event.reviewKey));
+      const timeline = groupReviewTimeline(displayed.filter(event => event.resolved || !handledReviewKeys.has(event.reviewKey)));
       const timelineLabels = {charged: "扣款後 · 已發生的交易", upcoming: "扣款前 · 預計續扣"};
       const needsReview = timeline.charged.length + timeline.upcoming.length;
-      reviewAttentionServices = new Set([...timeline.charged, ...timeline.upcoming].map(event => event.service));
+      for (const event of [...timeline.charged, ...timeline.upcoming]) {
+        if (!reviewAttentionServices.get(event.service)?.displayDate) reviewAttentionServices.set(event.service, event);
+      }
       summary.innerHTML = `<div class="review-counts">
           <p class="review-volume">已分析<strong>${currentResult.transaction_count.toLocaleString("zh-TW")}</strong>筆交易</p>
           <p class="review-total">待確認<strong>${needsReview}</strong>項</p>
@@ -2164,9 +2359,10 @@
       }
       const disputePackages = [];
       function renderCard(event, period) {
-        const statementRows = event.ids.map(id => availableEvidence.get(id)).filter(row =>
+        const draftIds = [...new Set((event.draftIds || []).filter(Boolean))];
+        const statementRows = draftIds.map(id => availableEvidence.get(id)).filter(row =>
           row?.amount_twd > 0 && (row.txn_date || row.posted_date || row.date));
-        const canDraft = period === "charged" && statementRows.length > 0;
+        const canDraft = event.draftEligible && period !== "resolved" && draftIds.length > 0 && statementRows.length === draftIds.length;
         const index = canDraft ? disputePackages.push({event, statementRows}) - 1 : null;
         const evidence = event.ids.map(id => {
           const row = availableEvidence.get(id);
@@ -2177,26 +2373,28 @@
             <span>${amount == null ? "帳單交易 ID" : escapeHtml(row.is_zero_amount ? "NT$ 0 · 零元交易" : money(amount))}</span></li>`;
         }).join("");
         const receipt = event.receipt;
-        return `<article class="result-card review-item" data-review-kind="${event.kind}"${event.txnId ? ` data-review-txn="${escapeHtml(event.txnId)}"` : ""}>
+        return `<article class="result-card review-item" tabindex="-1" data-review-key="${escapeHtml(event.reviewKey)}" data-review-kind="${event.kind}"${event.txnId ? ` data-review-txn="${escapeHtml(event.txnId)}"` : ""}>
           ${event.displayDate ? `<div class="event-top"><span>${event.dateLabel} <time datetime="${escapeHtml(event.displayDate)}">${escapeHtml(event.displayDate)}</time></span></div>` : ""}
           <div class="event-main"><div class="brand-identity">${serviceIcon(event.service)}<div><h3>${escapeHtml(event.service)}</h3><p>${escapeHtml(event.title)}</p></div></div>
             ${event.amount == null ? "" : `<strong>${escapeHtml(money(event.amount))}</strong>`}</div>
           ${event.note ? `<p class="event-note">${escapeHtml(event.note)}</p>` : ""}
-          <details><summary${canDraft ? ' class="dispute-entry"' : ""}>${canDraft ? "核對證據並寫客訴信" : "查看判斷依據"}</summary>
+          ${event.nextAction ? `<p class="event-note"><strong>下一步</strong> ${escapeHtml(event.nextAction)}</p>` : ""}
+          <details><summary${canDraft ? ' class="dispute-entry"' : ""}>${canDraft ? "核對證據並寫申訴信" : "查看判斷依據"}</summary>
             ${event.extraReasons?.length ? `<ul class="risk-reasons">${event.extraReasons.map(reason => `<li><strong>${escapeHtml(reason.title)}</strong>${reason.note ? ` · ${escapeHtml(reason.note)}` : ""}</li>`).join("")}</ul>` : ""}
             ${receipt ? `<p>取消憑證 ${escapeHtml(receipt.receipt_id)} · 生效時間 ${escapeHtml(receipt.effective_at)}</p>` : ""}
             ${evidence ? `<ul class="event-evidence">${evidence}</ul>` : ""}
-            <div class="review-help"><a href="#rules" data-review-service="${escapeHtml(event.service)}">設定這項服務的扣款規則或取消憑證</a></div>
+            ${event.draftEligible && !canDraft && period !== "resolved" ? '<p class="subtle">請先從原始帳單補齊爭議交易的日期與金額。</p>' : ""}
+            ${period !== "resolved" && !event.nextAction ? `<div class="review-help"><a href="#rules" data-review-service="${escapeHtml(event.service)}">設定扣款規則或取消憑證（適用 CSV）</a></div>` : ""}
             ${canDraft ? `<div class="draft-result" data-dispute-index="${index}">
-              <label class="demo-check"><input type="checkbox"> ${currentResult.source !== "uploaded_csv" ? "已核對這筆範例的帳單與證據" : event.disputeEvidence ? "已核對原始憑證與帳單" : "已核對原始帳單"}</label>
+              <label class="demo-check"><input type="checkbox"> 已核對產生草稿所需的${event.disputeEvidence ? "憑證和帳單" : "帳單"}</label>
               <div class="comparison-fields">
                 <label>收件對象<select name="recipient"><option value="bank">發卡銀行</option><option value="merchant">商家客服</option></select></label>
                 <label>希望如何處理<select name="intent"><option value="verify">釐清扣款</option><option value="refund">查核後處理退款</option><option value="future">處理後續續扣</option></select></label>
                 <label>語氣<select name="tone"><option value="formal">正式完整</option><option value="concise">簡潔直接</option></select></label>
               </div>
               <label>補充經過（選填）<textarea name="notes" rows="2" maxlength="500" placeholder="例如聯絡客服的日期、對方回覆或案件編號。"></textarea></label>
-              <button type="button" class="button button-secondary" data-generate-review-draft disabled>產生客訴信草稿</button>
-              <textarea name="draft" rows="9" aria-label="本機客訴信草稿，可編輯" hidden></textarea>
+              <button type="button" class="button button-secondary" data-generate-review-draft disabled>產生申訴信草稿</button>
+              <textarea name="draft" rows="9" aria-label="本機申訴信草稿，可編輯" hidden></textarea>
               <div class="terms-actions" data-rewrite-controls hidden>
                 <label>請 AI 改寫目前草稿
                   <textarea name="rewrite" rows="2" maxlength="600" placeholder="例如：把語氣寫強硬一點，但保留兩筆扣款的日期跟金額。"></textarea>
@@ -2206,11 +2404,12 @@
               </div>
               <div class="panel" data-draft-preview hidden>
                 <p>新版預覽。採用後才會替換目前草稿。</p>
-                <textarea name="preview" rows="9" readonly aria-label="新版客訴信預覽"></textarea>
+                <textarea name="preview" rows="9" readonly aria-label="新版申訴信預覽"></textarea>
                 <button type="button" class="button button-secondary" data-apply-review-draft>採用新版</button>
               </div>
               <p class="subtle">可編輯草稿，由你自行送出。<a href="#consumer-rights">查看消費規定與申訴管道</a></p>
             </div>` : ""}</details>
+          ${period !== "resolved" ? `<div><button type="button" class="feedback-button" data-review-progress="${period === "handled" ? "reopen" : "done"}">${period === "handled" ? "移回待辦" : "標為已處理"}</button></div>` : ""}
         </article>`;
       }
       const allDays = reviewDates([...timeline.charged, ...timeline.upcoming], currentResult.as_of)
@@ -2240,13 +2439,14 @@
             </div>
             <p class="timeline-range-label" data-timeline-empty-date role="status" hidden></p>
             ${allDays.map(day => `<section class="timeline-day" id="${day.id}" aria-labelledby="${day.id}-title"${timelineDayTheme(day.offset)} hidden>
-              <h3 id="${day.id}-title">${day.date ? escapeHtml(day.date) : "日期待核對"} · ${day.events.length} 項</h3>
+              <h3 id="${day.id}-title">${day.date ? `<time datetime="${escapeHtml(day.date)}">${escapeHtml(day.date)}</time>` : "日期待核對"} · ${day.events.length} 項</h3>
               ${Object.entries(day.groups).filter(([, events]) => events.length).map(([period, events]) =>
                 `<p class="timeline-range-label">${timelineLabels[period]}</p>${events.map(event => renderCard(event, period)).join("")}`).join("")}
             </section>`).join("")}`
             : '<p class="panel review-empty">目前沒有需要你確認的項目。</p>'}
         </section>` +
-        (timeline.resolved.length ? `<details class="review-timeline"><summary>已核對（${timeline.resolved.length}）</summary>${timeline.resolved.map(event => renderCard(event, "resolved")).join("")}</details>` : "");
+        (handled.length ? `<details class="review-timeline" data-user-handled><summary>我已處理（${handled.length}）</summary><p class="subtle">處理狀態保留在此分頁，直到重新載入或分析新資料。</p>${handled.map(event => renderCard(event, "handled")).join("")}</details>` : "") +
+        (timeline.resolved.length ? `<details class="review-timeline"><summary>系統核對紀錄（${timeline.resolved.length}）</summary>${timeline.resolved.map(event => renderCard(event, "resolved")).join("")}</details>` : "");
       setupReviewCalendar(panel, currentResult.as_of, dated, undated, next);
       for (const actions of panel.querySelectorAll("[data-dispute-index]")) {
         const checkbox = actions.querySelector("input");
@@ -2259,6 +2459,19 @@
         const rewriteStatus = actions.querySelector("[data-rewrite-status]");
         const field = name => actions.querySelector(`[name="${name}"]`).value;
         const {event, statementRows} = disputePackages[Number(actions.dataset.disputeIndex)];
+        const saved = reviewDraftState.get(event.reviewKey);
+        if (saved) {
+          checkbox.checked = saved.verified;
+          for (const [name, value] of Object.entries(saved.fields)) actions.querySelector(`[name="${name}"]`).value = value;
+          button.disabled = !saved.verified;
+          draft.hidden = !saved.verified || !draft.value;
+          rewriteControls.hidden = draft.hidden;
+          if (saved.preview && !draft.hidden) {
+            preview.value = saved.preview;
+            revision.hidden = false;
+          }
+          if (draft.value) button.textContent = "重新產生預覽";
+        }
         const evidenceIds = [...event.ids, event.receipt?.receipt_id].filter(Boolean);
         let rewriteRequest = null;
         function stopRewrite() {
@@ -2350,245 +2563,6 @@
       }
     }
 
-    const demoCancellation = {
-      status: "confirmed", service: "Netflix", account_id: "card_a",
-      effective_at: "2026-12-05T12:00:00+08:00", receipt_id: "SYN-NFLX-CANCEL-001"
-    };
-    const netflixContract = { service: "Netflix", limit: 390, period: "每月", validUntil: "2026-12-31", lastCharge: "2026-11-05" };
-    const firewallScenarios = {
-      after: { contract: netflixContract, amount: 390, date: "2026-12-06", posted: "2026-12-07", id: "SYN-NFLX-POST-001" },
-      before: { contract: netflixContract, amount: 390, date: "2026-12-04", posted: "2026-12-07", id: "SYN-NFLX-PRE-001" },
-      same: { contract: netflixContract, amount: 390, date: "2026-12-05", posted: "2026-12-07", id: "SYN-NFLX-SAME-001" },
-      raise: { contract: netflixContract, amount: 490, date: "2026-12-05" },
-      trial: { contract: { service: "Canva Pro", limit: 0, period: "僅試用", validUntil: "2026-11-20" },
-        amount: 389, date: "2026-11-20" },
-      normal: { contract: netflixContract, amount: 390, date: "2026-12-05" }
-    };
-    const riskBaseline = [
-      { service: "Netflix", descriptor: "NETFLIX.COM", prices: [390] },
-      { service: "日報數位版", descriptor: "DAILY NEWS", prices: [99, 299] }
-    ];
-    const riskScenarios = {
-      price: { descriptor: "DAILY NEWS", amounts: [299], scope: "已到期優惠" },
-      small: { descriptor: "ORBIT STORE", amounts: [19, 19, 29], scope: "當日三筆" },
-      lookalike: { descriptor: "NETFLX.COM", amounts: [390], scope: "信用卡扣款" },
-      carrier: { descriptor: "電信代收", amounts: [49], scope: "附加服務未識別", carrier: true },
-      caller: { message: "來電者自稱客服，聲稱需要解除分期，要求依指示操作 ATM。", scope: "使用者自述" }
-    };
-    const firewallSelect = document.getElementById("firewall-scenario");
-    const firewallLimit = document.getElementById("firewall-limit");
-    const runFirewall = document.getElementById("run-firewall-demo");
-    const verifyEvidence = document.getElementById("firewall-verify");
-    const draftButton = document.getElementById("firewall-draft-button");
-    const riskSelect = document.getElementById("risk-scenario");
-    let firewallRun = 0;
-    let verifiedPackage = null;
-
-    function demoFacts(entries) {
-      return entries.filter(([, value]) => value != null).map(([label, value]) =>
-        `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
-    }
-
-    function resetFirewallDemo(resetLimit = true) {
-      const { contract, amount, date, posted } = firewallScenarios[firewallSelect.value];
-      firewallRun += 1;
-      verifiedPackage = null;
-      if (resetLimit) firewallLimit.value = contract.limit;
-      runFirewall.disabled = false;
-      verifyEvidence.checked = false;
-      draftButton.disabled = true;
-      document.getElementById("firewall-evidence").hidden = true;
-      document.getElementById("firewall-draft-result").hidden = true;
-      document.getElementById("firewall-draft").value = "";
-      document.getElementById("firewall-contract").innerHTML = demoFacts([
-        ["商家", contract.service], ["允許週期", contract.period],
-        [posted ? "取消生效" : "有效期限", posted ? "2026-12-05 12:00" : contract.validUntil]
-      ]);
-      document.getElementById("firewall-event").innerHTML = `<dl class="demo-facts">${demoFacts([
-        ["扣款金額", money(amount)], ["交易日", date],
-        ["交易狀態", posted ? "已入帳" : "授權請求（模擬）"], ["入帳日", posted]
-      ])}</dl>`;
-      document.getElementById("firewall-decision").textContent = "執行模擬後，這裡會顯示比對結果。";
-    }
-
-    function evaluateDemoContract(scenario, limit) {
-      const { contract, amount, date } = scenario;
-      if (date > contract.validUntil) return ["建議暫緩，需確認", "交易日期超出使用者確認過的有效期限。"];
-      if (amount > limit) {
-        return ["建議暫緩，需確認", `此筆為 ${money(amount)}，超過已確認上限 ${money(limit)}。操作需要使用者確認。`];
-      }
-      const days = contract.lastCharge ? (Date.parse(date) - Date.parse(contract.lastCharge)) / 86400000 : null;
-      if (contract.period === "每月" && days !== null && (days < 25 || days > 35)) {
-        return ["建議暫緩，需確認", "此次扣款間隔與演示中的每月授權週期不符。"];
-      }
-      return ["符合授權條件", "這筆扣款符合商家、金額上限、週期及日期條件。"];
-    }
-
-    async function runCancellationReplay(scenario) {
-      const header = "txn_id,account_id,txn_date,posted_date,amount_twd,raw_description";
-      const history = ["2026-08-05", "2026-09-05", "2026-10-05", "2026-11-05"].map((date, index) =>
-        `SYN-NFLX-HIST-${index + 1},card_a,${date},${date},390,NETFLIX.COM`);
-      const charge = `${scenario.id},card_a,${scenario.date},${scenario.posted},${scenario.amount},NETFLIX.COM`;
-      const response = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          csv_content: [header, ...history, charge].join("\n"),
-          date_field: "posted_date",
-          as_of: scenario.posted,
-          renewal_firewall: { cancellation_receipts: [demoCancellation] }
-        })
-      });
-      if (!response.ok) throw new Error("本機分析服務目前無法回放扣款。");
-      const result = await response.json();
-      const review = result.renewal_firewall?.cancellation_reviews?.find(item => item.charge.txn_id === scenario.id);
-      if (!review) throw new Error("本機服務未回傳取消比對結果，請確認服務版本。");
-      return review;
-    }
-
-    function showDemoDecision(panel, title, explanation) {
-      panel.innerHTML = `<strong class="demo-verdict">${escapeHtml(title)}</strong><p>${escapeHtml(explanation)}</p>`;
-    }
-
-    function showDisputeEvidence(evidence) {
-      verifiedPackage = evidence;
-      const { charge, cancellation, prior_charge: prior } = evidence;
-      document.getElementById("firewall-timeline").innerHTML = `<dl class="demo-facts">${demoFacts([
-        ["取消憑證", cancellation.receipt_id], ["取消生效", cancellation.effective_at],
-        ["爭議交易", charge.txn_id], ["扣款金額", money(charge.amount_twd)],
-        ["交易日", charge.transaction_date], ["交易時間", charge.transaction_time], ["入帳日", charge.posting_date],
-        ["上一筆扣款", prior ? `${prior.transaction_date} · ${prior.txn_id}` : null]
-      ])}</dl>`;
-      document.getElementById("firewall-evidence").hidden = false;
-    }
-
-    firewallSelect.addEventListener("change", () => resetFirewallDemo());
-    firewallLimit.addEventListener("input", () => resetFirewallDemo(false));
-    runFirewall.addEventListener("click", async () => {
-      resetFirewallDemo(false);
-      const request = firewallRun;
-      const scenario = firewallScenarios[firewallSelect.value];
-      const panel = document.getElementById("firewall-decision");
-      if (firewallLimit.value === "" || !firewallLimit.validity.valid) {
-        panel.textContent = "請填寫有效的非負整數金額上限。";
-        return;
-      }
-      const limit = Number(firewallLimit.value);
-      if (!scenario.posted) {
-        showDemoDecision(panel, ...evaluateDemoContract(scenario, limit));
-        return;
-      }
-      runFirewall.disabled = true;
-      panel.textContent = "正在比對取消憑證與交易時間…";
-      try {
-        const result = await runCancellationReplay(scenario);
-        if (firewallRun !== request) return;
-        if (result.status === "prepare_dispute_evidence" && result.evidence) {
-          showDemoDecision(panel, "取消生效後仍有扣款", "已整理爭議證據。核對憑證與交易後，即可產生草稿。");
-          showDisputeEvidence(result.evidence);
-        } else if (result.status === "pre_cancellation_transaction") {
-          showDemoDecision(panel, "交易發生在取消前", `入帳日較晚，這筆不進入取消爭議流程。${evaluateDemoContract(scenario, limit)[1]}`);
-        } else {
-          showDemoDecision(panel, "需人工確認", "帳單只有日期，請確認實際交易時間，再決定是否準備申訴。");
-        }
-      } catch (error) {
-        if (firewallRun === request) panel.textContent = error.message;
-      } finally {
-        if (firewallRun === request) runFirewall.disabled = false;
-      }
-    });
-    verifyEvidence.addEventListener("change", () => {
-      draftButton.disabled = !verifyEvidence.checked;
-      if (!verifyEvidence.checked) document.getElementById("firewall-draft-result").hidden = true;
-    });
-    function buildDisputeDraft(evidence, synthetic = false) {
-      const { charge, cancellation } = evidence;
-      const refunds = evidence.refunds || [];
-      return [
-        synthetic ? "【合成演示草稿】" : "【申訴草稿，請先核對原始附件】",
-        `主旨：請協助查核 ${charge.service} 取消後的定期扣款`,
-        "",
-        "發卡銀行您好：",
-        `我已取得商家取消確認（憑證 ${cancellation.receipt_id}），生效時間為 ${cancellation.effective_at}。`,
-        `帳單顯示交易 ${charge.txn_id}，金額 ${money(charge.amount_twd)}，${charge.transaction_time ? `交易時間 ${charge.transaction_time}` : `交易日 ${charge.transaction_date}`}${charge.posting_date ? `，入帳日 ${charge.posting_date}` : ""}。`,
-        ...(refunds.length ? [`帳單另有沖銷紀錄 ${refunds.map(row => row.txn_id).join("、")}，尚未沖銷金額為 ${money(evidence.unreversed_amount_twd)}。`] : []),
-        "這筆交易發生在取消生效後，請協助核對是否屬於同一訂閱及告知後續處理方式。",
-        "附件：取消確認憑證與該筆帳單紀錄。"
-      ].join("\n");
-    }
-    draftButton.addEventListener("click", () => {
-      if (!verifiedPackage || !verifyEvidence.checked) return;
-      document.getElementById("firewall-draft").value = buildDisputeDraft(verifiedPackage, true);
-      document.getElementById("firewall-draft-result").hidden = false;
-    });
-
-    function normalizeDescriptor(value) {
-      return value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    }
-
-    function descriptorsDifferByOne(left, right) {
-      const a = normalizeDescriptor(left);
-      const b = normalizeDescriptor(right);
-      if (!a || !b || a === b || Math.abs(a.length - b.length) > 1) return false;
-      if (a.length === b.length) return [...a].filter((char, index) => char !== b[index]).length === 1;
-      const [short, long] = a.length < b.length ? [a, b] : [b, a];
-      return [...long].some((_, index) => long.slice(0, index) + long.slice(index + 1) === short);
-    }
-
-    function evaluateRiskDemo(event) {
-      if (event.message) return { score: null, title: "來電內容需獨立查證",
-        reasons: ["來源是使用者自述，帳單無法確認來電者身分。"],
-        action: "停止依來電指示操作，改由銀行官方管道查證。" };
-      const known = riskBaseline.find(item => item.descriptor === event.descriptor);
-      const matchesPrice = known && event.amounts.every(amount => known.prices.includes(amount));
-      if (matchesPrice && event.amounts.length === 1) {
-        return { score: 0, title: "符合平常的扣款",
-          reasons: [`商家符合 ${known.service}，金額也在已確認的費率範圍內。`],
-          action: "保留交易紀錄。下次費率超出約定範圍時再提醒。" };
-      }
-      if (event.carrier) return { score: 30, title: "先確認代收服務",
-        reasons: ["只看到代收管道，尚無資訊辨識實際服務。"],
-        action: "先查電信帳單的代收服務名稱，或向電信業者核對。" };
-      const signals = [];
-      if (!known) signals.push([20, "商家未出現在已確認的訂閱清單。"]);
-      if (known && !matchesPrice) signals.push([25, "金額超出使用者已確認的費率範圍。"]);
-      if (known && event.amounts.length > 1) signals.push([40, "熟悉的商家在同日出現多筆扣款，與平常週期不同。"]);
-      if (!known && event.amounts.length >= 3 && event.amounts.every(amount => amount <= 100)) {
-        signals.push([55, "同一陌生商家在同日集中出現多筆小額扣款。"]);
-      }
-      const similar = riskBaseline.find(item => descriptorsDifferByOne(item.descriptor, event.descriptor));
-      if (similar) signals.push([45, `帳單描述接近 ${similar.service}，但與已確認的描述不同。`]);
-      const score = Math.min(100, signals.reduce((sum, [weight]) => sum + weight, 0));
-      return {
-        score, title: score >= 60 ? "優先核對交易" : "確認收費來源", reasons: signals.map(([, reason]) => reason),
-        action: score >= 60
-          ? "核對帳單與商家紀錄。若仍不認得該筆交易，由銀行官方管道確認是否需要鎖卡或提出爭議。"
-          : "先向帳單所列商家核對，並保留交易紀錄。"
-      };
-    }
-
-    function resetRiskDemo() {
-      const event = riskScenarios[riskSelect.value];
-      document.getElementById("risk-observation").innerHTML = `<dl class="demo-facts">${demoFacts(event.message
-        ? [["來源", event.scope], ["內容", event.message]]
-        : [["帳單商家", event.descriptor], ["觀察範圍", event.scope], ["交易金額", event.amounts.map(money).join("／")]])}</dl>`;
-      document.getElementById("risk-decision").textContent = "執行比對後，這裡會顯示訊號和建議查核方式。";
-    }
-
-    riskSelect.addEventListener("change", resetRiskDemo);
-    document.getElementById("run-risk-demo").addEventListener("click", () => {
-      const decision = evaluateRiskDemo(riskScenarios[riskSelect.value]);
-      document.getElementById("risk-decision").innerHTML = `<strong class="demo-verdict">${escapeHtml(decision.title)}</strong>
-        ${decision.score == null ? "" : `<p>演示風險分 ${decision.score}／100</p>`}
-        <ul class="risk-reasons">${decision.reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul>
-        <p><b>下一步</b> ${escapeHtml(decision.action)}</p>`;
-    });
-    document.getElementById("risk-baseline").innerHTML = riskBaseline.map(item =>
-      `<li><strong>${escapeHtml(item.service)}</strong><span>${escapeHtml(item.prices.map(money).join("／"))}</span></li>`
-    ).join("");
-    resetFirewallDemo();
-    resetRiskDemo();
-
     const portfolioFeatureMap = {
       "netflix": ["影片串流", "影集", "原創內容"],
       "disney+": ["影片串流", "影集", "家庭兒童內容"],
@@ -2629,61 +2603,138 @@
         };
       }).filter(Boolean);
 
-      const totalMonthly = portfolioEntries.reduce((sum, item) => sum + item.monthlyCost, 0);
-      if (portfolioBudget === null) {
-        portfolioBudget = Math.max(100, Math.round(totalMonthly * 0.7 / 100) * 100);
-      }
-      portfolioBudgetInput.value = String(portfolioBudget);
       portfolioCostBasis.options[1].disabled = !Array.isArray(currentResult.cashflow_forecast);
       if (portfolioCostBasis.options[1].disabled) portfolioCostBasis.value = "monthly";
-      const requiredFeature = portfolioFeatureInput.value;
-      const features = [...new Set(portfolioEntries.flatMap(item => [...item.features]))]
-        .filter(feature => !feature.includes(":"))
-        .sort((a, b) => a.localeCompare(b, "zh-TW"));
-      portfolioFeatureInput.innerHTML = `<option value="">無指定功能</option>` + features.map(feature =>
-        `<option value="${escapeHtml(feature)}">${escapeHtml(feature)}</option>`).join("");
-      if (features.includes(requiredFeature)) portfolioFeatureInput.value = requiredFeature;
-      document.getElementById("portfolio-data-note").textContent =
-        `納入 ${portfolioEntries.length} 項已確認且有可估月均金額的服務` +
-        (excludedCount ? `；另有 ${excludedCount} 項因金額或週期資料不足而略過。` : "。") +
-        (suspectedCount ? ` ${suspectedCount} 項疑似訂閱未納入，請先核對。` : "") +
-        " 預設試算預算約為目前月均總額的 70%，可自行調整。";
+      showPortfolioBudget();
+      renderPortfolioFeatureOptions();
+      document.getElementById("portfolio-result-scope").textContent =
+        `納入 ${portfolioEntries.length} 項持續扣款且可估算金額的服務。` +
+        (excludedCount ? ` ${excludedCount} 項因金額或週期資料不足而略過。` : "") +
+        (suspectedCount ? ` ${suspectedCount} 項疑似訂閱待核對。` : "");
 
       const selectedCategory = portfolioCategoryInput.value;
-      const categories = [...new Set(portfolioEntries.map(item => item.budgetCategory))].sort((a, b) => a.localeCompare(b, "zh-TW"));
+      portfolioGroups = new Map();
+      for (const item of portfolioEntries) {
+        if (!portfolioGroups.has(item.budgetCategory)) portfolioGroups.set(item.budgetCategory, []);
+        portfolioGroups.get(item.budgetCategory).push(item);
+      }
+      const categories = [...portfolioGroups.keys()].sort((a, b) => a === "其他" ? 1 : b === "其他" ? -1 : a.localeCompare(b, "zh-TW"));
       portfolioCategoryInput.innerHTML = `<option value="">全部類別</option>` + categories.map(category =>
         `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join("");
       if (categories.includes(selectedCategory)) portfolioCategoryInput.value = selectedCategory;
-      portfolioPage = 0;
+      portfolioGroupPages.clear();
+      portfolioResultPages.clear();
+      expandedPortfolioResults.clear();
+      portfolioItemsRoot.innerHTML = categories.map(category =>
+        `<details class="portfolio-group" data-portfolio-category="${escapeHtml(category)}"${category === (portfolioCategoryInput.value || categories[0]) ? " open" : ""}>
+          <summary><strong>${escapeHtml(category)}</strong><small data-portfolio-group-summary></small></summary>
+          <div class="portfolio-group-body">
+            <label class="portfolio-budget">${escapeHtml(category)}支出上限（NT$）
+              <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="不另設上限" data-category-limit="${escapeHtml(category)}">
+            </label>
+            <div class="portfolio-items" data-portfolio-group-items></div>
+            <div class="portfolio-page-controls" data-portfolio-group-controls hidden>
+              <button type="button" class="feedback-button" data-portfolio-group-page="-1" aria-label="${escapeHtml(category)}服務上一頁">上一頁</button>
+              <span data-portfolio-group-count tabindex="-1" aria-live="polite"></span>
+              <button type="button" class="feedback-button" data-portfolio-group-page="1" aria-label="${escapeHtml(category)}服務下一頁">下一頁</button>
+            </div>
+          </div></details>`).join("") +
+        '<p class="portfolio-empty" id="portfolio-no-services" hidden></p>';
       renderPortfolioCategoryLimits();
       renderPortfolioPreferences();
       renderPortfolioPlan();
     }
 
+    function renderPortfolioFeatureOptions() {
+      const required = portfolioFeatureInput.value;
+      providersByFeature = new Map();
+      for (const item of portfolioEntries) {
+        for (const feature of item.features) {
+          if (!providersByFeature.has(feature)) providersByFeature.set(feature, []);
+          providersByFeature.get(feature).push(item);
+        }
+      }
+      const groups = new Map();
+      for (const [feature, providers] of [...providersByFeature].sort(([a], [b]) => a.localeCompare(b, "zh-TW"))) {
+        const categories = new Set(providers.map(item => item.budgetCategory));
+        const category = categories.size === 1 ? providers[0].budgetCategory : "跨類別";
+        const names = [...new Set(providers.map(item => item.canonical_name))];
+        if (!groups.has(category)) groups.set(category, []);
+        groups.get(category).push(new Option(`${feature} · ${names.slice(0, 2).join("、")}${names.length > 2 ? ` 等 ${names.length} 項` : ""}`, feature));
+      }
+      const choices = [...groups].sort(([a], [b]) => a.localeCompare(b, "zh-TW")).map(([label, options]) => {
+        const group = document.createElement("optgroup");
+        group.label = label;
+        group.append(...options);
+        return group;
+      });
+      portfolioFeatureInput.replaceChildren(new Option("無指定功能", ""), ...choices);
+      if (providersByFeature.has(required)) portfolioFeatureInput.value = required;
+      renderPortfolioFeatureProviders();
+    }
+
+    function renderPortfolioFeatureProviders() {
+      const feature = portfolioFeatureInput.value;
+      const providers = providersByFeature.get(feature) || [];
+      portfolioFeatureProviders.hidden = !providers.length;
+      portfolioFeatureProviders.innerHTML = providers.length ? `<strong>提供「${escapeHtml(feature)}」的服務</strong>
+        <ul>${providers.map(item => `<li><button type="button" class="feedback-button" data-portfolio-provider="${escapeHtml(item.key)}"
+          data-category="${escapeHtml(item.budgetCategory)}">${escapeHtml(item.canonical_name)} · ${escapeHtml(item.budgetCategory)}</button></li>`).join("")}</ul>` : "";
+    }
+
     function renderPortfolioCategoryLimits() {
-      const categories = [...portfolioCategoryInput.options].map(option => option.value).filter(Boolean);
       const limits = portfolioCategoryLimits[portfolioCostBasis.value];
-      portfolioCategorySettings.hidden = !categories.length;
-      document.getElementById("portfolio-edit-limits").hidden = !categories.length;
-      portfolioCategoryFields.innerHTML = categories.map(category =>
-        `<label class="portfolio-budget">${escapeHtml(category)}（NT$）
-          <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="未設定"
-            data-category-limit="${escapeHtml(category)}" value="${escapeHtml(limits.get(category) || "")}">
-        </label>`).join("");
+      for (const input of portfolioItemsRoot.querySelectorAll("[data-category-limit]")) {
+        input.value = limits.get(input.dataset.categoryLimit) || "";
+      }
+    }
+
+    function portfolioPanelFor(category) {
+      return [...portfolioItemsRoot.querySelectorAll(".portfolio-group")].find(group => group.dataset.portfolioCategory === category);
+    }
+
+    function openPortfolioCategory(category, {itemKey, focusLimit} = {}) {
+      const panel = portfolioPanelFor(category);
+      if (!panel) return;
+      portfolioCategoryInput.value = category;
+      portfolioSelectionFilter.value = "";
+      if (itemKey) {
+        const index = portfolioGroups.get(category).findIndex(item => item.key === itemKey);
+        portfolioGroupPages.set(category, Math.floor(index / portfolioPageSize));
+      }
+      renderPortfolioPreferences();
+      panel.open = true;
+      const item = itemKey && [...panel.querySelectorAll("[data-portfolio-item]")].find(card => card.dataset.portfolioItem === itemKey);
+      const target = focusLimit ? panel.querySelector("[data-category-limit]") :
+        item?.querySelector("select") || item || panel.querySelector("summary");
+      target.focus();
     }
 
     function renderPortfolioPreferences() {
       const category = portfolioCategoryInput.value;
-      const entries = category ? portfolioEntries.filter(item => item.budgetCategory === category) : portfolioEntries;
-      const pageSize = 24;
-      const pageCount = Math.max(1, Math.ceil(entries.length / pageSize));
-      portfolioPage = Math.max(0, Math.min(portfolioPage, pageCount - 1));
-      document.getElementById("portfolio-pages").hidden = pageCount === 1;
-      document.getElementById("portfolio-page-count").textContent = `第 ${portfolioPage + 1}／${pageCount} 頁`;
-      document.getElementById("portfolio-prev").disabled = portfolioPage === 0;
-      document.getElementById("portfolio-next").disabled = portfolioPage + 1 === pageCount;
-      portfolioItemsRoot.innerHTML = entries.length
-        ? entries.slice(portfolioPage * pageSize, (portfolioPage + 1) * pageSize).map(item => {
+      const selection = portfolioSelectionFilter.value;
+      const projected = portfolioCostBasis.value === "cashflow" ? portfolioProjectedCosts() : null;
+      document.getElementById("portfolio-data-note").textContent = projected
+        ? "支出上限適用於未來 30 天。NT$ 0 表示這段期間沒有預計扣款。"
+        : "支出上限適用於月均支出，留空即可只用總預算。服務偏好適用於兩個期間。";
+      let visibleGroups = 0;
+      for (const group of portfolioItemsRoot.querySelectorAll(".portfolio-group")) {
+        const name = group.dataset.portfolioCategory;
+        const entries = portfolioGroups.get(name).filter(item => !selection || !portfolioRetained ||
+          portfolioRetained.has(item.key) === (selection === "selected"));
+        group.hidden = Boolean(category && name !== category) || !entries.length;
+        if (group.hidden) continue;
+        visibleGroups += 1;
+        const pageCount = Math.ceil(entries.length / portfolioPageSize);
+        const page = Math.max(0, Math.min(portfolioGroupPages.get(name) || 0, pageCount - 1));
+        portfolioGroupPages.set(name, page);
+        group.querySelector("[data-portfolio-group-summary]").textContent = `${entries.length} 項服務`;
+        group.querySelector("[data-portfolio-group-controls]").hidden = pageCount === 1;
+        group.querySelector("[data-portfolio-group-count]").textContent = `第 ${page + 1}／${pageCount} 頁`;
+        group.querySelector('[data-portfolio-group-page="-1"]').disabled = page === 0;
+        group.querySelector('[data-portfolio-group-page="1"]').disabled = page === pageCount - 1;
+        group.querySelector("[data-portfolio-group-items]").innerHTML =
+          entries.slice(page * portfolioPageSize, (page + 1) * portfolioPageSize).map(item => {
           const preference = portfolioRequired.has(item.key) ? "required" : String(portfolioScores[item.key] ?? 3);
           const importanceControl = item.fixed
             ? `<span class="portfolio-fixed">固定納入</span>`
@@ -2694,24 +2745,47 @@
                   <option value="required"${preference === "required" ? " selected" : ""}>必留</option>
                 </select>
               </label>`;
-          return `<div class="portfolio-item">
+          return `<div class="portfolio-item" data-portfolio-item="${escapeHtml(item.key)}" tabindex="-1">
             <div class="portfolio-item-name">
               ${serviceIcon(item.canonical_name)}
               <div><strong title="${escapeHtml(item.canonical_name)}">${escapeHtml(item.canonical_name)}</strong>
-                <span>${escapeHtml(item.budgetCategory)} · ${money(item.monthlyCost)}／月</span>
+                <span>${projected ? `未來 30 天 ${money((projected.get(item.sub_id) || 0) / 100)}` : `${money(item.monthlyCost)}／月`}</span>
+                ${item.features.size ? `<span>${escapeHtml([...item.features].join("、"))}</span>` : ""}
                 <span class="portfolio-retained" data-portfolio-retained="${escapeHtml(item.key)}" hidden>此組合保留</span></div>
             </div>
             ${importanceControl}
           </div>`;
-        }).join("")
-        : `<div class="portfolio-empty">目前沒有足夠的訂閱金額資料可供組合試算。</div>`;
-      syncPortfolioSelection(portfolioRetained);
+        }).join("");
+      }
+      const empty = document.getElementById("portfolio-no-services");
+      empty.hidden = Boolean(visibleGroups);
+      empty.textContent = portfolioEntries.length ? "此篩選下沒有服務。" : "目前沒有足夠的訂閱金額資料可供組合試算。";
+      updatePortfolioBadges();
     }
 
     function syncPortfolioSelection(selection) {
+      const previous = portfolioRetained;
       portfolioRetained = selection;
+      portfolioSelectionFilter.disabled = !selection;
+      const filterActive = Boolean(portfolioSelectionFilter.value);
+      if (!selection) portfolioSelectionFilter.value = "";
+      const changed = previous?.size !== selection?.size || (selection && [...selection].some(key => !previous?.has(key)));
+      if (filterActive && changed) {
+        const focusedService = document.activeElement?.dataset.portfolioPreference;
+        renderPortfolioPreferences();
+        if (focusedService) {
+          const control = [...portfolioItemsRoot.querySelectorAll("[data-portfolio-preference]")]
+            .find(input => input.dataset.portfolioPreference === focusedService);
+          (control || portfolioSelectionFilter).focus({preventScroll: true});
+        }
+      } else updatePortfolioBadges();
+    }
+
+    function updatePortfolioBadges() {
       for (const mark of portfolioItemsRoot.querySelectorAll("[data-portfolio-retained]")) {
-        mark.hidden = !selection.has(mark.dataset.portfolioRetained);
+        mark.hidden = !portfolioRetained;
+        if (!portfolioRetained) continue;
+        mark.textContent = portfolioRetained.has(mark.dataset.portfolioRetained) ? "建議保留" : "未納入組合";
       }
     }
 
@@ -2726,12 +2800,28 @@
 
     function portfolioFeatures(item) {
       const name = String(item.canonical_name || "").trim();
-      const knownFeatures = portfolioFeatureMap[name.toLowerCase()];
-      if (knownFeatures) return new Set(knownFeatures);
-      const category = String(item.category || "").trim().toLowerCase();
-      return new Set(category
-        ? [`category:${category}`, `service:${name.toLowerCase()}`]
-        : [`service:${name.toLowerCase()}`]);
+      const key = name.toLowerCase();
+      return new Set(Object.hasOwn(portfolioFeatureMap, key) ? portfolioFeatureMap[key] : []);
+    }
+
+    function portfolioProjectedCosts() {
+      const projected = new Map();
+      for (const event of currentResult?.cashflow_forecast || []) {
+        projected.set(event.sub_id, (projected.get(event.sub_id) || 0) + Math.round(event.expected_amount_twd * 100));
+      }
+      return projected;
+    }
+
+    function showPortfolioBudget() {
+      const basis = portfolioCostBasis.value;
+      if (portfolioBudgets[basis] !== null) {
+        portfolioBudgetInput.value = portfolioBudgets[basis];
+        return;
+      }
+      const projected = basis === "cashflow" ? portfolioProjectedCosts() : null;
+      const total = portfolioEntries.reduce((sum, item) =>
+        sum + (projected ? (projected.get(item.sub_id) || 0) / 100 : item.monthlyCost), 0);
+      portfolioBudgetInput.value = String(total > 0 ? Math.max(100, Math.round(total * 0.7 / 100) * 100) : 0);
     }
 
     function renderPortfolioPlan() {
@@ -2743,13 +2833,10 @@
         result.innerHTML = `<div class="portfolio-empty">先分析訂閱資料，才能建立預算組合。</div>`;
         document.getElementById("portfolio-budget-chart").innerHTML = "";
         renderPortfolioCategoryChart([], null);
-        syncPortfolioSelection(new Set());
+        syncPortfolioSelection(null);
         return;
       }
-      const projectedCosts = new Map();
-      if (cashflow) for (const event of currentResult.cashflow_forecast || []) {
-        projectedCosts.set(event.sub_id, (projectedCosts.get(event.sub_id) || 0) + Math.round(event.expected_amount_twd * 100));
-      }
+      const projectedCosts = cashflow ? portfolioProjectedCosts() : null;
       const items = portfolioEntries.map(item => ({
         ...item,
         fixed: item.fixed || portfolioRequired.has(item.key),
@@ -2757,7 +2844,7 @@
       }));
       const budgetCents = Math.round(budget * 100);
       const categoryCaps = new Map();
-      const invalidLimit = [...portfolioCategoryFields.querySelectorAll("input")].find(input => {
+      const invalidLimit = [...portfolioItemsRoot.querySelectorAll("[data-category-limit]")].find(input => {
         if (!input.validity.valid) return true;
         if (!input.value) return false;
         const cents = Math.round(Number(input.value) * 100);
@@ -2766,23 +2853,26 @@
         return false;
       });
       if (invalidLimit || !portfolioBudgetInput.value || !portfolioBudgetInput.validity.valid || !Number.isSafeInteger(budgetCents)) {
-        result.innerHTML = `<div class="portfolio-empty">${invalidLimit
+        result.innerHTML = `<div class="portfolio-empty portfolio-outcome"><p>${invalidLimit
           ? `${escapeHtml(invalidLimit.dataset.categoryLimit)}的上限請填零或以上的金額，最多兩位小數，或留空。`
-          : "請輸入零或以上的有效預算，最多兩位小數。"}</div>`;
+          : "請輸入零或以上的有效預算，最多兩位小數。"}</p>
+          <button type="button" class="portfolio-chip" data-portfolio-fix="${invalidLimit ? "category" : "budget"}" data-category="${escapeHtml(invalidLimit?.dataset.categoryLimit || "")}">回到金額欄位 ↑</button></div>`;
         document.getElementById("portfolio-budget-chart").innerHTML = "";
         renderPortfolioCategoryChart(items, null);
-        syncPortfolioSelection(new Set());
+        syncPortfolioSelection(null);
         return;
       }
       const plan = optimizePortfolio(items, budgetCents, portfolioFeatureInput.value, portfolioScores, categoryCaps);
       if (plan.infeasible) {
-        result.innerHTML = `<div class="portfolio-empty">${plan.missingFeature ? "沒有服務提供這項必留功能。"
+        const target = plan.category ? "category" : plan.missingFeature || plan.blockedFeature ? "feature" : "budget";
+        result.innerHTML = `<div class="portfolio-empty portfolio-outcome"><h3>目前條件無法同時滿足</h3><p>${plan.missingFeature ? "沒有服務提供這項必留功能。"
           : plan.blockedFeature ? "提供必留功能的服務都會超過其類別上限，請調整上限或必留功能。"
-          : plan.category ? `${escapeHtml(plan.category)}的必留服務至少需要 ${money(plan.cost / 100)}，已超過類別上限。`
-          : `滿足必留條件至少需要 ${money(plan.cost / 100)}，請調整預算或條件。`}</div>`;
+          : plan.category ? `${escapeHtml(plan.category)}的必留服務至少需要 ${money(plan.cost / 100)}，超出類別上限 ${money((plan.cost - categoryCaps.get(plan.category)) / 100)}。`
+          : `滿足必留條件至少需要 ${money(plan.cost / 100)}，還差 ${money((plan.cost - budgetCents) / 100)}。`}</p>
+          <button type="button" class="portfolio-chip" data-portfolio-fix="${target}" data-category="${escapeHtml(plan.category || "")}">${target === "category" ? `調整「${escapeHtml(plan.category)}」上限` : target === "feature" ? "調整必留功能" : "調整預算"} ↑</button></div>`;
         document.getElementById("portfolio-budget-chart").innerHTML = "";
         renderPortfolioCategoryChart(items, null, categoryCaps);
-        syncPortfolioSelection(new Set());
+        syncPortfolioSelection(null);
         return;
       }
       const selected = plan.indices.map(index => items[index]);
@@ -2795,16 +2885,16 @@
       result.innerHTML = `<div>
           <div class="portfolio-result-title">建議組合 · ${selected.length}/${portfolioEntries.length} 項</div>
           <strong>${money(selectedCost)}</strong>
-          <div class="portfolio-result-note">${budgetNote} 效用分 ${plan.utility.toFixed(1)} · ${methodNote}</div>
+          <div class="portfolio-result-note">${budgetNote} 比全部保留少 ${money(allCost - selectedCost)}。</div>
         </div>
         <div>
           <div class="portfolio-result-title">${period}預算</div>
           <strong>${money(budget)}</strong>
         </div>
-        <div class="portfolio-selection">${selected.length
-          ? selected.slice(0, 12).map(item => `<span class="portfolio-chip">${escapeHtml(item.canonical_name)}${item.fixed ? " · 固定納入" : ""}</span>`).join("") +
-            (selected.length > 12 ? `<button class="portfolio-chip" type="button" data-portfolio-show-services>另有 ${selected.length - 12} 項，查看服務清單</button>` : "")
-          : `<span class="portfolio-result-note">目前條件下沒有納入服務，可調整預算或保留偏好再試算。</span>`}
+        <div class="portfolio-selection">
+          ${selected.length ? `<button class="portfolio-chip" type="button" data-portfolio-show-services="selected">查看 ${selected.length} 項建議保留</button>` : ""}
+          ${selected.length < items.length ? `<button class="portfolio-chip" type="button" data-portfolio-show-services="excluded">查看 ${items.length - selected.length} 項未納入</button>` : ""}
+          <span class="portfolio-result-note">${methodNote}</span>
         </div>`;
       renderPortfolioBudgetChart(allCost, selectedCost, budget, cashflow);
       renderPortfolioCategoryChart(items, new Set(plan.indices), categoryCaps);
@@ -2812,13 +2902,42 @@
     }
 
     function renderPortfolioCategoryChart(items, selected, categoryCaps = new Map()) {
-      const chart = document.getElementById("portfolio-category-chart");
       const rows = summarizePortfolioCategories(items, selected);
-      chart.innerHTML = rows.length ? `<table class="portfolio-category-table" aria-label="訂閱類別支出">
+      categoryResultGroups = new Map(rows.map(row => [row.category, {indices: row.indices, items, selected}]));
+      portfolioCategoryChart.innerHTML = rows.length ? `<table class="portfolio-category-table" aria-label="訂閱類別支出">
         <thead><tr><th scope="col">類別</th><th scope="col">全部保留</th><th scope="col">建議組合</th></tr></thead>
-        <tbody>${rows.map(row => `<tr><th scope="row">${escapeHtml(row.category)}<small>${row.count} 項服務${categoryCaps.has(row.category) ? ` · 上限 ${money(categoryCaps.get(row.category) / 100)}` : ""}</small></th>
-          <td>${money(row.total / 100)}</td><td>${selected ? `${money(row.kept / 100)}<small>保留 ${row.keptCount} 項</small>` : "—"}</td></tr>`).join("")}</tbody>
+        <tbody>${rows.map((row, index) => {
+          const category = escapeHtml(row.category);
+          const open = expandedPortfolioResults.has(row.category);
+          return `<tr><th scope="row"><button type="button" class="portfolio-category-toggle" data-show-portfolio-category="${category}"
+              aria-expanded="${open}" aria-controls="portfolio-category-members-${index}">${category}<small>${row.count} 項服務</small></button>
+              ${categoryCaps.has(row.category) ? `<small>上限 ${money(categoryCaps.get(row.category) / 100)}</small>` : ""}</th>
+            <td>${money(row.total / 100)}</td><td>${selected ? `${money(row.kept / 100)}<small>保留 ${row.keptCount} 項</small>` : "—"}</td></tr>
+            <tr id="portfolio-category-members-${index}" class="portfolio-category-members" data-category="${category}"${open ? "" : " hidden"}><td colspan="3"></td></tr>`;
+        }).join("")}</tbody>
       </table>` : `<div class="portfolio-empty">目前沒有可分類的訂閱支出。</div>`;
+      for (const detail of portfolioCategoryChart.querySelectorAll(".portfolio-category-members:not([hidden])")) renderPortfolioResultMembers(detail);
+    }
+
+    function renderPortfolioResultMembers(detail) {
+      const category = detail.dataset.category;
+      const {indices, items, selected} = categoryResultGroups.get(category);
+      const pages = Math.ceil(indices.length / portfolioPageSize);
+      const page = Math.max(0, Math.min(portfolioResultPages.get(category) || 0, pages - 1));
+      portfolioResultPages.set(category, page);
+      const display = indices.slice(page * portfolioPageSize, (page + 1) * portfolioPageSize);
+      detail.firstElementChild.innerHTML = `<ul aria-label="${escapeHtml(category)}的服務">
+        ${display.map(index => {
+          const item = items[index];
+          const status = selected ? selected.has(index) ? item.fixed ? "固定納入" : "建議保留" : "未納入組合" : "待試算";
+          return `<li><strong>${escapeHtml(item.canonical_name)}</strong><span>${money(item.cost / 100)}</span><small>${status}</small></li>`;
+        }).join("")}</ul>
+        <div class="portfolio-page-controls">
+          ${pages > 1 ? `<button type="button" class="feedback-button" data-result-group-page="-1" ${page ? "" : "disabled"}>上一頁</button>
+            <span data-result-page-status tabindex="-1" aria-live="polite">第 ${page + 1}／${pages} 頁</span>
+            <button type="button" class="feedback-button" data-result-group-page="1" ${page + 1 < pages ? "" : "disabled"}>下一頁</button>` : ""}
+          <button type="button" class="feedback-button" data-edit-portfolio-category="${escapeHtml(category)}">調整${escapeHtml(category)}上限與偏好 ↑</button>
+        </div>`;
     }
 
     function renderPortfolioBudgetChart(allCost, selectedCost, budget, cashflow) {
@@ -2982,8 +3101,8 @@
         not_subscription: "未見明確訂閱訊號，這封收據不會列為訂閱。",
         insufficient: "收據欄位不足或有衝突，請核對單一品項、付款平台、金額、幣別與日期。",
         unsupported_payment: "目前原型僅比對 Apple 代收的扣款。",
-        ambiguous: "有多筆候選，請選擇要補名的交易。",
-        matched: "找到一筆相符的 Apple 扣款。請確認是否要補上方案名稱。",
+        ambiguous: synthetic ? "找到多筆合成扣款候選。" : "有多筆候選，請選擇要補名的交易。",
+        matched: synthetic ? "已配對一筆合成 Apple 扣款。" : "找到一筆相符的 Apple 扣款。請確認是否要補上方案名稱。",
         posting_only: "只找到一筆入帳日期候選，仍需核對實際交易日期。",
         unmatched: !synthetic && !currentResult ? "已讀到訂閱訊號。請先到資料來源分析帳單，再回來核對。" : "已讀到訂閱訊號，但交易來源沒有相符的 Apple 扣款。",
       };
@@ -3046,7 +3165,7 @@
         <p>APPLE.COM/BILL · ${receiptTransactionLabel(name)}</p>
         <button type="button" class="feedback-button" data-remove-receipt="${escapeHtml(name.txn_id)}">移除補名</button></article>`).join("");
     }
-    const {updateCsvNews, updateTermsSubscriptions} = setupTermsWorkspace(list);
+    const {updateSubscriptionNews, updateTermsSubscriptions} = setupTermsWorkspace(list);
     setupMailboxWorkspace();
 
     function cancellationStepDifference(difficulty) {
@@ -3122,7 +3241,13 @@
     function renderSubscriptions() {
       if (!currentResult) return;
       renderConfirmedReceipts();
+      const searchKey = value => value.normalize("NFKC").toLocaleLowerCase("zh-TW");
+      const search = searchKey(subscriptionSearch.value.trim());
+      const category = subscriptionCategory.value;
       const filtered = currentResult.subscriptions.filter(item => {
+        if (category && (item.category || "未分類") !== category) return false;
+        if (search && !searchKey(item.canonical_name).includes(search) &&
+          !(receiptNames.size && item.charges?.some(charge => searchKey(receiptNames.get(charge.txn_id)?.service || "").includes(search)))) return false;
         if (currentFilter === "historical") return item.status === "ended";
         if (item.status === "ended") return false;
         if (currentFilter === "clear") return !reviewAttentionServices.has(item.canonical_name);
@@ -3138,6 +3263,10 @@
             || (cancellationStepDifference(right) - cancellationStepDifference(left) || 0);
         });
       }
+      if (subscriptionSort.value === "renewal") filtered.sort((a, b) =>
+        (a.next_charge_date || "9999-12-31").localeCompare(b.next_charge_date || "9999-12-31"));
+      if (subscriptionSort.value === "cost") filtered.sort((a, b) =>
+        (portfolioMonthlyCost(b) ?? -1) - (portfolioMonthlyCost(a) ?? -1));
       const filterGuide = {
         clear: "只顯示本次分析中沒有列入扣款待辦的目前訂閱。",
         overlap: "目前清單中，功能可能相似的服務，例如 Netflix 和 Disney+。每項服務的扣款仍可個別查看。",
@@ -3147,12 +3276,24 @@
       listGuide.textContent = [filterGuide[currentFilter], sortByCancellation
         ? "先依已知退訂難度分數排列。同分時，退訂比訂閱步數多的排前面，步數差待查證的排在後面。" : ""].filter(Boolean).join(" ");
       listGuide.hidden = !listGuide.textContent;
-      document.getElementById("list-count").textContent = `顯示 ${filtered.length} 項`;
+      const pageSize = 18;
+      const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+      subscriptionPage = Math.min(subscriptionPage, pageCount - 1);
+      const start = subscriptionPage * pageSize;
+      const visible = filtered.slice(start, start + pageSize);
+      subscriptionQueryReset.hidden = !search && !category;
+      document.getElementById("subscription-pages").hidden = pageCount === 1;
+      document.getElementById("subscription-prev").disabled = subscriptionPage === 0;
+      document.getElementById("subscription-next").disabled = subscriptionPage === pageCount - 1;
+      document.getElementById("subscription-page-count").textContent = `第 ${subscriptionPage + 1}／${pageCount} 頁`;
+      subscriptionCount.textContent = pageCount > 1
+        ? `共 ${filtered.length} 項 · 顯示第 ${start + 1}–${start + visible.length} 項`
+        : `顯示 ${filtered.length} 項`;
       if (!filtered.length) {
-        list.innerHTML = `<div class="empty-state"><div class="empty-icon">✓</div><strong>此篩選條件下沒有發現項目</strong><div>可以切換篩選條件，或檢視全部訂閱。</div></div>`;
+        list.innerHTML = `<div class="empty-state"><strong>找不到符合的訂閱</strong><div>${search || category ? "可清除搜尋或切換類別。" : "可切換目前或歷史訂閱。"} </div></div>`;
         return;
       }
-      list.innerHTML = filtered.map(item => {
+      list.innerHTML = visible.map(item => {
         const overlap = item.flags.includes("overlap");
         const duplicate = item.flags.includes("duplicate_charge");
         const crossSourceDuplicate = item.flags.includes("cross_source_duplicate");
@@ -3205,7 +3346,9 @@
           <div class="detail-row"><strong>最近交易：</strong></div>${chargeRows}
           <div class="detail-row"><strong>提示：</strong>分析結果僅供參考，不會自動取消訂閱或發起退款。</div>
         </div>`;
-        const monthlyCost = item.status === "ended" ? null : portfolioMonthlyCost(item);
+        const historical = item.status === "ended";
+        const displayedCost = historical ? item.last_amount_twd : portfolioMonthlyCost(item);
+        const attention = reviewAttentionServices.get(item.canonical_name);
         return `<article class="result-card subscription-card">
           <div class="card-main">
             <div class="subscription-identity">
@@ -3215,7 +3358,7 @@
               <p class="card-description">${escapeHtml(item.category || "未分類")} · ${escapeHtml(cycleLabel(item.cycle_type))}</p>
               </div>
             </div>
-            <div class="card-cost"><strong>${monthlyCost == null ? "—" : escapeHtml(money(monthlyCost))}</strong><span>${item.status === "ended" ? "歷史訂閱" : "月均費用估計"}</span></div>
+            <div class="card-cost"><strong>${displayedCost == null ? "—" : escapeHtml(money(displayedCost))}</strong><span>${historical ? "最後一筆扣款" : "月均費用估計"}</span></div>
           </div>
           <div class="card-meta">
             <span>${item.next_charge_date ? `下次續費估計 ${escapeHtml(item.next_charge_date)}` : "暫無續費估計"}</span>
@@ -3223,7 +3366,11 @@
             ${item.cross_source ? `<span>跨來源：${escapeHtml(sourceIds.join("、"))}</span>` : ""}
           </div>
           ${renderCancellationDifficulty(item.cancellation_difficulty)}
-          <a class="feedback-button" href="#public-news" data-public-report-brand="${publicNewsBrands.has(item.canonical_name) ? escapeHtml(item.canonical_name) : ""}">查近期退訂與扣款新聞</a>
+          <div class="subscription-card-actions">
+            ${attention?.displayDate ? `<a class="feedback-button" href="#review" data-open-review-key="${escapeHtml(attention.reviewKey)}">看此服務的扣款待辦</a>` : ""}
+            ${publicNewsBrands.has(item.canonical_name) ? `<a class="feedback-button" href="#public-news" data-public-report-brand="${escapeHtml(item.canonical_name)}">查近期退訂與扣款新聞</a>` : ""}
+            ${item.charges?.some(charge => appleCandidateIds.has(charge.txn_id) && !receiptNames.has(charge.txn_id)) ? '<a class="feedback-button" href="#email-receipt-tools">用 Apple 收據核對方案</a>' : ""}
+          </div>
           <details class="subscription-disclosure">
           <summary>檢視交易與判斷依據</summary>
           ${details}
@@ -3267,9 +3414,7 @@
       return `NT$ ${new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 2 }).format(number)}`;
     }
     function daysBefore(isoDate, days) {
-      const value = new Date(`${isoDate}T00:00:00`);
-      value.setDate(value.getDate() - days);
-      return value.toISOString().slice(0, 10);
+      return new Date(Date.parse(`${isoDate}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
     }
     function statusLabel(value, observation) {
       if (observation === "overdue_unobserved") return "逾期未觀察到扣款";

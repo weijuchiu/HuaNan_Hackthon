@@ -18,6 +18,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LocalUIAnalysisTests(unittest.TestCase):
+    def test_csv_comparison_profile_uses_observed_dates_per_account(self):
+        content = (
+            "txn_id,account_id,txn_date,posted_date,amount_twd,raw_description\n"
+            "a1,card_a,2026-11-05,2026-11-07,90,PRIVATE MERCHANT\n"
+            "b1,card_b,2026-10-01,2026-10-02,39,OTHER\n"
+            "a2,card_a,,2026-11-15,190,POSTING ONLY\n"
+            "no-account,,2026-12-01,2026-12-02,30,OTHER\n"
+        )
+        self.assertEqual(ui_server.csv_comparison_profile({"csv_content": content}), {
+            "accounts": [
+                {"id": "card_a", "start": "2026-11-05", "end": "2026-11-15"},
+                {"id": "card_b", "start": "2026-10-01", "end": "2026-10-01"},
+            ],
+        })
+
     def test_receipt_comparison_limits_ledger_fields_and_can_scope_excel_csv_account(self):
         content = (
             "txn_id,account_id,txn_date,amount_twd,raw_description\n"

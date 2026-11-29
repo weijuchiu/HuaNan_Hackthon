@@ -21,6 +21,7 @@ function mergeChargeReviews(events) {
       Number(b.kind === "check") - Number(a.kind === "check") ||
       (b.priority || 0) - (a.priority || 0));
     const primary = sorted[0];
+    const dispute = sorted.find(event => event.draftEligible && !event.resolved);
     const extraReasons = sorted.slice(1).reduce((reasons, {title, note}) => {
       if (![primary, ...reasons].some(reason => reason.title === title && reason.note === note)) {
         reasons.push({title, note});
@@ -33,6 +34,9 @@ function mergeChargeReviews(events) {
       relatedCharges: sorted.flatMap(event => event.relatedCharges || []),
       receipt: sorted.find(event => event.receipt)?.receipt,
       disputeEvidence: sorted.find(event => event.disputeEvidence)?.disputeEvidence,
+      draftEligible: Boolean(dispute),
+      draftTitle: dispute?.title,
+      draftIds: dispute?.draftIds || dispute?.ids,
       extraReasons,
     };
   });
@@ -91,6 +95,7 @@ function setupReviewCalendar(panel, reference, dated, undated, next) {
   const later = panel.querySelector("[data-timeline-later]");
   const reset = panel.querySelector("[data-timeline-reset]");
   const picker = panel.querySelector("[data-timeline-picker]");
+  const dateInput = picker.elements.namedItem("date");
   const emptyDate = panel.querySelector("[data-timeline-empty-date]");
   const daysByOffset = new Map(dated.map(day => [day.offset, day]));
   const daysPerPage = 9;
@@ -161,38 +166,53 @@ function setupReviewCalendar(panel, reference, dated, undated, next) {
     if (targetStart !== start) renderWindow(targetStart);
   }
 
-  function jumpToDay(day) {
+  function jumpToDay(day, focus = true) {
     showDatePage(day.offset);
     const button = panel.querySelector(`button[aria-controls="${day.id}"]`);
     setExpanded(button);
-    button.focus({preventScroll: true});
+    if (day.date) dateInput.value = day.date;
+    if (focus) button.focus({preventScroll: true});
   }
 
-  picker.addEventListener("submit", event => {
-    event.preventDefault();
-    const date = picker.elements.namedItem("date");
-    const offset = (date.valueAsNumber - anchor) / 86400000;
+  function showDate(date, focus = true) {
+    dateInput.value = date;
+    const offset = (dateInput.valueAsNumber - anchor) / 86400000;
+    if (!Number.isFinite(offset)) return;
     const day = daysByOffset.get(offset);
     if (day) {
-      jumpToDay(day);
+      jumpToDay(day, focus);
       return;
     }
     showDatePage(offset);
     setExpanded(null);
     emptyDate.hidden = false;
-    emptyDate.textContent = `${date.value} 沒有待確認的扣款。`;
+    emptyDate.textContent = `${date} 沒有待確認的扣款。`;
     const node = track.querySelector(`[data-empty-offset="${offset}"]`);
     node.setAttribute("data-picked-date", "");
-    node.focus({preventScroll: true});
+    if (focus) node.focus({preventScroll: true});
+  }
+
+  title.addEventListener("review-date", event => showDate(event.detail, false));
+  title.addEventListener("review-day", event => {
+    const day = [...dated, ...undated].find(item => item.id === event.detail);
+    if (day) jumpToDay(day, false);
+  });
+  picker.addEventListener("submit", event => {
+    event.preventDefault();
+    showDate(dateInput.value);
   });
 
   track.parentElement.addEventListener("click", event => {
     const button = event.target.closest("button[aria-controls^='timeline-day-']");
-    if (button) setExpanded(opened === button ? null : button);
+    if (!button) return;
+    setExpanded(opened === button ? null : button);
+    const date = button.querySelector("time")?.dateTime;
+    if (date) dateInput.value = date;
   });
   for (const button of [earlier, later, reset]) {
     button.addEventListener("click", () => {
       renderWindow(button === reset ? defaultStart : pageStart(Number(button.dataset.offset)));
+      if (button === reset) dateInput.value = reference;
       range.focus({preventScroll: true});
     });
   }
@@ -221,10 +241,10 @@ function composeReviewDispute({event, rows, simulated, recipient, intent, tone, 
       : "請告知是否有可阻止後續扣款的處理方式，以及我應採取的步驟。",
   };
   const lines = [
-    ...(simulated ? ["【模擬客訴草稿】"] : []),
+    ...(simulated ? ["【模擬申訴草稿】"] : []),
     `主旨：${intent === "refund" ? "請查核並協助處理退款" : intent === "future" ? "請查核並協助處理後續續扣" : "請協助查核扣款"}｜${event.service}`,
     "", person,
-    tone === "concise" ? `請協助核對「${event.title}」。` : `我想請貴方釐清下列帳單紀錄。這次需要核對的是「${event.title}」。`,
+    tone === "concise" ? `請協助核對「${event.draftTitle || event.title}」。` : `我想請貴方釐清下列帳單紀錄。這次需要核對的是「${event.draftTitle || event.title}」。`,
     ...(cancellation ? [`取消確認憑證為 ${cancellation.receipt_id}，生效時間 ${cancellation.effective_at}。`] : []),
     ...amounts,
     ...(charge?.transaction_time ? [`爭議扣款交易時間 ${charge.transaction_time}。`] : []),

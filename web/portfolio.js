@@ -15,10 +15,11 @@ function summarizePortfolioCategories(items, selected) {
   const categories = new Map();
   items.forEach((item, index) => {
     if (!categories.has(item.budgetCategory)) {
-      categories.set(item.budgetCategory, {category: item.budgetCategory, count: 0, total: 0, kept: 0, keptCount: 0});
+      categories.set(item.budgetCategory, {category: item.budgetCategory, count: 0, total: 0, kept: 0, keptCount: 0, indices: []});
     }
     const row = categories.get(item.budgetCategory);
     row.count += 1;
+    row.indices.push(index);
     row.total += item.cost;
     if (selected?.has(index)) {
       row.kept += item.cost;

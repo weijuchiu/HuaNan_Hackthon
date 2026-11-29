@@ -281,6 +281,22 @@ def compare_open_finance(payload):
     }
 
 
+def csv_comparison_profile(payload):
+    """Return only the account choices and observed date bounds needed for local comparison."""
+    if not isinstance(payload, dict) or set(payload) != {"csv_content"}:
+        raise ValueError("請選擇一份交易 CSV。")
+    source_rows = _read_csv_content(payload["csv_content"], None)
+    accounts = {}
+    for raw, row in zip(source_rows, load_transactions(source_rows, minimal=True)):
+        account = (raw.get("account_id") or "").strip()
+        if not account:
+            continue
+        start, end = accounts.get(account, (row["date"], row["date"]))
+        accounts[account] = (min(start, row["date"]), max(end, row["date"]))
+    return {"accounts": [{"id": account, "start": start.isoformat(), "end": end.isoformat()}
+                         for account, (start, end) in sorted(accounts.items())]}
+
+
 def analyze_open_finance(payload):
     if not isinstance(payload, dict):
         raise ValueError("Open Finance 分析請求格式無效。")
@@ -744,7 +760,7 @@ class UIRequestHandler(BaseHTTPRequestHandler):
             self._lookup_public_news()
             return
         if path not in ("/api/analyze", "/api/consents", "/api/open-finance/analyze", "/api/open-finance/compare",
-                        "/api/source/receipt-candidates"):
+                        "/api/source/receipt-candidates", "/api/source/csv-profile"):
             self._send_error_message(404, "找不到分析介面。")
             return
         try:
@@ -757,6 +773,8 @@ class UIRequestHandler(BaseHTTPRequestHandler):
                 response = compare_open_finance(payload)
             elif path == "/api/source/receipt-candidates":
                 response = receipt_comparison_candidates(payload)
+            elif path == "/api/source/csv-profile":
+                response = csv_comparison_profile(payload)
             else:
                 response = analyze_request(payload)
         except OverflowError as error:

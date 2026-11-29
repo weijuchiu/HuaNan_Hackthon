@@ -6,14 +6,14 @@ const gymTermsReference = "https://law.sports.gov.tw/LawContent.aspx?id=FL042360
 const contractRules = [
   ["review_waiver", "預先放棄審閱權", "確認是否要求簽名時直接放棄審閱，或以簽名認定已審閱。健身中心規範禁止預先約定放棄審閱權。", /(?:會員|消費者|乙方|本人).{0,35}(?:放棄|拋棄|視為已|確認已|已完成).{0,13}(?:審閱權|審閱期間|契約審閱|審閱本契約|審閱期)|(?:簽署|簽約|付款).{0,14}視為.{0,12}(?:已審閱|放棄審閱)/, true],
   ["liability_waiver", "廣泛免除業者責任", "要求釐清設備瑕疵、管理疏失或教練指導造成損害時，業者應負的責任。", /(?:本館|業者|甲方|本公司|場館).{0,36}(?:概不|一概不|一律不|無須|免負).{0,8}(?:賠償|負責|責任)|(?:任何|一切|無論).{0,28}(?:傷害|損害|意外).{0,28}(?:概不負責|免責|不得請求賠償)|(?:營運方|業者|本館).{0,18}過失.{0,30}(?:概不負責|免責|不得請求賠償)/, true],
-  ["one_sided_change", "業者可片面變更或調高費用", "確認何時通知、是否須取得同意，以及變更前能否解約。台灣健身中心契約另有不得片面變更或調高費用的規範。", /(?:片面|單方|逕行|隨時|保留.{0,12}權利).{0,22}(?:調高|調整.{0,10}(?:價格|收費|費用|月費)|變更.{0,10}(?:規則|契約|合約|費用|服務內容))|保留.{0,24}(?:調價|調整價格|調整費用|更改價格)|(?:may|reserve the right to) (?:change|increase)[^.!?]{0,65}\b(?:prices?|fees|rates)\b|(?:可能|得|會).{0,14}(?:變更|變動|調整).{0,23}(?:價格|費用|收費)/i, true],
+  ["one_sided_change", "業者可片面變更或調高費用", "確認何時通知、是否須取得同意，以及變更前能否解約。台灣健身中心契約另有不得片面變更或調高費用的規範。", /(?:片面|單方|逕行|隨時|保留[^。；;！？!?]{0,12}權利)[^。；;！？!?]{0,22}(?:調高|調整[^。；;！？!?]{0,10}(?:價格|收費|費用|月費)|變更[^。；;！？!?]{0,10}(?:規則|契約|合約|費用|服務內容))|保留[^。；;！？!?]{0,24}(?:調價|調整價格|調整費用|更改價格)|(?:may|reserve the right to) (?:change|increase)[^.!?;]{0,65}\b(?:prices?|fees|rates)\b|(?:可能|得|會)[^。；;！？!?]{0,14}(?:變更|變動|調整)[^。；;！？!?]{0,23}(?:價格|費用|收費)/i, true],
   ["silent_renewal", "到期自動續約且不另通知", "核對屆滿前的通知與同意流程。健身中心規範禁止預先約定到期自動續約且不通知。", /自動續[約訂].{0,40}(?:不另(?:行)?通知|無須通知|毋須通知|不需通知|不再通知)|(?:不另(?:行)?通知|無須通知|毋須通知|不需通知).{0,40}自動續[約訂]/, true],
   ["exit_denied", "限制提前終止或要求繳剩餘全額", "核對是否可在期限內終止，以及剩餘未使用期間和應補費用的計算。健身中心另有明定終止與費用規則。", /(?:不得|不准|不接受|禁止).{0,12}(?:提前|中途|期滿前).{0,8}(?:終止|解約|退會)|(?:未到期|剩餘|剩下|餘下).{0,12}(?:期數|月費|會費|合約費用).{0,14}(?:全數|全部|一次).{0,10}(?:付清|繳清|收取)|(?:提前解約|契約終止).{0,20}(?:全數付清|全數繳清|不接受退會)/, true],
   ["refund_forfeiture", "一律不退費或沒收未使用餘額", "核對未提供服務、業者違約、搬遷或停業時的退款例外，以及實際履約金額。", /(?:概不|一律不|一概不|任何(?:情況|理由).{0,12}不).{0,6}退(?:費|款|還)|(?:未使用|未到期|剩餘).{0,20}(?:不予退還|不退費|沒收|充作違約金)|no refunds under any circumstances/i, true],
   ["refund_scope", "退款或折抵範圍受限", "比對不予退款和折抵的範圍，以及誤扣、服務中斷或付款平台所規定的例外。", /\b(?:non[- ]?refundable|no refunds? or credits?|refunds? (?:will|are) not (?:offered|provided))\b|(?:不予退費|不提供退款|不予退款|不退還).{0,22}(?:剩餘|部分|會籍)|(?:部分使用|未使用的期間).{0,22}(?:不退|不予退)/i, false],
   ["notice_barrier", "解約須親辦或等候業者核准", "確認書面通知及生效時間。健身中心特定終止情形可依公告以書面或事先約定方式通知生效。", /(?:解約|退會|終止|退訂).{0,22}(?:僅限|只接受|必須|須).{0,12}(?:臨櫃|親(?:自|赴)|門市|電話|主管核准|經審核)|(?:經本館|經業者|經主管).{0,8}(?:核准|批准|同意)後.{0,6}(?:始|才)生效|must (?:call|visit|mail)/i, false],
   ["complaint_waiver", "要求放棄申訴或爭議權利", "檢查申訴、調解、訴訟或向發卡行查核扣款的權利是否受到限制。", /(?:放棄|拋棄|不得|禁止).{0,12}(?:提出|向.{0,10}提出)?(?:申訴|起訴|訴訟|申請調解|銀行爭議款)|不得.{0,15}(?:爭執|異議).{0,6}(?:扣款|收費)|waive.{0,22}(?:right to sue|right to dispute)/i, true],
-  ["class_action", "集體或代表訴訟方式受限", "核對個人提起爭議的方式，以及集體或代表訴訟限制的適用地區和例外。", /放棄集體訴訟|不得[^。！？]{0,45}集體(?:或代表)?訴訟|class action waiver|waiv\w*[^.!?]{0,40}class action/i, false],
+  ["class_action", "集體或代表訴訟方式受限", "核對個人提起爭議的方式，以及集體或代表訴訟限制的適用地區和例外。", /(?:放棄|不得)[^。！？]{0,45}(?:集體|團體|代表)(?:或代表)?訴訟|class action waiver|waiv\w*[^.!?]{0,40}class action/i, false],
   ["gift_charge", "退會須退還贈品或由退款扣除", "健身中心規範對終止時的贈品及贈送會籍期間有專門規定，核對贈品價額是否從退款扣除。", /(?:退會|終止|解約).{0,28}(?:應|須|需|必須).{0,8}(?:返還|退還|買回).{0,6}贈品|(?:退款|退費).{0,18}(?:扣除|扣抵).{0,8}贈品/, true],
   ["contract_copy", "業者保管或收回消費者的契約", "確認你能保留一份簽署後的完整合約與附件。", /(?:契約|合約)(?:正本|副本|書)?.{0,22}(?:由本館保管|由業者保管|僅由業者保存|一律收回|須繳回|須交回)|(?:本館|業者).{0,12}(?:收回|收繳).{0,8}(?:契約|合約)(?:正本|副本)?/, true],
   ["fee", "提前解約或違約費用", "核對費用基礎、上限、是否另收多種費用及誰造成解約。數字或單一例外需與完整文件一起讀。", /(?:提前(?:終止|取消|解約)|early (?:termination|cancellation)).{0,28}(?:費(?:用)?|fee|charge)|(?:違約金|解約金|解約手續費)/i, false],
@@ -21,6 +21,16 @@ const contractRules = [
   ["arbitration", "爭議可能須經仲裁", "確認條款的適用地區、例外、退出方式與期限。", /(?:binding arbitration|individual arbitration|resolve[^.!?]{0,55}disputes[^.!?]{0,55}(?:in|by|through) arbitration)|(?:應|必須|同意).{0,16}(?:提交|透過|採用).{0,12}仲裁/i, false],
   ["annex", "費用或規則另列於附件", "把附約、價目表和門市公告一起檢查，核對版本及是否有相互衝突的約定。", /(?:費用|退費|解約|續費|處理方式).{0,20}(?:依附件|以公告為準|以本館最新公告為準)|(?:附約|附件).{0,20}(?:優先於|優先適用|與主約不一致)/, false],
 ];
+
+const generalContractActions = {
+  review_waiver: "確認簽名前是否提供足夠時間審閱，以及簽名是否會被視為放棄審閱。",
+  liability_waiver: "釐清服務中斷、故障或業者疏失造成損失時的賠償責任與例外。",
+  one_sided_change: "確認何時通知、是否須取得同意，以及變更前能否解約。",
+  silent_renewal: "核對屆滿前的通知、續約同意與關閉續約的期限。",
+  exit_denied: "核對是否可在期限內終止，以及剩餘未使用期間和應補費用的計算。",
+  notice_barrier: "確認可使用哪些退訂管道、是否需要業者核准，以及通知何時生效。",
+  gift_charge: "核對贈品價額的計算，並確認是否須退回贈品或從退款中扣除。",
+};
 
 function contractClauses(section) {
   const entries = [];
@@ -54,6 +64,22 @@ function contractClauses(section) {
   return entries;
 }
 
+function firstContractRuleMatch(text, pattern, code) {
+  const candidates = text.matchAll(new RegExp(pattern.source, pattern.flags + "g"));
+  for (const match of candidates) {
+    const before = text.slice(Math.max(0, match.index - 70), match.index);
+    const context = before.split(/[。；;！？!?,，]/).at(-1);
+    if (/(?:不得約定|不得要求|禁止業者|不得由業者|不得以契約).{0,45}$/.test(context)) continue;
+    if (code === "one_sided_change") {
+      const prefix = context + match[0];
+      if (/(?:不得|禁止|不可以?|無權|不可|不得任意)\s*(?:(?:擅自|任意|自行|業者|本館)\s*){0,2}(?:(?:片面|單方|逕行|隨時)|調高|調整|更改|變更)|\b(?:may not|must not|cannot|does not reserve the right to)\s+(?:unilaterally\s+)?(?:change|increase)/i.test(prefix)) continue;
+    }
+    if (code === "notice_barrier" && /(?:毋須|無須|無需|不須|不必|無庸)\s*(?:親|到|致電|經|主管|臨櫃|電話)|\b(?:do|does) not (?:have|need) to (?:call|visit|mail)/i.test(context + match[0])) continue;
+    return match;
+  }
+  return null;
+}
+
 function examineContractSections(sections, profile) {
   const findings = [];
   for (const section of sections) {
@@ -62,9 +88,10 @@ function examineContractSections(sections, profile) {
       const text = original.normalize("NFKC");
       const clauseFindings = [];
       const add = (code, title, action, match, priority, gym = false) => {
-        const start = Math.max(0, match.index - 82);
+        const localHeading = [...original.slice(Math.max(0, match.index - 82), match.index).matchAll(/\b(\d+(?:\.\d+)+)\s+(?=[\p{L}])/gu)].at(-1);
+        const start = localHeading ? Math.max(0, match.index - 82) + localHeading.index : Math.max(0, match.index - 82);
         const end = Math.min(original.length, match.index + match[0].length + 130);
-        clauseFindings.push({code, title, action, priority, line: clause.line, article: clause.article, location: section.label,
+        clauseFindings.push({code, title, action, priority, line: clause.line, article: localHeading?.[1] || clause.article, location: section.label,
           excerpt: `${start ? "…" : ""}${original.slice(start, end)}${end < original.length ? "…" : ""}`,
           reference: gym ? gymTermsReference : generalTermsReference});
       };
@@ -74,9 +101,9 @@ function examineContractSections(sections, profile) {
           : text;
         if ((code === "fee" && /(?:免收|不收取|不得收取|不另收|無須支付|不需支付).{0,22}(?:費用|違約金|解約金)|no (?:termination|cancellation) fee/i.test(candidate))
           || (code === "renewal" && /(?:不會|不再|不予|不得|禁止)自動續|will not (?:automatically )?renew/i.test(candidate))) continue;
-        const match = candidate.match(pattern);
-        if (!match || /(?:不得約定|不得要求|禁止業者|不得由業者|不得以契約).{0,45}$/.test(text.slice(Math.max(0, match.index - 70), match.index))) continue;
-        add(code, title, action, match, priority, profile === "gym");
+        const match = firstContractRuleMatch(candidate, pattern, code);
+        if (!match) continue;
+        add(code, title, profile === "gym" ? action : generalContractActions[code] || action, match, priority, profile === "gym");
       }
       if (profile === "gym") {
         const rate = text.match(/(?:解約|終止|退會|違約).{0,32}(?:手續費|違約金|解約金).{0,50}?(\d+(?:\.\d+)?)\s*[%％]/);

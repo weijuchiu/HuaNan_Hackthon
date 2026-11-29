@@ -7,16 +7,23 @@ const maxContractFiles = 8;
 const maxContractFileBytes = 8 * 1024 * 1024;
 const maxContractTotalText = 1200000;
 const contractTypes = {pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"};
+const termsHelpLinks = new Map([
+  ["switch online", "https://www.nintendo.com/tw/nintendo-switch-online/plan/index.html"],
+  ["nintendo switch online", "https://www.nintendo.com/tw/nintendo-switch-online/plan/index.html"],
+]);
 
 function setupTermsWorkspace(subscriptionList) {
   const input = document.getElementById("terms-input");
   const files = document.getElementById("contract-files");
   const profile = document.getElementById("contract-profile");
+  const queue = document.getElementById("contract-file-queue");
+  const fileList = document.getElementById("contract-file-list");
   const fileStatus = document.getElementById("contract-files-status");
+  const pickerStatus = document.getElementById("contract-picker-status");
   const result = document.getElementById("terms-result");
   const scan = document.getElementById("examine-terms");
-  const initialStatus = fileStatus.textContent;
-  let sample = [];
+  const example = document.getElementById("example-terms");
+  let selectedFiles = [];
   let scanRequest = null;
 
   function resetScan() {
@@ -24,33 +31,56 @@ function setupTermsWorkspace(subscriptionList) {
     scanRequest = null;
     result.replaceChildren();
     scan.disabled = false;
+    example.disabled = false;
   }
   function clearContracts() {
     resetScan();
     input.value = "";
     files.value = "";
-    sample = [];
-    fileStatus.textContent = initialStatus;
+    selectedFiles = [];
+    pickerStatus.hidden = true;
+    renderFileQueue();
   }
-  function summarizeFiles() {
-    sample = [];
+  function renderFileQueue() {
+    const pasted = Boolean(input.value.trim());
+    const count = selectedFiles.length + Number(pasted);
+    queue.hidden = !count;
+    fileStatus.textContent = `我的文件 · ${count} 份待檢查`;
+    const line = (name, id) => `<li><span>${escapeHtml(name)}</span><button type="button" class="feedback-button" data-remove-contract="${id}" aria-label="移除 ${escapeHtml(name)}">移除</button></li>`;
+    fileList.innerHTML = selectedFiles.map((file, index) => line(file.name, index)).join("") +
+      (pasted ? line("貼上的條文", "pasted") : "");
+  }
+  files.addEventListener("change", () => {
+    const combined = new Map([...selectedFiles, ...files.files].map(file =>
+      [JSON.stringify([file.name, file.size, file.lastModified]), file]));
+    selectedFiles = [...combined.values()].slice(0, maxContractFiles);
+    files.value = "";
+    pickerStatus.hidden = combined.size <= maxContractFiles;
+    pickerStatus.textContent = "最多保留 8 個檔案。請先移除目前的文件，再加入其他檔案。";
     resetScan();
-    const count = files.files.length;
-    fileStatus.textContent = count ? `已選擇 ${count} 份文件` : initialStatus;
-  }
-  files.addEventListener("change", summarizeFiles);
+    renderFileQueue();
+  });
+  fileList.addEventListener("click", event => {
+    const button = event.target.closest("[data-remove-contract]");
+    if (!button) return;
+    if (button.dataset.removeContract === "pasted") input.value = "";
+    else selectedFiles.splice(Number(button.dataset.removeContract), 1);
+    resetScan();
+    pickerStatus.hidden = true;
+    renderFileQueue();
+    files.focus();
+  });
   profile.addEventListener("change", resetScan);
-  input.addEventListener("input", resetScan);
+  input.addEventListener("input", () => {
+    resetScan();
+    renderFileQueue();
+  });
   document.getElementById("clear-terms").addEventListener("click", () => {
     clearContracts();
     input.focus();
   });
-  document.getElementById("example-terms").addEventListener("click", () => {
-    clearContracts();
-    sample = sampleLongContract();
-    profile.value = "gym";
-    fileStatus.textContent = `已帶入 ${sample.length} 份合成文件。含長篇附約，疑點分布在不同條號。`;
-    scan.focus();
+  example.addEventListener("click", () => {
+    inspectContracts(sampleLongContract(), [], "gym", true);
   });
 
   async function readContract(file, signal) {
@@ -75,24 +105,14 @@ function setupTermsWorkspace(subscriptionList) {
     return data;
   }
 
-  scan.addEventListener("click", async () => {
-    const selected = [...files.files];
-    if (!selected.length && !sample.length && !input.value.trim()) {
-      result.textContent = "請先選擇文件、貼上整份條文，或帶入長約範例。";
-      return;
-    }
-    if (selected.length > maxContractFiles) {
-      result.textContent = "每次最多讀取 8 份檔案，請分批檢查。";
-      return;
-    }
+  async function inspectContracts(documents, selected, scanProfile, simulated = false) {
     resetScan();
     const request = new AbortController();
     scanRequest = request;
     scan.disabled = true;
+    example.disabled = true;
     result.textContent = "正在本機讀取文件並逐條檢查…";
-    const documents = [...sample];
     const warnings = [];
-    if (input.value.trim()) documents.push({name: "貼上的條文", sections: [{label: "全文", text: input.value}]});
     const countText = sections => sections.reduce((length, section) => length + section.text.length, 0);
     let chars = documents.reduce((length, doc) => length + countText(doc.sections), 0);
     try {
@@ -111,26 +131,46 @@ function setupTermsWorkspace(subscriptionList) {
           warnings.push(`${file.name}｜${error.message}`);
         }
       }
-      renderContractReport(result, documents, warnings, chars, profile.value);
+      result.replaceChildren();
+      const heading = document.createElement("h3");
+      heading.textContent = simulated ? "健身房合約範例結果" : "我的文件檢查結果";
+      const report = document.createElement("div");
+      result.append(heading, report);
+      renderContractReport(report, documents, warnings, chars, scanProfile);
     } finally {
       if (scanRequest === request) {
         scanRequest = null;
         scan.disabled = false;
+        example.disabled = false;
       }
     }
+  }
+  scan.addEventListener("click", () => {
+    const documents = input.value.trim() ? [{name: "貼上的條文", sections: [{label: "全文", text: input.value}]}] : [];
+    if (!selectedFiles.length && !documents.length) {
+      resetScan();
+      result.textContent = "請先選擇文件或貼上完整條文。";
+      return;
+    }
+    inspectContracts(documents, [...selectedFiles], profile.value);
   });
 
   window.addEventListener("pagehide", clearContracts);
-  const updateOfficialTerms = setupOfficialTerms();
+  setupOfficialTerms();
   const updateTermsSearch = setupTermsSearch();
   setupPublicNews(subscriptionList);
   return {
-    updateCsvNews: setupCsvNews(),
+    updateSubscriptionNews: setupSubscriptionNews(),
     updateTermsSubscriptions(subscriptions) {
-      const names = [...new Set(subscriptions.map(item => item.canonical_name))]
-        .sort((a, b) => a.localeCompare(b, "zh-TW"));
-      updateTermsSearch(names);
-      updateOfficialTerms(names);
+      const grouped = new Map();
+      for (const item of subscriptions) {
+        if (item.canonical_name && (!grouped.has(item.canonical_name) || item.status !== "ended")) {
+          grouped.set(item.canonical_name, item.status === "ended");
+        }
+      }
+      const services = [...grouped].map(([name, ended]) => ({name, ended}))
+        .sort((a, b) => a.name.localeCompare(b.name, "zh-TW"));
+      updateTermsSearch(services);
     },
   };
 }
@@ -153,6 +193,9 @@ function setupTermsSearch() {
   async function send(endpoint, payload, signal) {
     const response = await fetch(endpoint, {method: "POST", signal, headers: {"Content-Type": "application/json"},
       body: JSON.stringify(payload)});
+    if (response.status === 404 && endpoint === "/api/terms/check") {
+      throw new Error("目前的本機服務未提供批次查詢。請重啟本機網站後再試，也可展開單一品牌搜尋。");
+    }
     const data = await response.json();
     if (!response.ok) {
       const error = new Error(data.error || "目前無法取得資料。");
@@ -161,7 +204,12 @@ function setupTermsSearch() {
     }
     return data;
   }
-  const updateBatch = setupTermsBatch(send);
+  const updateBatch = setupTermsBatch(send, brand => {
+    form.closest("details").open = true;
+    field.value = brand;
+    reset();
+    field.focus();
+  });
   field.addEventListener("input", reset);
   window.addEventListener("pagehide", reset);
   form.addEventListener("submit", async event => {
@@ -190,7 +238,7 @@ function setupTermsSearch() {
     }
     if (showFallback) {
       const fallback = `https://duckduckgo.com/?q=${encodeURIComponent(`${brand} 台灣 使用條款 訂閱`)}`;
-      results.insertAdjacentHTML("beforeend", `<p><a href="${escapeHtml(fallback)}" target="_blank" rel="noreferrer">開啟網頁搜尋 ↗</a></p>`);
+      results.insertAdjacentHTML("beforeend", `<p><a href="${escapeHtml(fallback)}" target="_blank" rel="noreferrer">開啟網頁搜尋 ↗</a></p>${termsHelpLink(brand)}`);
     }
   });
   results.addEventListener("click", async event => {
@@ -223,9 +271,20 @@ function setupTermsSearch() {
   };
 }
 
-function setupTermsBatch(send) {
+function termsHelpLink(brand) {
+  const url = termsHelpLinks.get(brand.trim().toLowerCase());
+  return url ? `<p><a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">任天堂台灣官方方案與續費說明 ↗</a></p>` : "";
+}
+
+function setupTermsBatch(send, retryBrand) {
   const form = document.getElementById("terms-batch-form");
   const services = document.getElementById("terms-services-list");
+  const filter = document.getElementById("terms-service-filter");
+  const noMatch = document.getElementById("terms-service-no-match");
+  const current = document.getElementById("terms-current-services");
+  const history = document.getElementById("terms-history-services");
+  const ended = document.getElementById("terms-ended-services");
+  const historySummary = document.getElementById("terms-history-summary");
   const note = document.getElementById("terms-services-note");
   const selection = document.getElementById("terms-batch-selection");
   const submit = document.getElementById("terms-batch-submit");
@@ -236,6 +295,16 @@ function setupTermsBatch(send) {
   let request = null;
 
   const checked = () => Array.from(services.querySelectorAll("input:checked"), box => box.value);
+  function filterServices() {
+    const query = filter.value.trim().normalize("NFKC").toLocaleLowerCase("zh-TW");
+    for (const label of services.querySelectorAll("label")) {
+      label.hidden = !label.textContent.normalize("NFKC").toLocaleLowerCase("zh-TW").includes(query);
+    }
+    current.hidden = !current.querySelector("label:not([hidden])");
+    history.hidden = !ended.querySelector("label:not([hidden])");
+    if (query && !history.hidden) history.open = true;
+    noMatch.hidden = !current.hidden || !history.hidden;
+  }
   function updateSelection() {
     const names = checked();
     selection.textContent = names.length ? `已勾選 ${names.length} 家 · ${names.join("、")}` : "尚未勾選品牌。";
@@ -245,6 +314,11 @@ function setupTermsBatch(send) {
   }
 
   services.addEventListener("change", updateSelection);
+  filter.addEventListener("input", filterServices);
+  results.addEventListener("click", event => {
+    const retry = event.target.closest("[data-retry-terms-brand]");
+    if (retry) retryBrand(retry.dataset.retryTermsBrand);
+  });
   stop.addEventListener("click", () => request?.abort());
   window.addEventListener("pagehide", () => request?.abort());
   form.addEventListener("submit", async event => {
@@ -277,9 +351,9 @@ function setupTermsBatch(send) {
         body.textContent = "查詢中…";
         try {
           const data = await send("/api/terms/check", {brand: names[index]}, active.signal);
-          if (!active.signal.aborted) renderBatchTerms(body, data, clock);
+          if (!active.signal.aborted) renderBatchTerms(body, data, clock, names[index]);
         } catch (error) {
-          if (!active.signal.aborted) body.textContent = error.message || "查詢失敗，可稍後重試。";
+          if (!active.signal.aborted) showTermsRetry(body, names[index], error.message || "查詢失敗，可稍後重試。");
         }
         if (!active.signal.aborted) {
           done++;
@@ -299,43 +373,56 @@ function setupTermsBatch(send) {
     updateSelection();
   });
 
-  return names => {
+  return subscriptions => {
     request?.abort();
     request = null;
     status.hidden = true;
     results.replaceChildren();
-    services.replaceChildren(...names.map(name => {
+    filter.value = "";
+    history.open = false;
+    current.replaceChildren();
+    ended.replaceChildren();
+    let pastCount = 0;
+    for (const {name, ended: historical} of subscriptions) {
       const label = document.createElement("label");
       label.className = "feedback-button";
       const box = document.createElement("input");
       box.type = "checkbox";
       box.value = name;
       label.append(box, name);
-      return label;
-    }));
-    form.hidden = !names.length;
-    note.textContent = names.length ? `共辨識到 ${names.length} 個訂閱服務，含歷史訂閱。`
+      (historical ? ended : current).append(label);
+      if (historical) pastCount++;
+    }
+    form.hidden = !subscriptions.length;
+    historySummary.textContent = `歷史訂閱（${pastCount}）`;
+    note.textContent = subscriptions.length ? `目前 ${subscriptions.length - pastCount} 項 · 歷史 ${pastCount} 項`
       : "目前沒有辨識到訂閱。也可自行輸入公開品牌搜尋。";
+    filterServices();
     updateSelection();
   };
 }
 
-function renderBatchTerms(body, data, clock) {
+function showTermsRetry(body, brand, message) {
+  body.innerHTML = `<p>${escapeHtml(message)}</p>${termsHelpLink(brand)}
+    <button type="button" class="feedback-button" data-retry-terms-brand="${escapeHtml(brand)}">修改品牌名稱重查</button>`;
+}
+
+function renderBatchTerms(body, data, clock, brand) {
   if (data.status !== "checked") {
     const messages = {
       not_found: "找不到可確認為品牌官網的條款。",
       unreadable: "找到候選官網，但目前無法讀取條款正文。",
       unavailable: "搜尋服務暫時無法取得結果，可稍後重試。",
     };
-    body.textContent = messages[data.status] || "目前無法完成查詢。";
+    showTermsRetry(body, brand, messages[data.status] || "目前無法完成查詢。");
     for (const url of data.sources || []) {
       body.insertAdjacentHTML("beforeend", `<p><a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(new URL(url).hostname)} 原文 ↗</a></p>`);
     }
     return;
   }
   const document = data.document;
-  const region = data.region === "taiwan" ? "台灣版優先結果" : "未確認為台灣版";
-  body.innerHTML = `<p>${region} · <a href="${escapeHtml(document.source_url)}" target="_blank" rel="noreferrer">查看來源 ↗</a> · ${escapeHtml(clock.format(new Date(document.fetched_at)))}（台灣時間）</p><div></div>`;
+  const region = data.region === "taiwan" ? "台灣官網入口" : "官網入口地區未確認";
+  body.innerHTML = `<p>${region} · <a href="${escapeHtml(document.source_url)}" target="_blank" rel="noreferrer">查看來源 ↗</a> · 擷取時間 ${escapeHtml(clock.format(new Date(document.fetched_at)))}（台灣時間）</p><div></div>`;
   const chars = document.sections.reduce((sum, section) => sum + section.text.length, 0);
   renderContractReport(body.lastElementChild, [{name: document.title, sections: document.sections}], [], chars, "general", false);
 }
@@ -352,6 +439,7 @@ function renderContractReport(result, documents, warnings, chars, profile, showL
     rendered += 60;
     let remaining = rendered;
     result.innerHTML = `<p><strong>已讀取 ${reports.length} 份 · ${chars.toLocaleString("zh-TW")} 字 · ${total} 項疑點</strong></p>
+      ${showLegalReference ? "" : '<p class="subtle">同一官網可能收錄多地區條文。請依摘錄上下文與實際簽約版本確認適用地區。</p>'}
       ${warnings.length ? `<ul class="contract-warnings">${warnings.map(message => `<li>${escapeHtml(message)}</li>`).join("")}</ul>` : ""}
       ${reports.map(report => {
         const visible = report.findings.slice(0, Math.max(0, remaining));
@@ -360,6 +448,7 @@ function renderContractReport(result, documents, warnings, chars, profile, showL
           ${visible.map(finding => `<article class="terms-finding">
             <strong>${finding.priority ? "優先核對 · " : ""}${escapeHtml(finding.title)}</strong>
             <p class="subtle">${escapeHtml([finding.location, finding.article, `第 ${finding.line} 行`].filter(Boolean).join(" · "))}</p>
+            ${showLegalReference ? "" : `<p class="subtle">${["class_action", "arbitration", "complaint_waiver"].includes(finding.code) ? "管轄或爭議條款 · 適用地區待核對" : "適用地區請核對簽約版本"}</p>`}
             <blockquote>${escapeHtml(finding.excerpt)}</blockquote><p>${escapeHtml(finding.action)}</p>
             ${showLegalReference ? `<a href="${escapeHtml(finding.reference)}" target="_blank" rel="noreferrer">${profile === "gym" ? "查閱健身中心定型化契約規範" : "查閱消保法第 12 條"} ↗</a>` : ""}
           </article>`).join("") || (!report.findings.length ? "<p>未命中目前規則。仍請核對原始合約與附件。</p>" : "")}</section>`;
@@ -382,8 +471,6 @@ function setupOfficialTerms() {
   const meta = document.getElementById("official-terms-meta");
   const result = document.getElementById("official-terms-result");
   const button = form.querySelector("button");
-  const subscriptions = document.getElementById("official-terms-subscriptions");
-  const searchField = document.getElementById("terms-search-brand");
   let request = null;
 
   function reset() {
@@ -392,7 +479,6 @@ function setupOfficialTerms() {
     meta.replaceChildren();
     result.replaceChildren();
     button.disabled = !source.value;
-    button.textContent = source.selectedOptions[0]?.hasAttribute("data-search-brand") ? "核對品牌名稱" : "擷取並檢查";
   }
   source.addEventListener("change", reset);
   window.addEventListener("pagehide", reset);
@@ -401,13 +487,6 @@ function setupOfficialTerms() {
     reset();
     const picked = source.selectedOptions[0];
     if (!picked?.value) return;
-    if (picked.hasAttribute("data-search-brand")) {
-      searchField.closest("details").open = true;
-      searchField.value = picked.dataset.searchBrand;
-      searchField.dispatchEvent(new Event("input"));
-      searchField.focus();
-      return;
-    }
     const active = new AbortController();
     request = active;
     button.disabled = true;
@@ -423,9 +502,9 @@ function setupOfficialTerms() {
         timeZone: "Asia/Taipei", dateStyle: "medium", timeStyle: "medium"
       }).format(new Date(data.fetched_at));
       meta.innerHTML = `<p><strong>${escapeHtml(data.brand)} · ${escapeHtml(data.version)}</strong> · <a href="${escapeHtml(data.source_url)}" target="_blank" rel="noreferrer">查看官方原文 ↗</a></p>
-        <p class="subtle">擷取時間 <time datetime="${escapeHtml(data.fetched_at)}">${escapeHtml(fetched)}（台灣時間）</time>
-          ${data.source_dates.length ? ` · 官網標示日期 ${escapeHtml(data.source_dates.join("、"))}` : ""}</p>
-        <p class="subtle">使用一般條文規則標出值得核對的段落。請依文件與交易所在地確認適用規定。</p>`;
+        <p class="subtle">擷取時間 <time datetime="${escapeHtml(data.fetched_at)}">${escapeHtml(fetched)}（台灣時間）</time></p>
+        ${data.source_dates.length ? `<details class="source-tools"><summary>原文提到的日期</summary>
+          <p>${escapeHtml(data.source_dates.join("、"))}</p><p class="subtle">日期用途請查原文確認。</p></details>` : ""}`;
       const length = data.sections.reduce((total, section) => total + section.text.length, 0);
       renderContractReport(result, [{name: data.title, sections: data.sections}], [], length, "general", false);
     } catch (error) {
@@ -439,16 +518,6 @@ function setupOfficialTerms() {
     }
   });
   reset();
-  return names => {
-    subscriptions.replaceChildren(...names.map((name, index) => {
-      const option = new Option(name, `search-${index}`);
-      option.dataset.searchBrand = name;
-      return option;
-    }));
-    subscriptions.hidden = !names.length;
-    source.value = "";
-    reset();
-  };
 }
 
 async function queryPublicNews(brand, signal) {
@@ -470,36 +539,51 @@ function renderNewsMatches(brand, {articles, error, searchLink}) {
   return `${error ? `<p>${escapeHtml(error)}</p>` : articles.length ? articles.map(article => `<article class="terms-finding">
     <strong><a href="${escapeHtml(article.url)}" target="_blank" rel="noreferrer">${escapeHtml(article.title)}</a></strong>
     <p>${escapeHtml(article.date)} · ${escapeHtml(article.publisher)} · ${escapeHtml(article.topics.join("、"))}</p></article>`).join("")
-    : "<p>目前沒有找到標題同時符合品牌與問題關鍵字的報導。</p>"}
+    : "<p>本次新聞來源中無符合品牌與問題關鍵字的標題。</p>"}
     ${searchLink ? `<p><a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">開啟 Google 新聞搜尋 ↗</a></p>` : ""}`;
 }
 
-function csvPublicNewsScope(analysis) {
+function subscriptionNewsScope(analysis) {
   const brands = new Set();
-  let skipped = 0;
-  if (analysis?.source !== "uploaded_csv") return {brands: [], skipped};
-  for (const item of analysis.subscriptions) {
+  const skipped = new Set();
+  for (const item of analysis?.subscriptions || []) {
     if (item.status === "ended") continue;
     if (publicNewsBrands.has(item.canonical_name)) brands.add(item.canonical_name);
-    else skipped += 1;
+    else if (item.canonical_name) skipped.add(item.canonical_name);
   }
-  return {brands: [...brands].sort(), skipped};
+  return {brands: [...brands].sort(), skipped: [...skipped].sort((a, b) => a.localeCompare(b, "zh-TW"))};
 }
 
-function setupCsvNews() {
+function newsWindowLabel(when = new Date()) {
+  const first = new Date(when.getTime() - 90 * 86400000);
+  return `${first.toISOString().slice(0, 10)} 至 ${when.toISOString().slice(0, 10)}（UTC）`;
+}
+
+function setupSubscriptionNews() {
   const run = document.getElementById("csv-news-run");
   const cancel = document.getElementById("csv-news-cancel");
   const scope = document.getElementById("csv-news-scope");
   const status = document.getElementById("csv-news-status");
   const result = document.getElementById("csv-news-results");
-  let brands = [];
+  const choices = document.getElementById("news-brand-choices");
+  const confirmation = document.getElementById("news-confirmation");
+  const skippedList = document.getElementById("news-skipped");
+  const selection = () => [...choices.querySelectorAll("input:checked")].map(box => box.value);
   let request = null;
 
+  function updateSelection() {
+    const selected = selection();
+    run.disabled = Boolean(request) || !selected.length;
+    cancel.hidden = !request;
+    for (const box of choices.querySelectorAll("input")) box.disabled = Boolean(request);
+    confirmation.textContent = selected.length ? `將送出 ${selected.length} 個公開品牌及固定關鍵字 · ${selected.join("、")}`
+      : "請先勾選你要查詢的公開品牌。";
+  }
+  choices.addEventListener("change", updateSelection);
   function stop() {
     request?.abort();
     request = null;
-    run.disabled = brands.length === 0;
-    cancel.hidden = true;
+    updateSelection();
   }
   cancel.addEventListener("click", () => {
     stop();
@@ -511,9 +595,10 @@ function setupCsvNews() {
   });
   window.addEventListener("pagehide", stop);
   run.addEventListener("click", async () => {
-    if (!brands.length || request) return;
+    const queue = selection();
+    if (!queue.length || request) return;
     const active = new AbortController();
-    const queue = [...brands];
+    const range = newsWindowLabel();
     const slots = queue.map(brand => {
       const entry = document.createElement("details");
       const title = document.createElement("summary");
@@ -524,12 +609,14 @@ function setupCsvNews() {
       return entry;
     });
     request = active;
-    run.disabled = true;
-    cancel.hidden = false;
+    updateSelection();
     result.replaceChildren(...slots);
-    let next = 0, completed = 0, matched = 0, failed = 0;
+    let next = 0, completed = 0, failed = 0;
+    const byTopic = new Map();
     const progress = () => {
-      status.textContent = `已查 ${completed}／${queue.length} 個品牌 · ${matched} 個有相關報導 · ${failed} 個查詢失敗。`;
+      const breakdown = [...byTopic].map(([topic, count]) => `${topic} ${count} 則`).join(" · ");
+      status.textContent = `${range} · 已查 ${completed}／${queue.length} 個品牌 · ${failed} 個查詢失敗。` +
+        (breakdown ? ` ${breakdown}。` : completed === queue.length && failed < completed ? " 本次來源未找到符合標題。" : "");
     };
     async function checkNext() {
       while (next < queue.length && !active.signal.aborted) {
@@ -539,7 +626,9 @@ function setupCsvNews() {
         if (active.signal.aborted) return;
         completed++;
         if (reply.error) failed++;
-        else if (reply.articles.length) matched++;
+        else for (const article of reply.articles) {
+          for (const topic of article.topics) byTopic.set(topic, (byTopic.get(topic) || 0) + 1);
+        }
         const label = reply.error ? "查詢失敗" : reply.articles.length ? `${reply.articles.length} 則報導` : "未找到相關報導";
         const title = slots[index].querySelector("summary");
         title.textContent = `${brand} · ${label}`;
@@ -556,14 +645,28 @@ function setupCsvNews() {
 
   return analysis => {
     stop();
-    const selected = csvPublicNewsScope(analysis);
-    brands = selected.brands;
-    run.disabled = brands.length === 0;
+    const {brands, skipped} = subscriptionNewsScope(analysis);
+    choices.replaceChildren(...brands.map(brand => {
+      const label = document.createElement("label");
+      label.className = "feedback-button";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = brand;
+      label.append(box, brand);
+      return label;
+    }));
+    choices.hidden = confirmation.hidden = !brands.length;
+    skippedList.hidden = !skipped.length;
+    skippedList.open = false;
+    document.getElementById("news-skipped-title").textContent = `未列入批次的 ${skipped.length} 項訂閱`;
+    document.getElementById("news-skipped-list").textContent = skipped.length
+      ? `${skipped.join("、")}。這些名稱未確認為可批次查詢的公開品牌，可自行確認公開名稱後單查。` : "";
+    updateSelection();
     status.textContent = "";
     result.replaceChildren();
-    scope.textContent = analysis.source !== "uploaded_csv" ? "先到資料來源匯入並分析交易 CSV。"
-      : brands.length ? `將查詢 ${brands.length} 個可辨識的公開品牌：${brands.join("、")}。${selected.skipped ? `另有 ${selected.skipped} 項無法辨識為已知品牌，可在下方手動查詢。` : ""}`
-      : "這份 CSV 沒有可自動查詢的已知公開品牌。可在下方輸入商家的公開名稱。";
+    scope.textContent = !analysis?.subscriptions ? "先分析帳單或載入範例。"
+      : brands.length ? `可查詢 ${brands.length} 個公開品牌。`
+      : "本次資料沒有可自動查詢的已知公開品牌。可在下方輸入商家的公開名稱。";
   };
 }
 
@@ -596,6 +699,7 @@ function setupPublicNews(subscriptionList) {
     const brand = input.value.trim();
     if (!brand) return;
     const request = new AbortController();
+    const range = newsWindowLabel();
     newsRequest = request;
     button.disabled = true;
     result.textContent = `正在查詢 ${brand} 的近 90 天公開新聞…`;
@@ -604,7 +708,7 @@ function setupPublicNews(subscriptionList) {
     newsRequest = null;
     button.disabled = false;
     const historical = Object.hasOwn(cancellationReports, brand) ? cancellationReports[brand] : [];
-    result.innerHTML = `<p><strong>${escapeHtml(brand)} · 近 90 天</strong></p>
+    result.innerHTML = `<p><strong>${escapeHtml(brand)}</strong> · ${range}</p>
       ${renderNewsMatches(brand, reply)}
       ${historical.length ? `<details class="terms-finding"><summary>另查已整理的監管紀錄與官方說明</summary>
         ${historical.map(record => `<p><strong>${escapeHtml(record.type)}</strong> · ${escapeHtml(record.region)}${record.date ? ` · ${escapeHtml(record.date)}` : ""}
@@ -620,7 +724,10 @@ function setupPublicNews(subscriptionList) {
     if (!link) return;
     clearNews();
     input.value = link.dataset.publicReportBrand;
-    if (input.value) lookUp();
+    if (input.value) {
+      note.textContent = "已帶入公開品牌名稱。確認後可按下方按鈕查詢。";
+      input.focus();
+    }
     else note.textContent = "請填入此商家的公開品牌名稱，再開始查詢。";
   });
 }
