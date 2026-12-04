@@ -9,12 +9,15 @@ import re
 import secrets
 import threading
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+from html import escape
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from xml.etree.ElementTree import ParseError
 
 from engine import config
+from engine.cancellation_difficulty import CANCELLATION_RUBRIC
 from engine.full_pipeline import run_full_pipeline
 from engine.source_reconciliation import reconcile_transactions
 from engine.source_dataset import prepare_dataset
@@ -542,7 +545,21 @@ def analyze_request(payload, *, coverage="limited", prepared_rows=None):
             coverage=coverage,
             per_row_date=prepared_rows is not None,
         )
-    transaction_count = len(result["transactions_annotated"])
+    transactions = result["transactions_annotated"]
+    transaction_count = len(transactions)
+    previous_month_end = as_of.replace(day=1) - timedelta(days=1)
+    previous_month_start = previous_month_end.replace(day=1)
+    dataset_net = Decimal(0)
+    month_net = Decimal(0)
+    month_count = 0
+    for row in transactions:
+        amount = Decimal(str(row["amount_twd"]))
+        if row["is_refund"]:
+            amount = -abs(amount)
+        dataset_net += amount
+        if previous_month_start <= row["date"] <= previous_month_end:
+            month_net += amount
+            month_count += 1
 
     display_fields = (
         "sub_id", "canonical_name", "category", "status", "score", "cycle_type",
@@ -594,10 +611,18 @@ def analyze_request(payload, *, coverage="limited", prepared_rows=None):
         **({"demo_variant": "expanded"} if is_expanded else {}),
         "as_of": as_of.isoformat(),
         "transaction_count": transaction_count,
+        "dataset_net_twd": float(dataset_net),
+        "previous_month": {
+            "start_date": previous_month_start.isoformat(),
+            "end_date": previous_month_end.isoformat(),
+            "transaction_count": month_count,
+            "net_twd": float(month_net),
+        },
         "receipt_candidates": receipt_candidates,
         "overview": result["overview"],
         "savings": result["savings"],
         "subscriptions": subscriptions,
+        "cancellation_rubric": CANCELLATION_RUBRIC,
         "knowledge_suggestions": result["knowledge_suggestions"],
         "reminders": result["reminders"],
         "anomalies": result["anomalies"],
@@ -711,6 +736,9 @@ class UIRequestHandler(BaseHTTPRequestHandler):
                 return
             self._send_download("transactions_web_demo.csv", "text/csv; charset=utf-8", body)
             return
+        if path == "/api/cancellation-rubric":
+            self._send_json(200, CANCELLATION_RUBRIC)
+            return
         if path == "/api/banks":
             self._send_json(200, {
                 "banks": [
@@ -757,6 +785,8 @@ class UIRequestHandler(BaseHTTPRequestHandler):
             return
         nonce = secrets.token_urlsafe(18)
         if content_type == "text/html":
+            rubric_data = escape(json.dumps(CANCELLATION_RUBRIC), quote=True)
+            body = body.replace(b'data-rubric=""', f'data-rubric="{rubric_data}"'.encode("ascii"), 1)
             body = body.replace(b"<script>", f'<script nonce="{nonce}">'.encode("ascii"))
         self.send_response(200)
         self.send_header("Content-Type", f"{content_type}; charset=utf-8")

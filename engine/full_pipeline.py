@@ -219,7 +219,8 @@ def run_full_pipeline(input_path, alias_path, rules_dir, as_of=None,
         lifecycle_result = lifecycle(group, classification, as_of, config)
         subscription = _subscription_record(group, classification, lifecycle_result)
         subscription["cancellation_difficulty"] = score_cancellation_paths(
-            group["canonical_name"], rules["cancellation_profiles"], include_simulated=example_rules,
+            group["canonical_name"], rules["cancellation_profiles"],
+            payment_channels=group["channels"], include_simulated=example_rules,
         )
         subscriptions.append(subscription)
 

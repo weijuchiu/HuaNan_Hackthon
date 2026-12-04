@@ -31,6 +31,7 @@ function mergeChargeReviews(events) {
     return {
       ...primary,
       ids: [...new Set([primary.txnId, ...sorted.flatMap(event => event.ids || [])].filter(Boolean))],
+      categories: [...new Set(sorted.filter(event => !event.resolved).map(event => event.category).filter(Boolean))],
       relatedCharges: sorted.flatMap(event => event.relatedCharges || []),
       receipt: sorted.find(event => event.receipt)?.receipt,
       disputeEvidence: sorted.find(event => event.disputeEvidence)?.disputeEvidence,
@@ -78,146 +79,167 @@ function timelineDayTheme(offset) {
   return ` data-day-phase="${phase}"`;
 }
 
-function setupReviewCalendar(panel, reference, dated, undated, next) {
+function forecastReviewEvents(forecasts, reminders, subscriptions) {
+  const eventKey = (subId, date) => `${subId}:${date}`;
+  const byDateAndSubscription = new Map();
+  for (const event of reminders) {
+    const key = eventKey(event.subId, event.date);
+    if (!byDateAndSubscription.has(key)) byDateAndSubscription.set(key, event);
+  }
+  for (const row of forecasts) {
+    const key = eventKey(row.sub_id, row.date);
+    const reminder = byDateAndSubscription.get(key);
+    const conditional = row.status === "conditional_renewal";
+    const evidence = subscriptions.get(row.sub_id)?.classification_evidence_txn_ids || [];
+    byDateAndSubscription.set(key, {
+      ...reminder, kind: "upcoming", subId: row.sub_id, service: row.canonical_name,
+      title: reminder?.title || (conditional ? "可能續扣，請確認" : "預計續扣"),
+      date: row.date, dateLabel: "預計扣款日", amount: row.expected_amount_twd,
+      note: [reminder?.note, conditional ? "依有限的歷史紀錄推估，請核對是否仍會續扣。" : "依歷史扣款週期估算，實際日期與金額可能變動。"].filter(Boolean).join(" "),
+      ids: reminder?.ids?.length ? reminder.ids : evidence.slice(-3),
+    });
+  }
+  return [...byDateAndSubscription.values()];
+}
+
+function matchesReviewFilter(event, filter) {
+  if (filter === "forecast") return event.kind === "upcoming";
+  return filter === "all" || (event.categories || [event.category]).includes(filter);
+}
+
+function todayInTaipei(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(now);
+  return ["year", "month", "day"].map(type => parts.find(part => part.type === type).value).join("-");
+}
+
+function reviewWindow(center, days = 7) {
+  const anchor = Date.parse(`${center}T00:00:00Z`);
+  const flank = days === 11 ? 5 : 3;
+  return Array.from({length: flank * 2 + 1}, (_, index) =>
+    new Date(anchor + (index - flank) * 86400000).toISOString().slice(0, 10));
+}
+
+function setupReviewCalendar(panel, summary, today, days, state) {
   const title = panel.querySelector("#timeline-title");
   const track = panel.querySelector(".timeline-track");
-  title.addEventListener("review-period", event => {
-    const dates = dated.filter(day => day.groups[event.detail].length);
-    const match = (event.detail === "charged" ? dates.at(-1) : dates[0]) ||
-      undated.find(day => day.groups[event.detail].length);
-    if (match) jumpToDay(match);
-    else title.focus({preventScroll: true});
-  });
-  if (!track) return;
-
   const range = panel.querySelector("[data-timeline-range]");
   const earlier = panel.querySelector("[data-timeline-earlier]");
   const later = panel.querySelector("[data-timeline-later]");
   const reset = panel.querySelector("[data-timeline-reset]");
   const picker = panel.querySelector("[data-timeline-picker]");
   const dateInput = picker.elements.namedItem("date");
+  const spanInput = picker.elements.namedItem("span");
   const emptyDate = panel.querySelector("[data-timeline-empty-date]");
-  const daysByOffset = new Map(dated.map(day => [day.offset, day]));
-  const daysPerPage = 9;
-  const defaultStart = -3;
-  const anchor = Date.parse(`${reference}T00:00:00Z`);
-  let start = defaultStart;
-  let opened = null;
+  const undated = panel.querySelector("[data-timeline-undated]");
+  const filters = summary.querySelectorAll("[data-review-filter]");
+  const byDate = new Map(days.map(day => [day.date, day]));
+  const pendingCount = day => day?.events.filter(event => matchesReviewFilter(event, state.filter)).length || 0;
 
-  function dateAt(offset) {
-    return new Date(anchor + offset * 86400000).toISOString().split("T")[0];
-  }
+  function render() {
+    const dates = reviewWindow(state.center, state.span);
+    spanInput.value = String(state.span);
+    track.dataset.span = state.span;
+    const first = dates[0], last = dates.at(-1);
+    dateInput.value = state.center;
+    range.textContent = `顯示 ${first} 至 ${last}`;
+    track.innerHTML = dates.map(date => {
+      const count = pendingCount(byDate.get(date));
+      const pivot = date === state.center;
+      const phase = timelineDayTheme(date < today ? -1 : date > today ? 1 : 0);
+      const mark = date === today ? "今天" : pivot ? "中心日" : "";
+      return `<button class="timeline-node${pivot ? " timeline-pivot" : ""}"
+        type="button" data-review-date="${date}" aria-pressed="${date === state.selected}"
+        aria-controls="review-date-details" aria-label="${date} ${count} 項需檢查"${phase}>
+        <time datetime="${date}">${date.slice(-5).replace("-", "/")}</time>
+        <small>${count} 項</small>${mark ? `<small class="timeline-pivot-label">${mark}</small>` : ""}
+      </button>`;
+    }).join("");
 
-  function renderDate(offset) {
-    const date = dateAt(offset);
-    const day = daysByOffset.get(offset);
-    const className = offset === 0 ? "timeline-node timeline-pivot" : "timeline-node";
-    const dateLabel = `<time datetime="${date}">${date.slice(-5).replace("-", "/")}</time>`;
-    const pivot = offset === 0 ? '<small class="timeline-pivot-label">基準日</small>' : "";
-    const theme = timelineDayTheme(offset);
-    if (!day) return `<div class="${className}" data-empty-offset="${offset}" tabindex="-1"${theme}>${dateLabel}${pivot}</div>`;
-    const types = [day.groups.charged.length && "已扣款", day.groups.upcoming.length && "預計扣款"].filter(Boolean).join("與");
-    return `<button class="${className}" type="button" aria-expanded="false" aria-controls="${day.id}"
-      aria-label="${date} ${offset === 0 ? "基準日 " : ""}${types} ${day.events.length} 項"${theme}>
-      ${dateLabel}${pivot}<small>${day.events.length} 項</small></button>`;
-  }
-
-  function setExpanded(button) {
-    track.querySelector("[data-picked-date]")?.removeAttribute("data-picked-date");
-    emptyDate.hidden = true;
-    if (opened) {
-      opened.setAttribute("aria-expanded", "false");
-      document.getElementById(opened.getAttribute("aria-controls")).hidden = true;
+    for (const filter of filters) {
+      filter.setAttribute("aria-pressed", String(filter.dataset.reviewFilter === state.filter));
     }
-    opened = button;
-    if (opened) {
-      opened.setAttribute("aria-expanded", "true");
-      document.getElementById(opened.getAttribute("aria-controls")).hidden = false;
-    }
-  }
-
-  function renderWindow(newStart) {
-    setExpanded(null);
-    start = newStart;
-    const end = start + daysPerPage - 1;
-    track.innerHTML = Array.from({length: daysPerPage}, (_, index) => renderDate(start + index)).join("");
-    range.textContent = `顯示 ${dateAt(start)} 至 ${dateAt(end)}`;
-    const older = dated.filter(day => day.offset < start);
-    const newer = dated.filter(day => day.offset > end);
-    for (const [button, label, days, target] of [
-      [earlier, "顯示更早的扣款", older, older.at(-1)], [later, "顯示更晚的扣款", newer, newer[0]],
+    const older = days.filter(day => day.date && day.date < first && pendingCount(day));
+    const newer = days.filter(day => day.date > last && pendingCount(day));
+    for (const [button, label, available, target] of [
+      [earlier, "查看更早", older, older.at(-1)], [later, "查看更晚", newer, newer[0]],
     ]) {
       button.hidden = !target;
       if (target) {
-        button.textContent = `${label} · ${days.reduce((sum, day) => sum + day.events.length, 0)} 項`;
-        button.dataset.offset = target.offset;
+        button.dataset.jumpDate = target.date;
+        button.textContent = `${label} · ${available.reduce((sum, day) => sum + pendingCount(day), 0)} 項`;
       }
     }
-    reset.hidden = start === defaultStart;
-  }
+    reset.hidden = state.center === today && state.selected === today;
+    const undatedCount = pendingCount(byDate.get(""));
+    undated.hidden = !undatedCount;
+    undated.setAttribute("aria-pressed", String(state.selected === ""));
+    undated.textContent = `日期待核對 · ${undatedCount} 項`;
 
-  function pageStart(offset) {
-    return defaultStart + Math.floor((offset - defaultStart) / daysPerPage) * daysPerPage;
-  }
-
-  function showDatePage(offset) {
-    if (offset === null) return;
-    const targetStart = pageStart(offset);
-    if (targetStart !== start) renderWindow(targetStart);
-  }
-
-  function jumpToDay(day, focus = true) {
-    showDatePage(day.offset);
-    const button = panel.querySelector(`button[aria-controls="${day.id}"]`);
-    setExpanded(button);
-    if (day.date) dateInput.value = day.date;
-    if (focus) button.focus({preventScroll: true});
-  }
-
-  function showDate(date, focus = true) {
-    dateInput.value = date;
-    const offset = (dateInput.valueAsNumber - anchor) / 86400000;
-    if (!Number.isFinite(offset)) return;
-    const day = daysByOffset.get(offset);
-    if (day) {
-      jumpToDay(day, focus);
-      return;
+    const current = byDate.get(state.selected);
+    const count = pendingCount(current);
+    for (const day of days) day.element.hidden = day !== current || !count;
+    emptyDate.hidden = Boolean(count);
+    emptyDate.textContent = `${state.selected || "日期待核對"} · 0 項需檢查。`;
+    if (count) {
+      current.element.querySelector("[data-review-day-count]").textContent = `${count} 項`;
+      for (const section of current.element.querySelectorAll("[data-review-period]")) {
+        const periodCount = current.groups[section.dataset.reviewPeriod]
+          .filter(event => matchesReviewFilter(event, state.filter)).length;
+        section.hidden = !periodCount;
+        for (const card of section.querySelectorAll("[data-review-categories]")) {
+          const categories = card.dataset.reviewCategories.split(" ");
+          card.hidden = !matchesReviewFilter({categories, kind: card.dataset.reviewKind}, state.filter);
+        }
+      }
     }
-    showDatePage(offset);
-    setExpanded(null);
-    emptyDate.hidden = false;
-    emptyDate.textContent = `${date} 沒有待確認的扣款。`;
-    const node = track.querySelector(`[data-empty-offset="${offset}"]`);
-    node.setAttribute("data-picked-date", "");
-    if (focus) node.focus({preventScroll: true});
   }
 
-  title.addEventListener("review-date", event => showDate(event.detail, false));
+  function selectDate(date, recenter = false) {
+    if (date && (recenter || !reviewWindow(state.center, state.span).includes(date))) state.center = date;
+    state.selected = date;
+    render();
+  }
+
+  for (const filter of filters) {
+    filter.addEventListener("click", () => {
+      state.filter = filter.dataset.reviewFilter;
+      render();
+    });
+  }
+  track.addEventListener("click", event => {
+    const button = event.target.closest("[data-review-date]");
+    if (!button) return;
+    selectDate(button.dataset.reviewDate);
+    track.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
+  });
+  title.addEventListener("review-date", event => selectDate(event.detail));
   title.addEventListener("review-day", event => {
-    const day = [...dated, ...undated].find(item => item.id === event.detail);
-    if (day) jumpToDay(day, false);
+    const day = days.find(item => item.id === event.detail);
+    if (!day) return;
+    state.filter = "all";
+    selectDate(day.date);
   });
   picker.addEventListener("submit", event => {
     event.preventDefault();
-    showDate(dateInput.value);
+    const date = dateInput.value;
+    if (dateInput.validity.valid && date) selectDate(date, true);
   });
-
-  track.parentElement.addEventListener("click", event => {
-    const button = event.target.closest("button[aria-controls^='timeline-day-']");
-    if (!button) return;
-    setExpanded(opened === button ? null : button);
-    const date = button.querySelector("time")?.dateTime;
-    if (date) dateInput.value = date;
+  spanInput.addEventListener("change", () => {
+    state.span = Number(spanInput.value);
+    if (!reviewWindow(state.center, state.span).includes(state.selected)) state.selected = state.center;
+    render();
   });
   for (const button of [earlier, later, reset]) {
     button.addEventListener("click", () => {
-      renderWindow(button === reset ? defaultStart : pageStart(Number(button.dataset.offset)));
-      if (button === reset) dateInput.value = reference;
+      selectDate(button === reset ? today : button.dataset.jumpDate, true);
       range.focus({preventScroll: true});
     });
   }
-  panel.querySelector("[data-timeline-next]")?.addEventListener("click", () => jumpToDay(next));
-  renderWindow(defaultStart);
+  undated.addEventListener("click", () => selectDate(""));
+  for (const day of days) day.element = document.getElementById(day.id);
+  render();
 }
 
 function composeReviewDispute({event, rows, simulated, recipient, intent, tone, notes}, formatAmount) {

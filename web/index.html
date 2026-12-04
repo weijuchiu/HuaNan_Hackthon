@@ -181,8 +181,10 @@
     .page-title-row .date-help p { font-size: 14px; }
     #review-list { grid-template-columns: minmax(0, 1fr); }
     .timeline-range-label { margin: 0; color: var(--muted); font-size: 13px; }
-    .timeline-track { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
-    .timeline-track::before { content: ""; position: absolute; inset: 14px calc(100% / 18) auto; border-top: 2px solid #a59b92; z-index: 1; pointer-events: none; }
+    .timeline-track { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .timeline-track[data-span="11"] { grid-template-columns: repeat(11, minmax(42px, 1fr)); overflow-x: auto; }
+    .timeline-track[data-span="11"]::before { display: none; }
+    .timeline-track::before { content: ""; position: absolute; inset: 14px calc(100% / 14) auto; border-top: 2px solid #a59b92; z-index: 1; pointer-events: none; }
     [data-day-phase="past"] { --day-fill: #edf0f2; --day-border: #a2aab3; --day-ink: #49535e; }
     [data-day-phase="today"] { --day-fill: #fae0dc; --day-border: #d58a82; --day-ink: #922e29; }
     [data-day-phase="future"] { --day-fill: #fff1ba; --day-border: #cfaa41; --day-ink: #765000; }
@@ -195,18 +197,15 @@
     .timeline-pivot { border: 1px dashed var(--day-border); }
     .timeline-node.timeline-pivot::before { border-radius: 2px; background: var(--day-ink); transform: rotate(45deg); }
     .timeline-pivot-label { font-weight: 750; }
-    button.timeline-node[aria-expanded="true"] { border-color: var(--day-ink); border-style: solid; box-shadow: inset 0 0 0 1px var(--day-ink); background: var(--day-fill); }
+    button.timeline-node[aria-pressed="true"] { border-color: var(--day-ink); border-style: solid; box-shadow: inset 0 0 0 1px var(--day-ink); background: var(--day-fill); }
     .timeline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
     .timeline-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
     .timeline-picker label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
-    .timeline-picker input { min-width: 0; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--paper); color: var(--ink); }
-    .timeline-node[data-picked-date] { border-color: var(--day-ink); box-shadow: inset 0 0 0 1px var(--day-ink); }
-    .timeline-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-    .timeline-next button { text-align: left; }
+    .timeline-picker input, .timeline-picker select { min-width: 0; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--paper); color: var(--ink); }
     .timeline-day { min-width: 0; }
-    .timeline-day h3 { margin: 0 0 6px; font-size: 14px; }
-    .timeline-day[data-day-phase] > h3, .timeline-day[data-day-phase] .event-top { color: var(--day-ink); }
-    .timeline-day[data-day-phase] > .review-item { background: var(--day-fill); border-color: var(--day-border); border-inline-start: 4px solid var(--day-ink); }
+    .timeline-day h4 { margin: 0 0 6px; font-size: 14px; }
+    .timeline-day[data-day-phase] > h4, .timeline-day[data-day-phase] .event-top { color: var(--day-ink); }
+    .timeline-day[data-day-phase] .review-item { background: var(--day-fill); border-color: var(--day-border); border-inline-start: 4px solid var(--day-ink); }
     .review-item { padding: 20px; border-radius: 12px; }
     .review-item p { margin: 4px 0 8px; color: #59685e; }
     .review-item details { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--green-deep); overflow-wrap: anywhere; }
@@ -214,7 +213,7 @@
     .result-section { margin-top: 0; }
     .results-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin: 0 2px 15px; }
     .results-head h2 { font-size: 23px; }
-    .metrics { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-bottom: 15px; }
+    .metrics { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin-bottom: 15px; }
     .metric { background: white; border: 1px solid var(--line); border-radius: 15px; padding: 17px 18px; }
     .metric-label { color: var(--muted); font-size: 12px; }
     .metric-value { font-size: 25px; letter-spacing: -.04em; font-weight: 750; margin-top: 6px; }
@@ -298,8 +297,6 @@
     .feedback-service { display: inline-flex; gap: 6px; align-items: center; }
     .feedback-service input { width: 140px; border: 1px solid #ded7ca; border-radius: 7px; padding: 6px 8px; font-size: 11px; }
     .feedback-status { color: var(--muted); font-size: 11px; }
-    .knowledge-suggestions { display: none; margin-bottom: 15px; }
-    .knowledge-suggestion { border-top: 1px solid var(--line); padding: 10px 0; }
     footer { color: #929b95; font-size: 11px; text-align: center; margin-top: 25px; }
     .page-heading { margin: 27px 0 22px; }
     .sample-source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 12px; margin: 16px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
@@ -347,7 +344,12 @@
     .source-card .file-drop { background: #f7efe7; }
     .source-card .file-copy { min-width: 0; }
     .source-card .file-copy span { white-space: normal; overflow-wrap: anywhere; }
-    .review-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; padding: 5px 12px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 9px; background: #f0ede5; color: var(--muted); font-size: 13px; }
+    .review-summary { display: grid; gap: 12px; margin-bottom: 14px; }
+    .review-step { padding: 12px 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+    .review-step h2, #review-date-details h3 { margin: 0; font-size: 16px; }
+    .review-step .section-nav { margin: 7px 0 0; }
+    .review-step .section-nav button[aria-pressed="true"] { background: #23201d; color: white; }
+    #review-date-details { display: grid; gap: 8px; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
     .review-counts, .review-breakdown { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
     .review-volume, .review-total { display: flex; align-items: baseline; gap: 4px; margin: 0; white-space: nowrap; }
     .review-volume strong, .review-total strong { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -383,6 +385,11 @@
     .subscription-sort select { padding: 6px 9px; border: 1px solid #ded9ce; border-radius: 8px; background: #fffdf9; color: inherit; font: inherit; }
     .subscription-list-guide { margin: 0 0 12px; }
     .subscription-list { grid-template-columns: 1fr; gap: 9px; }
+    .overlap-subscription-group { display: grid; gap: 9px; min-width: 0; }
+    .overlap-subscription-group + .overlap-subscription-group { margin-top: 12px; }
+    .overlap-group-heading { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: #f0ece3; }
+    .overlap-group-heading h2 { margin: 0; font-size: 17px; }
+    .overlap-group-heading p { margin: 2px 0 0; overflow-wrap: anywhere; }
     .subscription-card { padding: 16px 18px; border-radius: 12px; }
     .subscription-card .card-main { flex-direction: row; }
     .subscription-identity { display: flex; min-width: 0; align-items: center; gap: 11px; }
@@ -399,6 +406,13 @@
     .subscription-card .card-meta { margin-top: 10px; padding-top: 8px; gap: 6px 15px; }
     .subscription-disclosure { margin-top: 7px; color: #7a3824; font-size: 13px; }
     .subscription-disclosure summary { width: fit-content; cursor: pointer; font-weight: 750; }
+    .cancel-archive { margin-bottom: 16px; }
+    .cancel-archive summary { cursor: pointer; font-weight: 750; }
+    .cancel-archive > summary { overflow-wrap: anywhere; }
+    .cancel-archive h3 { margin: 14px 0 6px; font-size: 15px; }
+    .cancel-archive ul { padding-inline-start: 22px; }
+    .cancel-record { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .cancel-record > p { margin: 5px 0; }
     .cancel-difficulty { margin-top: 10px; color: var(--ink); }
     .cancel-difficulty summary { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; cursor: pointer; font-size: 12px; font-weight: 750; }
     .cancel-difficulty summary::before { content: '▸'; color: var(--muted); }
@@ -524,6 +538,7 @@
       .feature-link h3 { font-size: 17px; }
       .feature-arrow { right: 10px; top: 10px; width: 23px; height: 23px; font-size: 12px; }
       .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metrics .metric:first-child { grid-column: 1 / -1; }
       .portfolio-head { flex-direction: column; }
       .portfolio-budget { width: 100%; flex-basis: auto; }
       .review-list, .portfolio-items, .portfolio-charts, .portfolio-result { grid-template-columns: 1fr; }
@@ -694,10 +709,10 @@
           </select>
         </label>
         <div class="actions">
-          <button type="button" class="button button-primary" id="analyze-button" disabled>前往多來源比對</button>
+          <button type="button" class="button button-primary" id="analyze-button" disabled>匯入已選 CSV</button>
         </div>
       </div>
-      <p id="csv-import-status" class="subtle" role="status">選擇檔案後會先檢查並暫存資料。</p>
+      <p id="csv-import-status" class="subtle" role="status">先選擇檔案，再按「匯入已選 CSV」。</p>
       <p><a class="feedback-button" href="#rules">設定這份 CSV 的扣款規則或取消憑證</a></p>
       <p><a href="/downloads/transactions_web_demo.csv" download>下載範例 CSV</a></p>
     </section>
@@ -879,6 +894,17 @@
     <section data-view="subscriptions" id="results" class="result-section" aria-labelledby="subscriptions-tab" hidden>
       <div data-requires-analysis hidden>
       <div class="metrics" id="metrics"></div>
+      </div>
+      <details class="panel cancel-archive" id="cancellation-archive">
+        <summary>取消難度評分標準與紀錄</summary>
+        <section id="cancellation-rubric" aria-label="取消難度評分標準" data-rubric=""></section>
+        <h3>已保存的取消難度評分</h3>
+        <p class="subtle">每筆訂閱保留最近一次評估及各付款管道的依據。紀錄存在此瀏覽器，可匯出備份。</p>
+        <p class="subtle" id="cancellation-archive-status" role="status"></p>
+        <button type="button" class="feedback-button" id="cancellation-export" disabled>匯出 JSON</button>
+        <div id="cancellation-records"></div>
+      </details>
+      <div data-requires-analysis hidden>
       <section class="panel terms-workbench receipt-confirmations" id="confirmed-receipts" aria-labelledby="confirmed-receipts-title" hidden>
         <h2 id="confirmed-receipts-title">Email 收據已補名的扣款</h2>
         <p class="subtle">名稱只套用到確認的交易，保留原帳單描述。重新整理或重新分析會清除。</p>
@@ -888,7 +914,6 @@
         <div class="list-toolbar">
           <div class="filters" role="group" aria-label="篩選分析結果">
             <button type="button" class="filter active" data-filter="all" aria-pressed="true">所有目前訂閱</button>
-            <button type="button" class="filter" data-filter="clear" aria-pressed="false">未列入扣款待辦</button>
             <button type="button" class="filter" data-filter="overlap" aria-pressed="false">功能可能重疊</button>
             <button type="button" class="filter" data-filter="historical" aria-pressed="false">歷史訂閱</button>
           </div>
@@ -914,7 +939,6 @@
           <button class="button button-secondary" type="button" id="subscription-next">下一頁</button>
         </div>
       </div>
-      <div class="panel knowledge-suggestions" id="knowledge-suggestions"></div>
       </div>
     </section>
 
@@ -1146,7 +1170,6 @@
     const errorBox = document.getElementById("error-message");
     const loading = document.getElementById("loading-message");
     const list = document.getElementById("subscription-list");
-    const suggestionsPanel = document.getElementById("knowledge-suggestions");
     const portfolioBudgetInput = document.getElementById("portfolio-budget");
     const portfolioCostBasis = document.getElementById("portfolio-cost-basis");
     const portfolioFeatureInput = document.getElementById("portfolio-required-feature");
@@ -1170,6 +1193,7 @@
     let currentFilter = "all";
     let reviewAttentionServices = new Map();
     const handledReviewKeys = new Set();
+    const reviewCalendarState = {center: null, selected: null, filter: "all", span: 7};
     const reviewDraftState = new Map();
     let analysisVersion = 0;
     const subscriptionSort = document.getElementById("subscription-sort");
@@ -1214,7 +1238,7 @@
       portfolio: ["先匯入帳單，再做預算試算", "分析後可比較月均支出或未來 30 天的扣款。"],
     };
     const csvRules = { authorization_rules: [], cancellation_receipts: [] };
-    const reviewPeriods = { "review-before": "upcoming", "review-after": "charged" };
+    const reviewRoutes = new Set(["review-before", "review-after"]);
     const compareForm = document.getElementById("source-compare-form");
     const compareBank = document.getElementById("source-compare-bank");
     const compareStatus = document.getElementById("source-compare-status");
@@ -1228,12 +1252,13 @@
     let compareSnapshot = null;
     let csvProfile = null;
     let csvProfileStatus = "";
+    let csvImportRequest = null;
 
     function activeView() {
       const route = window.location.hash.slice(1);
       if (route === "setup-title" || sourceTargets.has(route)) return "data";
       if (route === "risk") return "review";
-      if (Object.hasOwn(reviewPeriods, route)) return "review";
+      if (reviewRoutes.has(route)) return "review";
       if (termsSections.has(route)) return "terms";
       return views.some(view => view.dataset.view === route) ? route : "home";
     }
@@ -1302,14 +1327,6 @@
           const key = linkedReviewKey;
           linkedReviewKey = null;
           if (showLinkedReview(key)) return;
-        }
-        if (route === "review" && currentResult && Object.hasOwn(reviewPeriods, window.location.hash.slice(1))) {
-          const title = document.getElementById("timeline-title");
-          if (title) {
-            title.dispatchEvent(new CustomEvent("review-period", {detail: reviewPeriods[window.location.hash.slice(1)]}));
-            title.scrollIntoView();
-            return;
-          }
         }
         if (sourceTarget) {
           sourceTarget.querySelector("h2, summary").focus({preventScroll: true});
@@ -1554,10 +1571,20 @@
         ? `${(selectedFile.size / 1024).toFixed(1)} KB · 由本機服務分析`
         : "必要欄位：txn_date 或 posted_date、amount_twd、raw_description";
       document.getElementById("drop-zone").classList.toggle("has-file", Boolean(selectedFile));
-      analyzeButton.disabled = true;
-      refreshRuleAnalysisAction();
+      csvImportRequest?.abort();
+      csvImportRequest = null;
+      csvProfile = null;
+      const valid = csvFileIsValid();
+      csvProfileStatus = selectedFile
+        ? valid ? "已選擇檔案，請按「匯入已選 CSV」。" : "請選擇非空且不超過 10 MB 的 CSV。"
+        : "";
+      document.getElementById("csv-import-status").textContent = csvProfileStatus || "先選擇檔案，再按「匯入已選 CSV」。";
+      compareForm.elements.namedItem("csv_account").replaceChildren(new Option("請選擇 CSV 帳戶", ""));
+      fillCompareDates();
       compareConfirm.checked = false;
-      prepareCsvComparison(selectedFile);
+      analyzeButton.disabled = analysisBusy || !valid;
+      refreshRuleAnalysisAction();
+      resetSourceComparison();
       hideError();
     });
 
@@ -1585,9 +1612,7 @@
       });
     }
 
-    analyzeButton.addEventListener("click", () => {
-      if (csvProfile) window.location.hash = "data-compare";
-    });
+    analyzeButton.addEventListener("click", importSelectedCsv);
     rulesAnalyzeButton.addEventListener("click", () => {
       if (csvProfile) window.location.hash = "data-compare";
     });
@@ -1725,44 +1750,44 @@
       return new Set([...compareForm.querySelectorAll("[data-compare-source]:checked:enabled")].map(input => input.dataset.compareSource));
     }
 
-    async function prepareCsvComparison(file) {
-      csvProfile = null;
-      csvProfileStatus = "";
+    function csvFileIsValid() {
+      return Boolean(selectedFile?.size && selectedFile.size <= 10 * 1024 * 1024);
+    }
+
+    async function importSelectedCsv() {
+      if (analysisBusy || csvProfile || csvImportRequest || !csvFileIsValid()) return;
+      const request = new AbortController();
+      csvImportRequest = request;
       const status = document.getElementById("csv-import-status");
-      status.textContent = file ? "正在檢查 CSV…" : "選擇檔案後會先檢查並暫存資料。";
       analyzeButton.disabled = true;
-      const account = compareForm.elements.namedItem("csv_account");
-      account.replaceChildren(new Option("請選擇 CSV 帳戶", ""));
-      for (const name of ["csv_start", "csv_end"]) compareForm.elements.namedItem(name).value = "";
+      status.textContent = csvProfileStatus = "正在檢查 CSV…";
       resetSourceComparison();
-      if (!file) return;
-      if (!file.size || file.size > 10 * 1024 * 1024) {
-        status.textContent = "請選擇非空且不超過 10 MB 的 CSV。";
-        return;
-      }
       try {
-        const content = await file.text();
-        if (selectedFile !== file) return;
+        const content = await selectedFile.text();
+        if (request.signal.aborted) return;
         const response = await fetch("/api/source/csv-profile", {
-          method: "POST", headers: {"Content-Type": "application/json"},
+          method: "POST", headers: {"Content-Type": "application/json"}, signal: request.signal,
           body: JSON.stringify({csv_content: content}),
         });
         const result = await response.json();
-        if (selectedFile !== file) return;
-        if (!response.ok) throw new Error(response.status === 404 ? "請重啟本機服務以讀取 CSV 帳戶。" : result.error);
+        if (request.signal.aborted) return;
+        if (!response.ok) throw new Error(result.error || "無法檢查 CSV。");
         csvProfile = result;
         status.textContent = `已匯入 ${result.transaction_count} 筆 CSV 交易，可繼續匯入其他來源。`;
-        analyzeButton.disabled = analysisBusy;
-        refreshRuleAnalysisAction();
+        const account = compareForm.elements.namedItem("csv_account");
         for (const item of result.accounts) account.add(new Option(item.id, item.id));
         if (result.accounts.length === 1) account.value = result.accounts[0].id;
         fillCompareDates();
       } catch (error) {
-        if (selectedFile !== file) return;
-        csvProfileStatus = error.message || "無法檢查 CSV。";
-        status.textContent = csvProfileStatus;
+        if (!request.signal.aborted) status.textContent = csvProfileStatus = error.message || "無法檢查 CSV。";
+      } finally {
+        if (csvImportRequest === request) {
+          csvImportRequest = null;
+          analyzeButton.disabled = analysisBusy || Boolean(csvProfile);
+          refreshRuleAnalysisAction();
+          resetSourceComparison();
+        }
       }
-      resetSourceComparison();
     }
 
     function fillCompareDates() {
@@ -1785,8 +1810,7 @@
       const readiness = {
         api: {ready: bankCount > 0, label: bankCount ? `已匯入 ${bankRows} 筆 · ${bankCount} 家銀行` : "尚未匯入授權交易"},
         csv: {ready: csvReady, label: csvReady ? `已匯入 ${csvProfile.transaction_count} 筆 · ${selectedFile.name}`
-          : csvProfileStatus || (selectedFile ? (selectedFile.size && selectedFile.size <= 10 * 1024 * 1024
-            ? "正在檢查 CSV…" : "請選擇非空且不超過 10 MB 的 CSV") : "尚未選檔")},
+          : csvProfileStatus || "尚未選檔"},
         email: {ready: Boolean(comparisonReceipt), label: comparisonReceipt
           ? `已匯入 ${receiptImports.size} 封收據` : "尚未匯入收據"},
       };
@@ -1913,9 +1937,13 @@
         <h3>合併資料集</h3>
         <ul>${sources}</ul>
         <p><strong>合併後 ${data.transaction_count} 筆</strong> · 合併重複 ${data.duplicate_count} 筆 · 待核對 ${data.unresolved_count} 組</p>
-        ${!data.account_confirmed && data.source_counts.api !== undefined && data.source_counts.csv !== undefined
-          ? '<p class="subtle">銀行 API 和 CSV 暫以不同帳戶列計。若兩者來自同一帳戶，請勾選並指定對應帳戶再比對。</p>' : ""}
+        ${data.source_counts.api !== undefined && data.source_counts.csv !== undefined
+          ? data.account_confirmed
+            ? '<p class="subtle">這次只核對已指定的一組銀行與 CSV 帳戶，其餘帳戶仍分開列計。</p>'
+            : '<p class="subtle">銀行 API 與 CSV 尚未對應帳戶，重複出現的交易可能各算一筆。若來源為同一帳戶，請勾選並指定一組對應帳戶再比對。</p>'
+          : ""}
         ${pending ? `<h4>待核對的資料</h4><p class="subtle">預設暫不納入待核對資料。可選擇採用方式後重新查看筆數。</p><ul>${pending}</ul>` : ""}
+        <p class="subtle">這份資料集保留截至分析基準日的交易。開始分析後，會依扣款週期另外推估預計續扣。</p>
         ${preview ? `<div class="comparison-groups dataset-preview" role="region" aria-labelledby="dataset-preview-caption" tabindex="0">
           <table><caption id="dataset-preview-caption">資料集預覽（最多 ${new Intl.NumberFormat("zh-TW").format(data.preview_limit ?? 12)} 筆）</caption>
           <thead><tr><th>日期</th><th>帳單描述</th><th>金額</th><th>來源</th></tr></thead>
@@ -2078,6 +2106,7 @@
       receiptNames.clear();
       clearReceiptResult();
       currentResult = data;
+      saveCancellationAnalysis(data);
       const candidates = new Map((data.receipt_candidates || []).map(row => [row.txn_id, row]));
       appleCandidateIds = new Set(candidates.keys());
       for (const evidence of data.imported_receipt_names || []) {
@@ -2127,7 +2156,7 @@
       updateSubscriptionNews({});
       updateTermsSubscriptions([]);
       for (const id of ["review-list", "review-summary", "metrics", "subscription-list", "confirmed-receipt-list",
-        "knowledge-suggestions", "portfolio-result", "portfolio-items", "portfolio-budget-chart", "portfolio-category-chart"]) {
+        "portfolio-result", "portfolio-items", "portfolio-budget-chart", "portfolio-category-chart"]) {
         document.getElementById(id).replaceChildren();
       }
       window.location.hash = "data";
@@ -2138,9 +2167,17 @@
       const data = currentResult;
       const subscriptions = data.subscriptions.filter(item => item.status !== "ended");
       const suspected = subscriptions.filter(item => item.status === "suspected").length;
+      const hasCostEstimate = subscriptions.some(item => item.annual_cost_twd != null);
+      const previousMonth = data.previous_month;
+      const period = previousMonth ? `${previousMonth.start_date} 至 ${previousMonth.end_date}` : "";
+      const previousMonthNote = previousMonth?.transaction_count
+        ? `${period} · ${previousMonth.transaction_count} 筆，退款已扣除`
+        : previousMonth ? `${period} · 本次無該月交易` : "請重新分析以取得上月金額";
       const metrics = [
-        ["月均訂閱支出", money(data.overview.monthly_total_twd), `年化估計 ${money(data.overview.annual_total_twd)}`],
-        ["目前訂閱服務", String(subscriptions.length), suspected ? `含 ${suspected} 項疑似訂閱` : "持續扣款"]
+        ["上月交易金額合計", previousMonth ? money(previousMonth.net_twd) : "—", previousMonthNote],
+        ["目前訂閱服務", String(subscriptions.length), suspected ? `含 ${suspected} 項疑似訂閱` : "持續扣款"],
+        ["月均訂閱支出估算", hasCostEstimate ? money(data.overview.monthly_total_twd) : "—",
+          hasCostEstimate ? `年化估計 ${money(data.overview.annual_total_twd)}` : "扣款週期或金額資料不足"]
       ];
       document.getElementById("metrics").innerHTML = metrics.map(([label, value, note]) =>
         `<div class="metric"><div class="metric-label">${escapeHtml(label)}</div><div class="metric-value">${escapeHtml(value)}</div><div class="metric-note">${escapeHtml(note)}</div></div>`
@@ -2153,16 +2190,15 @@
       date.dateTime = date.textContent = data.as_of;
       document.querySelector("[data-exit-demo]").hidden = false;
       renderPortfolioOptimizer();
-      renderKnowledgeSuggestions();
     }
 
     function reviewEvent(signal, subscription) {
       const details = signal.details || {};
       const next = subscription?.next_charge_date;
-      const common = { service: signal.service, ids: signal.evidence_txn_ids || [] };
+      const common = { subId: signal.sub_id, service: signal.service, ids: signal.evidence_txn_ids || [] };
       switch (signal.route) {
         case "confirm_trial_terms":
-          return { ...common, txnId: details.txn_id, priority: 20, kind: "check", title: "確認試用是否續扣",
+          return { ...common, txnId: details.txn_id, priority: 20, kind: "check", category: "amount", title: "試用轉正式付費",
             amount: details.charged_amount_twd ?? details.amount_twd, date: details.charge_date, dateLabel: "首次扣款",
             note: `已有付費紀錄，請到商家查看自動續約設定。${details.next_charge_date || next ? `下次預計 ${details.next_charge_date || next}。` : ""}` };
         case "confirm_price_terms": {
@@ -2174,23 +2210,23 @@
           if (details.annual_impact_twd != null) {
             priceEvidence.push(`依目前金額估計，年支出增加 ${money(details.annual_impact_twd)}。`);
           }
-          return { ...common, txnId: details.txn_id, priority: 20, kind: "check", title: "確認調價內容",
+          return { ...common, txnId: details.txn_id, priority: 20, kind: "check", category: "amount", title: "確認調價內容",
             amount: details.charged_amount_twd ?? subscription?.last_amount_twd, date: details.charge_date, dateLabel: "調價扣款",
             note: priceEvidence.join("") };
         }
         case "scheduled_price_change":
-          return { ...common, kind: "upcoming", title: "優惠期將結束",
+          return { ...common, kind: "upcoming", category: "amount", title: "優惠期將結束",
             amount: details.regular_price_twd, date: next, dateLabel: "預計生效",
             note: `原優惠價 ${money(details.promo_price_twd)}，下次依一般費率估算。` };
         case "review_historical_duplicate": {
           return (details.duplicates || []).map(row => ({ ...common,
-            txnId: row.txn_id, priority: 15, kind: "past", title: "疑似重複扣款", draftEligible: true,
+            txnId: row.txn_id, priority: 15, kind: "past", category: "error", title: "疑似重複扣款", draftEligible: true,
             ids: [row.txn_id, row.duplicate_of], amount: row.amount_twd, date: row.date, dateLabel: "疑似重複扣款",
             note: `${row.original_date} 與 ${row.date} 有相同金額的扣款。`, relatedCharges: [row] }));
         }
         default: {
           const latest = (details.pairs || []).flatMap(pair => pair.dates || []).sort().at(-1);
-          return { ...common, kind: "past", title: "核對不同帳戶的扣款", date: latest, dateLabel: "最近交易",
+          return { ...common, kind: "past", category: "error", title: "核對不同帳戶的扣款", date: latest, dateLabel: "最近交易",
             note: "先核對兩個帳戶對應的方案，確認是否各有一份訂閱。" };
         }
       }
@@ -2198,6 +2234,9 @@
 
     function resetReviewProgress() {
       handledReviewKeys.clear();
+      reviewCalendarState.center = reviewCalendarState.selected = null;
+      reviewCalendarState.filter = "all";
+      reviewCalendarState.span = 7;
       reviewDraftState.clear();
       linkedReviewKey = null;
       document.getElementById("review-progress-status").hidden = true;
@@ -2205,7 +2244,7 @@
 
     function reviewEventKey(event) {
       return event.txnId ? `txn:${event.txnId}`
-        : JSON.stringify([event.kind, event.service, event.date, event.title, event.amount, event.ids]);
+        : JSON.stringify([event.kind, event.subId || event.service, event.date, event.title, event.amount, event.ids]);
     }
 
     function showLinkedReview(key, placeFocus = true) {
@@ -2246,7 +2285,7 @@
       }
       const card = button.closest("[data-review-key]");
       const key = card.dataset.reviewKey;
-      const date = card.closest(".timeline-day")?.querySelector("h3 time")?.dateTime;
+      const date = card.closest(".timeline-day")?.dataset.date;
       const service = card.querySelector("h3").textContent;
       const handled = button.dataset.reviewProgress === "done";
       if (handled) handledReviewKeys.add(key);
@@ -2258,7 +2297,7 @@
       status.textContent = handled ? `${service}已移到「我已處理」。` : `${service}已移回待辦。`;
       if (!handled && showLinkedReview(key)) return;
       const title = panel.querySelector("#timeline-title");
-      if (date) title.dispatchEvent(new CustomEvent("review-date", {detail: date}));
+      if (date !== undefined) title.dispatchEvent(new CustomEvent("review-date", {detail: date}));
       const nextCard = panel.querySelector(".timeline-day:not([hidden]) [data-review-key]");
       (nextCard || status).focus({preventScroll: true});
     }
@@ -2285,7 +2324,9 @@
       }
       for (const row of firewall.evidence_transactions || []) availableEvidence.set(row.txn_id, row);
 
-      const signals = firewall.triage.flatMap(signal => reviewEvent(signal, subscriptions.get(signal.sub_id)));
+      const routed = firewall.triage.flatMap(signal => reviewEvent(signal, subscriptions.get(signal.sub_id)));
+      const projected = routed.filter(event => event.kind === "upcoming");
+      const signals = routed.filter(event => event.kind !== "upcoming");
       const personalRisk = firewall.transaction_risk;
       if (currentResult.source === "uploaded_csv" || currentResult.demo_variant === "expanded") {
         dataNote.hidden = false;
@@ -2314,7 +2355,7 @@
         signals.push({
           txnId: finding.observed_count === 1 ? finding.evidence_txn_ids[0] : null,
           priority: 10,
-          service: finding.merchant, kind: "check", title: riskLabels[finding.signal] || "核對扣款線索",
+          service: finding.merchant, kind: "check", category: "error", title: riskLabels[finding.signal] || "核對扣款線索",
           date: finding.date, dateLabel: "最近交易", amount: finding.observed_count === 1 ? finding.amount_twd : null,
           note: `查核優先分 ${finding.review_score}／100。${note}${finding.account_known ? "" : " CSV 未提供帳戶識別，無法確認是否為同一卡片。"}`,
           nextAction: riskActions[finding.signal],
@@ -2330,7 +2371,7 @@
         const charge = review.charge;
         signals.push({
           txnId: charge.txn_id, priority: 30,
-          service: review.service, kind: "check", title: "與已填的授權條件不符", amount: charge.amount_twd,
+          service: review.service, kind: "check", category: "error", title: "與已填的授權條件不符", amount: charge.amount_twd,
           date: charge.transaction_date || charge.posting_date, dateLabel: charge.transaction_date ? "交易日" : "入帳日",
           note: `${review.reasons.map(reason => authorizationLabels[reason]).join("、")}。每期上限 ${money(review.authorization.limit_twd)}。`,
           ids: [charge.txn_id, ...(review.prior_txn_id ? [review.prior_txn_id] : [])]
@@ -2339,12 +2380,13 @@
       for (const reminder of currentResult.reminders || []) {
         if (reminder.type !== "annual_charge") continue;
         const sub = subscriptions.get(reminder.sub_id);
-        signals.push({
-          service: reminder.canonical_name, kind: "upcoming", title: "年費即將續扣",
+        projected.push({
+          subId: reminder.sub_id, service: reminder.canonical_name, kind: "upcoming", title: "年費即將續扣",
           amount: reminder.amount_twd, date: reminder.due_date, dateLabel: "預計扣款",
           note: "這筆費用集中在續約日一次扣款。", ids: sub?.evidence_txn_ids?.annual_upcoming || []
         });
       }
+      signals.push(...forecastReviewEvents(currentResult.cashflow_forecast || [], projected, subscriptions));
       const cancellationLabels = {
         prepare_dispute_evidence: ["check", "取消生效後仍有扣款"],
         pre_cancellation_transaction: ["past", "交易發生在取消前"],
@@ -2359,7 +2401,7 @@
         const [kind, title] = cancellationLabels[item.status] || ["check", "核對取消紀錄"];
         signals.push({
           txnId: charge.txn_id, priority: 40,
-          kind, title, service: charge.service, amount: charge.amount_twd,
+          kind, title, category: "error", service: charge.service, amount: charge.amount_twd,
           resolved: item.status === "pre_cancellation_transaction" || item.status === "refund_observed",
           draftEligible: item.status === "prepare_dispute_evidence",
           draftIds: [charge.txn_id],
@@ -2390,21 +2432,29 @@
       for (const event of [...timeline.charged, ...timeline.upcoming]) {
         if (!reviewAttentionServices.get(event.service)?.displayDate) reviewAttentionServices.set(event.service, event);
       }
-      summary.innerHTML = `<div class="review-counts">
-          <p class="review-volume">已分析<strong>${currentResult.transaction_count.toLocaleString("zh-TW")}</strong>筆交易</p>
-          <p class="review-total">待確認<strong>${needsReview}</strong>項</p>
-        </div>
-        <nav class="review-breakdown" aria-label="待確認事項的時間分類">
-          <a href="#review-after">扣款後 <strong>${timeline.charged.length}</strong> 項</a>
-          <a href="#review-before">扣款前 <strong>${timeline.upcoming.length}</strong> 項</a>
-        </nav>`;
-      for (const link of summary.querySelectorAll("a")) {
-        link.addEventListener("click", event => {
-          if (link.hash !== window.location.hash) return;
-          event.preventDefault();
-          showView(true);
-        });
-      }
+      const pending = [...timeline.charged, ...timeline.upcoming];
+      const counts = {
+        amount: pending.filter(event => matchesReviewFilter(event, "amount")).length,
+        error: pending.filter(event => matchesReviewFilter(event, "error")).length,
+      };
+      summary.innerHTML = `<section class="review-step" aria-labelledby="review-overview-title">
+          <h2 id="review-overview-title">1. 現有數據概覽</h2>
+          <div class="review-counts">
+            <p class="review-volume">已分析 <strong>${currentResult.transaction_count.toLocaleString("zh-TW")}</strong> 筆交易</p>
+            <p class="review-total">已扣款待確認 <strong>${timeline.charged.length}</strong> 項</p>
+            <p class="review-total">預計扣款 <strong>${timeline.upcoming.length}</strong> 項</p>
+          </div>
+        </section>
+        <section class="review-step" aria-labelledby="review-filter-title">
+          <h2 id="review-filter-title">2. 待確認篩選</h2>
+          <div class="section-nav" role="group" aria-label="待確認類型">
+            <button class="feedback-button" type="button" data-review-filter="all">全部 · ${needsReview}</button>
+            <button class="feedback-button" type="button" data-review-filter="amount">訂閱金額上調 · ${counts.amount}</button>
+            <button class="feedback-button" type="button" data-review-filter="error">錯誤扣款待核對 · ${counts.error}</button>
+            <button class="feedback-button" type="button" data-review-filter="forecast">預計扣款 · ${timeline.upcoming.length}</button>
+          </div>
+          <p class="timeline-range-label">金額上調包含試用轉正式付費。預計扣款依歷史週期推估。</p>
+        </section>`;
       const disputePackages = [];
       function renderCard(event, period) {
         const draftIds = [...new Set((event.draftIds || []).filter(Boolean))];
@@ -2421,7 +2471,7 @@
             <span>${amount == null ? "帳單交易 ID" : escapeHtml(row.is_zero_amount ? "NT$ 0 · 零元交易" : money(amount))}</span></li>`;
         }).join("");
         const receipt = event.receipt;
-        return `<article class="result-card review-item" tabindex="-1" data-review-key="${escapeHtml(event.reviewKey)}" data-review-kind="${event.kind}"${event.txnId ? ` data-review-txn="${escapeHtml(event.txnId)}"` : ""}>
+        return `<article class="result-card review-item" tabindex="-1" data-review-key="${escapeHtml(event.reviewKey)}" data-review-kind="${event.kind}" data-review-categories="${(event.categories || [event.category]).filter(Boolean).join(" ")}"${event.txnId ? ` data-review-txn="${escapeHtml(event.txnId)}"` : ""}>
           ${event.displayDate ? `<div class="event-top"><span>${event.dateLabel} <time datetime="${escapeHtml(event.displayDate)}">${escapeHtml(event.displayDate)}</time></span></div>` : ""}
           <div class="event-main"><div class="brand-identity">${serviceIcon(event.service)}<div><h3>${escapeHtml(event.service)}</h3><p>${escapeHtml(event.title)}</p></div></div>
             ${event.amount == null ? "" : `<strong>${escapeHtml(money(event.amount))}</strong>`}</div>
@@ -2460,42 +2510,45 @@
           ${period !== "resolved" ? `<div><button type="button" class="feedback-button" data-review-progress="${period === "handled" ? "reopen" : "done"}">${period === "handled" ? "移回待辦" : "標為已處理"}</button></div>` : ""}
         </article>`;
       }
-      const allDays = reviewDates([...timeline.charged, ...timeline.upcoming], currentResult.as_of)
-        .map((day, index) => ({...day, id: `timeline-day-${index}`, groups: {
-          charged: day.events.filter(event => event.kind !== "upcoming"),
-          upcoming: day.events.filter(event => event.kind === "upcoming"),
-        }}));
-      const dated = allDays.filter(({offset}) => offset !== null);
-      const undated = allDays.filter(({offset}) => offset === null);
-      const next = dated.find(day => day.offset >= 0 && day.groups.upcoming.length);
-      panel.innerHTML = `<section class="review-timeline" aria-labelledby="timeline-title">
-          <h2 id="timeline-title" tabindex="-1">扣款日期時間軸</h2>
-          ${needsReview ? `${next ? `<div class="timeline-next"><button type="button" class="feedback-button" data-timeline-next>
-              下一筆待確認續扣 · ${next.offset ? `${next.offset} 天後` : "基準日當天"} · ${escapeHtml(next.date)}
-            </button></div>` : ""}
-            <p class="timeline-range-label" data-timeline-range role="status" tabindex="-1"></p>
-            <div class="timeline-track" aria-label="按實際天數排列的扣款日期" role="group"></div>
-            <div class="timeline-actions">
-              <button class="feedback-button" type="button" data-timeline-earlier></button>
-              <button class="feedback-button" type="button" data-timeline-later></button>
-              <button class="feedback-button" type="button" data-timeline-reset hidden>回到基準日前後</button>
-              ${undated.map(day => `<button class="feedback-button" type="button" aria-expanded="false" aria-controls="${day.id}">日期待核對 · ${day.events.length} 項</button>`).join("")}
-              <form class="timeline-picker" data-timeline-picker>
-                <label>選擇日期 <input type="date" name="date" value="${escapeHtml(currentResult.as_of)}" max="9999-12-31" required></label>
-                <button class="feedback-button" type="submit">跳到日期</button>
-              </form>
-            </div>
+      const today = todayInTaipei();
+      reviewCalendarState.center ??= today;
+      reviewCalendarState.selected ??= today;
+      const allDays = reviewDates(pending, today).map((day, index) => ({...day, id: `timeline-day-${index}`, groups: {
+        charged: day.events.filter(event => event.kind !== "upcoming"),
+        upcoming: day.events.filter(event => event.kind === "upcoming"),
+      }}));
+      panel.innerHTML = `<section class="review-timeline review-step" aria-labelledby="timeline-title">
+          <h2 id="timeline-title" tabindex="-1">3. 近期需檢查</h2>
+          <form class="timeline-picker" data-timeline-picker>
+            <label>中心日期 <input type="date" name="date" min="0001-01-06" max="9999-12-26" required></label>
+            <button class="feedback-button" type="submit">套用日期</button>
+            <label for="timeline-span">顯示範圍</label>
+            <select id="timeline-span" name="span"><option value="7">前後各 3 天（7 天）</option><option value="11">前後各 5 天（11 天）</option></select>
+            <button class="feedback-button" type="button" data-timeline-reset hidden>回到今天</button>
+          </form>
+          <p class="timeline-range-label" data-timeline-range role="status" tabindex="-1"></p>
+          <div class="timeline-track" aria-label="選定日期範圍內的扣款項目" role="group"></div>
+          <div class="timeline-actions">
+            <button class="feedback-button" type="button" data-timeline-earlier hidden></button>
+            <button class="feedback-button" type="button" data-timeline-later hidden></button>
+            <button class="feedback-button" type="button" data-timeline-undated aria-controls="review-date-details" hidden></button>
+          </div>
+          <section id="review-date-details" aria-labelledby="review-date-details-title">
+            <h3 id="review-date-details-title">特定日期細項</h3>
             <p class="timeline-range-label" data-timeline-empty-date role="status" hidden></p>
-            ${allDays.map(day => `<section class="timeline-day" id="${day.id}" aria-labelledby="${day.id}-title"${timelineDayTheme(day.offset)} hidden>
-              <h3 id="${day.id}-title">${day.date ? `<time datetime="${escapeHtml(day.date)}">${escapeHtml(day.date)}</time>` : "日期待核對"} · ${day.events.length} 項</h3>
+            ${allDays.map(day => `<section class="timeline-day" id="${day.id}" data-date="${escapeHtml(day.date)}"
+              aria-labelledby="${day.id}-title"${timelineDayTheme(day.offset)} hidden>
+              <h4 id="${day.id}-title">${day.date ? `<time datetime="${escapeHtml(day.date)}">${escapeHtml(day.date)}</time>` : "日期待核對"} · <span data-review-day-count></span></h4>
               ${Object.entries(day.groups).filter(([, events]) => events.length).map(([period, events]) =>
-                `<p class="timeline-range-label">${timelineLabels[period]}</p>${events.map(event => renderCard(event, period)).join("")}`).join("")}
-            </section>`).join("")}`
-            : '<p class="panel review-empty">目前沒有需要你確認的項目。</p>'}
+                `<div data-review-period="${period}">
+                  <p class="timeline-range-label">${timelineLabels[period]}</p>${events.map(event => renderCard(event, period)).join("")}
+                </div>`).join("")}
+            </section>`).join("")}
+          </section>
         </section>` +
         (handled.length ? `<details class="review-timeline" data-user-handled><summary>我已處理（${handled.length}）</summary><p class="subtle">處理狀態保留在此分頁，直到重新載入或分析新資料。</p>${handled.map(event => renderCard(event, "handled")).join("")}</details>` : "") +
         (timeline.resolved.length ? `<details class="review-timeline"><summary>系統核對紀錄（${timeline.resolved.length}）</summary>${timeline.resolved.map(event => renderCard(event, "resolved")).join("")}</details>` : "");
-      setupReviewCalendar(panel, currentResult.as_of, dated, undated, next);
+      setupReviewCalendar(panel, summary, today, allDays, reviewCalendarState);
       for (const actions of panel.querySelectorAll("[data-dispute-index]")) {
         const checkbox = actions.querySelector("input");
         const button = actions.querySelector("[data-generate-review-draft]");
@@ -3006,46 +3059,14 @@
       </div><div class="chart-legend"><span></span>${cashflow ? "虛線為預算上限；金額依預計扣款日加總，實際扣款時間仍可能變動。" : "虛線為預算上限；金額以訂閱週期換算月均值。"}</div>`;
     }
 
-    function renderKnowledgeSuggestions() {
-      const suggestions = currentResult.knowledge_suggestions || [];
-      if (!suggestions.length) {
-        suggestionsPanel.style.display = "none";
-        suggestionsPanel.innerHTML = "";
-        return;
-      }
-      suggestionsPanel.style.display = "block";
-      suggestionsPanel.innerHTML = `<h2>知識庫候選比對</h2><div class="subtle">候選僅供確認，不代表已識別為特定服務。</div>` +
-        suggestions.map(item => {
-          const candidates = item.candidates.map(candidate =>
-            `<div class="detail-row">${escapeHtml(candidate.canonical_name)} · 比對分 ${Math.round(Number(candidate.confidence || 0) * 100)}/100 · ${escapeHtml(candidate.match_type)}
-              <button type="button" class="feedback-button feedback-candidate-service" data-match-name="${escapeHtml(item.merchant_name)}" data-service-name="${escapeHtml(candidate.canonical_name)}">確認是此服務</button>
-            </div>`
-          ).join("");
-          return `<div class="knowledge-suggestion">
-            <strong>${escapeHtml(item.merchant_name)}</strong>
-            <div class="detail-row">${escapeHtml(cycleLabel(item.cycle_type))} · 常見金額 ${escapeHtml(money(item.typical_amount_twd))} · 來源 ${escapeHtml((item.source_ids || []).join("、"))}</div>
-            <div class="detail-row">證據交易：${escapeHtml((item.evidence_txn_ids || []).join("、") || "無")}</div>
-            ${candidates}
-            <button type="button" class="feedback-button feedback-suggestion-not-subscription" data-match-name="${escapeHtml(item.merchant_name)}">這不是訂閱</button>
-          </div>`;
-        }).join("");
-      suggestionsPanel.querySelectorAll(".feedback-candidate-service").forEach(button => {
-        button.addEventListener("click", () => storeFeedback({
-          match_name: button.dataset.matchName,
-          action: "service",
-          service_name: button.dataset.serviceName
-        }));
-      });
-      suggestionsPanel.querySelectorAll(".feedback-suggestion-not-subscription").forEach(button => {
-        button.addEventListener("click", () => storeFeedback({
-          match_name: button.dataset.matchName,
-          action: "not_subscription"
-        }));
-      });
+    function preferredCancellationPaths(difficulty) {
+      const paths = difficulty?.paths || [];
+      const observed = paths.filter(path => difficulty.observed_channels?.includes(path.channel));
+      return observed.length ? observed : paths;
     }
 
     function cancellationScore(difficulty) {
-      return Math.max(-1, ...(difficulty?.paths || []).map(path => path.score));
+      return Math.max(-1, ...preferredCancellationPaths(difficulty).map(path => path.score));
     }
 
     const receiptInput = document.getElementById("email-receipt-input");
@@ -3257,8 +3278,131 @@
     const {updateSubscriptionNews, updateTermsSubscriptions} = setupTermsWorkspace(list);
     setupMailboxWorkspace(importReceipts, () => document.getElementById("as-of").value);
 
+    const cancellationChannels = {website: "官網／商家直訂", app_store: "Apple 收費／App Store", google_play: "Google Play 代收", carrier: "電信代收"};
+    const cancellationMethods = {self_service: "可自助辦理", written_contact: "需書面聯絡", phone: "需電話聯絡", in_person: "需到場辦理"};
+    const cancellationLevels = {low: "低", moderate: "中", high: "高"};
+    const cancellationArchiveKey = "subscription-review-cancellation-v1";
+    const cancellationRubric = document.getElementById("cancellation-rubric");
+    let activeCancellationRubric = JSON.parse(cancellationRubric.dataset.rubric || "null");
+    const cancellationRecords = document.getElementById("cancellation-records");
+    const cancellationArchiveStatus = document.getElementById("cancellation-archive-status");
+    const cancellationExport = document.getElementById("cancellation-export");
+    let unsavedCancellation = null;
+
+    function readCancellationArchive() {
+      if (unsavedCancellation) return unsavedCancellation;
+      const data = JSON.parse(localStorage.getItem(cancellationArchiveKey) || "null");
+      return data && Array.isArray(data.records) ? data : {rubric: null, records: []};
+    }
+
+    function renderCancellationRubric(rubric) {
+      if (!rubric) return;
+      cancellationRubric.innerHTML = `<h3>評分標準 · 第 ${rubric.version} 版</h3>
+        <ul>
+          <li>取消步驟 · 前 ${rubric.steps.included} 步 0 分，之後每步 +${rubric.steps.per_additional}，最多 ${rubric.steps.max_points} 分</li>
+          <li>辦理方式 · ${Object.entries(rubric.method_points).map(([method, points]) => `${cancellationMethods[method]} +${points}`).join("、")}</li>
+          <li>流程詢問取消原因 +${rubric.reason_prompt}，須在到期前提前辦理 +${rubric.advance_deadline}</li>
+        </ul>
+        <p class="subtle">低 ${rubric.levels.low}–${rubric.levels.moderate - 1} 分 · 中 ${rubric.levels.moderate}–${rubric.levels.high - 1} 分 · 高 ${rubric.levels.high}–${rubric.max_score} 分。官方資料只列出部分步驟時，分數標為「至少」。缺少適用流程時標為「待查證」。</p>`;
+    }
+
+    function hasServiceCancellationSource(record) {
+      return record.paths.some(path => path.source_url && !path.simulated && !(path.platform_template ??
+        (path.scope === "Apple 收費 · iPhone 設定" || path.scope === "Google Play 收費 · Android")));
+    }
+
+    function scoredCancellationRecords(archive) {
+      return archive.records.filter(record => Number.isFinite(cancellationSummary(record)?.score))
+        .sort((a, b) => Number(hasServiceCancellationSource(b)) - Number(hasServiceCancellationSource(a))
+          || b.savedAt.localeCompare(a.savedAt) || a.service.localeCompare(b.service, "zh-TW"));
+    }
+
+    function renderCancellationArchive() {
+      renderCancellationRubric(activeCancellationRubric);
+      let archive;
+      try {
+        archive = readCancellationArchive();
+      } catch {
+        cancellationArchiveStatus.textContent = "目前無法讀取瀏覽器的取消難度紀錄。";
+        return;
+      }
+      if (!activeCancellationRubric) renderCancellationRubric(archive.rubric);
+      const records = scoredCancellationRecords(archive);
+      cancellationArchiveStatus.textContent = records.length
+        ? `${unsavedCancellation ? "本次有" : "已保存"} ${records.length} 筆評分${unsavedCancellation ? "，可匯出 JSON 備份。" : ""}`
+        : "目前沒有已評分的訂閱。";
+      cancellationExport.disabled = !records.length;
+      cancellationRecords.innerHTML = records.map(record => `<details class="cancel-record">
+        <summary>${escapeHtml(record.service)} · ${escapeHtml(cancellationScoreText(cancellationSummary(record)))}</summary>
+        <p class="subtle">${record.source === "demo" ? "模擬範例" : "匯入分析"} · 基準日 ${escapeHtml(record.asOf)} · 評分第 ${record.rubric_version} 版</p>
+        ${record.paths.map(path => renderCancellationPath(path, {})).join("")}
+      </details>`).join("");
+    }
+
+    function saveCancellationAnalysis(data) {
+      if (!data.cancellation_rubric) return;
+      activeCancellationRubric = data.cancellation_rubric;
+      let existing;
+      try {
+        existing = readCancellationArchive().records;
+      } catch {
+        existing = [];
+      }
+      const records = new Map(existing.map(record => [record.id, record]));
+      const savedAt = new Date().toISOString();
+      const scope = data.source === "demo" ? "demo" : "import";
+      for (const item of data.subscriptions) {
+        const difficulty = item.cancellation_difficulty;
+        if (!difficulty) continue;
+        const id = `${scope}:${item.stable_sub_id || item.sub_id}`;
+        records.set(id, {
+          id, source: scope, service: item.canonical_name, asOf: data.as_of, savedAt,
+          status: difficulty.status, rubric_version: difficulty.rubric_version,
+          observed_channels: difficulty.observed_channels, paths: difficulty.paths,
+        });
+      }
+      const archive = {rubric: data.cancellation_rubric, records: [...records.values()]};
+      try {
+        localStorage.setItem(cancellationArchiveKey, JSON.stringify(archive));
+        unsavedCancellation = null;
+      } catch {
+        unsavedCancellation = archive;
+      }
+      renderCancellationArchive();
+    }
+
+    cancellationExport.addEventListener("click", () => {
+      try {
+        const archive = readCancellationArchive();
+        const records = scoredCancellationRecords(archive);
+        if (!records.length) return;
+        const backup = {...archive, records};
+        const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], {type: "application/json"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "subscription-cancellation-scores.json";
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch {
+        cancellationArchiveStatus.textContent = "目前無法匯出取消難度紀錄。";
+      }
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === cancellationArchiveKey) renderCancellationArchive();
+    });
+    renderCancellationArchive();
+
     function cancellationStepDifference(difficulty) {
-      return Math.max(-Infinity, ...(difficulty?.paths || []).map(path => path.step_difference ?? -Infinity));
+      return Math.max(-Infinity, ...preferredCancellationPaths(difficulty).map(path => path.step_difference ?? -Infinity));
+    }
+
+    function cancellationSummary(difficulty) {
+      const paths = preferredCancellationPaths(difficulty);
+      return paths.length ? paths.reduce((best, path) => !best || path.score > best.score ? path : best, null) : null;
+    }
+
+    function cancellationScoreText(path) {
+      return `${path.minimum_steps ? "至少 " : ""}${path.score} / 100 · ${cancellationLevels[path.level]}`;
     }
 
     function cancellationLink(url, label) {
@@ -3270,7 +3414,6 @@
     }
 
     function renderCancellationPath(path, guidance) {
-      const methods = {self_service: "可自助辦理", written_contact: "需書面聯絡", phone: "需透過客服辦理", in_person: "需臨櫃辦理"};
       const difference = path.step_difference;
       const gapText = difference == null ? "步數差待查證" : difference > 0 ? `取消多 ${difference} 步` : difference < 0 ? `取消少 ${-difference} 步` : "步數相同";
       const entry = cancellationLink(path.entry_url || guidance.entry_url || path.source_url,
@@ -3282,11 +3425,11 @@
           <span>取消 <b>${cancellationStepCount(path.cancellation_step_count, path.minimum_steps)}</b></span>
           <span class="${difference > 0 ? "exit-gap" : ""}">${gapText}</span>
         </div>
-        <p>${escapeHtml(methods[path.method])}${path.method === "phone" ? "（可電話）" : ""} · 難度 ${path.minimum_steps ? "至少 " : ""}${path.score} / 100</p>
+        <p>${escapeHtml(cancellationMethods[path.method])} · 難度 ${cancellationScoreText(path)}</p>
         ${entry ? `<p><strong>${entry}</strong></p>` : ""}
         ${path.signup_steps?.length ? `<p>訂閱流程</p><ol>${path.signup_steps.map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}
         ${path.steps.length ? `<p>取消流程</p><ol>${path.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}
-        <p>步驟 +${path.factors.steps} · 辦理方式 +${path.factors.method}${path.reason_prompt ? ` · 取消回饋 +${path.factors.reason_prompt}` : ""}${path.advance_deadline ? ` · 須提前辦理 +${path.factors.advance_deadline}` : ""}</p>
+        <p>步驟 +${path.factors.steps} · 辦理方式 +${path.factors.method} · 詢問取消原因 +${path.factors.reason_prompt} · 須提前辦理 +${path.factors.advance_deadline}</p>
         ${path.advance_deadline ? `<p>期限 ${escapeHtml(path.advance_deadline)}</p>` : ""}
         ${path.note ? `<p>${escapeHtml(path.note)}</p>` : ""}
         ${path.source_url ? `<p>${cancellationLink(path.signup_source_url, "官方訂閱說明")}${path.signup_source_url ? " · " : ""}${cancellationLink(path.source_url, "官方取消說明")} · 查閱 ${escapeHtml(path.checked_on)}</p>` : ""}
@@ -3296,12 +3439,13 @@
     function renderCancellationDifficulty(difficulty) {
       const paths = difficulty?.paths || [];
       const guidance = difficulty?.channel_guidance || {};
-      const channels = {website: "官網／商家直訂", app_store: "App Store 代收", carrier: "電信代收"};
-      const selected = paths[0]?.channel || "website";
-      const exitGap = cancellationStepDifference(difficulty);
-      const highest = paths.reduce((best, path) => !best || path.score > best.score ? path : best, null);
-      const summary = highest ? `<span class="cancel-score ${escapeHtml(highest.level)}">${highest.minimum_steps ? "至少 " : ""}${highest.score} / 100</span>
-        <span>${paths.every(path => path.simulated) ? "合成案例" : paths.length > 1 ? "已知流程最高分" : escapeHtml(channels[selected])}${exitGap > 0 ? ` · ${paths.length > 1 ? "部分流程" : ""}退訂比訂閱多 ${exitGap} 步` : ""}</span>`
+      const channels = cancellationChannels;
+      const highest = cancellationSummary(difficulty);
+      const selected = highest?.channel || "website";
+      const observed = difficulty?.observed_channels?.includes(selected);
+      const exitGap = highest?.step_difference;
+      const summary = highest ? `<span class="cancel-score ${escapeHtml(highest.level)}">${cancellationScoreText(highest)}</span>
+        <span>${highest.simulated ? "合成案例 · " : observed ? "" : "參考流程 · "}${escapeHtml(channels[selected])}${exitGap > 0 ? ` · 退訂比訂閱多 ${exitGap} 步` : ""}</span>`
         : `<span class="cancel-score unverified">待查證</span>`;
       return `<details class="cancel-difficulty">
         <summary>取消難度 ${summary}</summary>
@@ -3327,6 +3471,24 @@
       }
     });
 
+    function groupOverlapSubscriptions(items) {
+      const groups = new Map();
+      for (const item of items) {
+        const overlap = item.flag_details?.overlap;
+        const key = overlap?.group_id || overlap?.group_name || null;
+        if (!groups.has(key)) {
+          const name = overlap?.group_name;
+          const title = name === "影音串流" ? "影音觀賞" : name === "音樂" ? "音樂收聽" : name || "其他待核對服務";
+          groups.set(key, {key, title, items: [], members: new Set()});
+        }
+        const group = groups.get(key);
+        group.items.push(item);
+        group.members.add(item.canonical_name);
+        for (const member of overlap?.members || []) group.members.add(member.canonical_name);
+      }
+      return [...groups.values()];
+    }
+
     function renderSubscriptions() {
       if (!currentResult) return;
       renderConfirmedReceipts();
@@ -3339,7 +3501,6 @@
           !(receiptNames.size && item.charges?.some(charge => searchKey(receiptNames.get(charge.txn_id)?.service || "").includes(search)))) return false;
         if (currentFilter === "historical") return item.status === "ended";
         if (item.status === "ended") return false;
-        if (currentFilter === "clear") return !reviewAttentionServices.has(item.canonical_name);
         if (currentFilter === "overlap") return item.flags.includes("overlap");
         return true;
       });
@@ -3357,19 +3518,21 @@
       if (subscriptionSort.value === "cost") filtered.sort((a, b) =>
         (portfolioMonthlyCost(b) ?? -1) - (portfolioMonthlyCost(a) ?? -1));
       const filterGuide = {
-        clear: "只顯示本次分析中沒有列入扣款待辦的目前訂閱。",
-        overlap: "目前清單中，功能可能相似的服務，例如 Netflix 和 Disney+。每項服務的扣款仍可個別查看。",
+        overlap: "依共同用途分組。每組列出可能重疊的服務，並保留各服務的扣款資訊。",
         historical: "曾出現週期扣款，後來逾期未見續扣或已有取消憑證。取消後若仍有扣款，可到「扣款待辦」核對。"
       };
       const listGuide = document.getElementById("subscription-list-guide");
       listGuide.textContent = [filterGuide[currentFilter], sortByCancellation
         ? "先依已知退訂難度分數排列。同分時，退訂比訂閱步數多的排前面，步數差待查證的排在後面。" : ""].filter(Boolean).join(" ");
       listGuide.hidden = !listGuide.textContent;
+      const overlapView = currentFilter === "overlap";
+      const groups = overlapView ? groupOverlapSubscriptions(filtered) : [];
+      const ordered = overlapView ? groups.flatMap(group => group.items) : filtered;
       const pageSize = 18;
-      const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+      const pageCount = Math.max(1, Math.ceil(ordered.length / pageSize));
       subscriptionPage = Math.min(subscriptionPage, pageCount - 1);
       const start = subscriptionPage * pageSize;
-      const visible = filtered.slice(start, start + pageSize);
+      const visible = ordered.slice(start, start + pageSize);
       subscriptionQueryReset.hidden = !search && !category;
       document.getElementById("subscription-pages").hidden = pageCount === 1;
       document.getElementById("subscription-prev").disabled = subscriptionPage === 0;
@@ -3382,7 +3545,7 @@
         list.innerHTML = `<div class="empty-state"><strong>找不到符合的訂閱</strong><div>${search || category ? "可清除搜尋或切換類別。" : "可切換目前或歷史訂閱。"} </div></div>`;
         return;
       }
-      list.innerHTML = visible.map(item => {
+      function renderCard(item) {
         const overlap = item.flags.includes("overlap");
         const duplicate = item.flags.includes("duplicate_charge");
         const crossSourceDuplicate = item.flags.includes("cross_source_duplicate");
@@ -3472,7 +3635,25 @@
           </div>
           </details>
         </article>`;
-      }).join("");
+      }
+      if (overlapView) {
+        const membersByGroup = new Map(groupOverlapSubscriptions(currentResult.subscriptions.filter(item =>
+          item.status !== "ended" && item.flags.includes("overlap")
+        )).map(group => [group.key, group.members]));
+        list.innerHTML = groupOverlapSubscriptions(visible).map((group, index) => {
+          const members = [...membersByGroup.get(group.key)].sort((a, b) => a.localeCompare(b, "zh-TW"));
+          const titleId = `subscription-overlap-title-${index}`;
+          return `<section class="overlap-subscription-group" aria-labelledby="${titleId}">
+            <header class="overlap-group-heading">
+              <h2 id="${titleId}">${escapeHtml(group.title)}</h2>
+              ${group.key ? `<p>可能重疊的服務　${escapeHtml(members.join("、"))}</p>` : ""}
+            </header>
+            ${group.items.map(renderCard).join("")}
+          </section>`;
+        }).join("");
+      } else {
+        list.innerHTML = visible.map(renderCard).join("");
+      }
       list.querySelectorAll(".feedback-not-subscription").forEach(button => {
         button.addEventListener("click", () => storeFeedback({
           match_name: button.dataset.matchName,
@@ -3550,7 +3731,7 @@
     function setLoading(value) {
       analysisBusy = value;
       loading.style.display = value ? "block" : "none";
-      analyzeButton.disabled = value || !csvProfile;
+      analyzeButton.disabled = value || Boolean(csvProfile || csvImportRequest) || !csvFileIsValid();
       analysisExampleButtons.forEach(button => { button.disabled = value; });
       refreshRuleAnalysisAction();
       document.getElementById("open-finance-analyze-button").disabled =

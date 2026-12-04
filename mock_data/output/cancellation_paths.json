@@ -1,4 +1,49 @@
 {
+  "_channel_templates": {
+    "app_store": {
+      "services": ["Apple Arcade", "Apple Music", "Apple TV", "Apple TV+", "Apple One", "Apple Fitness+"],
+      "path": {
+        "scope": "Apple 收費 · iPhone 設定",
+        "platform_template": true,
+        "method": "self_service",
+        "steps": ["在設定中進入 Apple 帳號", "開啟訂閱清單", "找到要停止續訂的項目", "執行取消"],
+        "note": "請先核對收據及 Apple 帳號。若為 Apple One 合購，應查看合購方案。Apple 免費或優惠試用的提前取消規定請見官方說明。",
+        "source_url": "https://support.apple.com/zh-tw/118428", "checked_on": "2026-12-04"
+      }
+    },
+    "google_play": {
+      "services": ["Apple Music", "Apple TV", "Apple TV+", "YouTube Premium", "YouTube Music Premium"],
+      "path": {
+        "scope": "Google Play 收費 · Android",
+        "platform_template": true,
+        "method": "self_service", "minimum_steps": true,
+        "steps": ["前往 Google Play 的訂閱頁", "選擇要取消的項目", "選擇停止訂閱", "依畫面完成確認"],
+        "note": "限由 Google Play 收費的方案。最後的確認畫面依方案而異。",
+        "source_url": "https://support.google.com/googleplay/answer/7018481?hl=zh-Hant", "checked_on": "2026-12-04"
+      }
+    }
+  },
+  "Microsoft 365": [{
+    "scope": "Microsoft 365 直接扣款 · 網頁", "method": "self_service",
+    "steps": ["前往 Microsoft 365 服務頁", "進入取消訂閱", "查看取消頁的方案資訊", "確認停止訂閱"],
+    "entry_url": "https://account.microsoft.com/services/microsoft365",
+    "source_url": "https://support.microsoft.com/zh-tw/accounts-billing/subscriptions/cancel-a-microsoft-365-subscription",
+    "checked_on": "2026-12-04"
+  }],
+  "Google One": [{
+    "scope": "Google One 直接扣款 · 電腦網頁", "method": "self_service",
+    "steps": ["前往 Google One", "開啟設定", "選擇取消會員", "再次確認終止會員"],
+    "entry_url": "https://one.google.com/",
+    "source_url": "https://support.google.com/googleone/answer/9056360?hl=zh-Hant&co=GENIE.Platform%3DDesktop",
+    "checked_on": "2026-12-04"
+  }],
+  "Dropbox": [{
+    "scope": "Dropbox 個人付費方案 · 網頁", "method": "self_service",
+    "steps": ["登入 Dropbox 網站", "開啟帳戶圖示選單", "進入帳戶管理", "選擇停止付費方案"],
+    "entry_url": "https://www.dropbox.com/account/billing",
+    "note": "適用於官網購買的 Plus、Professional 或 Essentials 個人方案。團隊、家庭及應用程式商店購買的方案另有流程。",
+    "source_url": "https://help.dropbox.com/zh-tw/plans/downgrade-dropbox-individual-plans", "checked_on": "2026-12-04"
+  }],
   "Netflix": [{
     "scope": "Netflix 直接扣款 · 網頁", "method": "self_service",
     "steps": ["開啟會員管理頁面", "選擇取消會員資格", "確認完成取消"],

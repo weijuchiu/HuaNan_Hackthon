@@ -187,6 +187,54 @@ class LocalUIAnalysisTests(unittest.TestCase):
         self.assertEqual((unknown["status"], unknown["paths"]), ("unverified", []))
         self.assertIn("apps.apple.com", unknown["channel_guidance"]["app_store"]["entry_url"])
 
+    def test_dataset_total_includes_rows_without_a_subscription_estimate(self):
+        content = (
+            "txn_id,account_id,txn_date,amount_twd,raw_description,is_refund\n"
+            "charge,card_a,2026-11-01,199.50,BOOKSTORE,false\n"
+            "refund,card_a,2026-11-02,20,BOOKSTORE,true\n"
+            "other,card_a,2026-11-02,50.25,BAKERY,false\n"
+        )
+        result = analyze_request({"csv_content": content, "as_of": "2026-11-03"})
+        self.assertEqual(result["transaction_count"], 3)
+        self.assertEqual(result["dataset_net_twd"], 229.75)
+        self.assertEqual(result["overview"]["monthly_total_twd"], 0)
+
+    def test_previous_month_uses_calendar_month_and_the_selected_date_field(self):
+        content = (
+            "txn_id,txn_date,posted_date,amount_twd,raw_description,is_refund\n"
+            "before,2026-11-29,2026-11-30,1000,BEFORE,false\n"
+            "start,2026-11-30,2026-12-01,100.25,START,false\n"
+            "refund,2026-12-04,2026-12-06,15.50,REFUND,true\n"
+            "end,2026-12-31,2026-12-31,49.25,END,false\n"
+            "after,2026-12-31,2027-01-01,999,AFTER,false\n"
+        )
+        result = analyze_request({"csv_content": content, "as_of": "2027-01-05", "date_field": "posted_date"})
+        self.assertEqual(result["previous_month"], {
+            "start_date": "2026-12-01", "end_date": "2026-12-31",
+            "transaction_count": 3, "net_twd": 134.0,
+        })
+        self.assertEqual(result["transaction_count"], 5)
+
+    def test_cancellation_rubric_scores_apple_names_and_documented_payment_channels(self):
+        content = (
+            "txn_id,account_id,txn_date,amount_twd,raw_description,channel,recurring_indicator\n"
+            "arcade,card_a,2026-11-01,220,APPLE ARCADE,,true\n"
+            "music,card_a,2026-11-01,165,APPLE MUSIC,Google Play,true\n"
+            "app,card_a,2026-11-01,49,UNKNOWN GAME,App Store,true\n"
+            "pay,card_a,2026-11-01,25,UNKNOWN CLUB,Apple Pay,true\n"
+        )
+        result = analyze_request({"csv_content": content, "as_of": "2026-11-03"})
+        profiles = {item["canonical_name"]: item["cancellation_difficulty"] for item in result["subscriptions"]}
+        rubric = result["cancellation_rubric"]
+        arcade, = profiles["APPLE ARCADE"]["paths"]
+        self.assertEqual((arcade["channel"], arcade["score"], arcade["level"]), ("app_store", 10, "low"))
+        self.assertEqual(arcade["factors"]["steps"], 2 * rubric["steps"]["per_additional"])
+        google = next(path for path in profiles["APPLE MUSIC"]["paths"] if path["channel"] == "google_play")
+        self.assertTrue(google["minimum_steps"])
+        self.assertEqual(profiles["APPLE MUSIC"]["observed_channels"], ["google_play"])
+        self.assertEqual(profiles["UNKNOWN GAME"]["paths"][0]["channel"], "app_store")
+        self.assertEqual(profiles["UNKNOWN CLUB"]["status"], "unverified")
+
     def test_simulated_cancellation_path_is_excluded_from_csv_upload(self):
         result = analyze_request({"csv_content": (ROOT / "mock_data/output/transactions_mock.csv").read_text(encoding="utf-8-sig"),
                                   "as_of": "2026-11-05"})
