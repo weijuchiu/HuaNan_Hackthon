@@ -61,6 +61,71 @@ IMPERSONATION = re.compile(
     r"\bfake\b.{0,65}\b(?:billing|payments?|invoices?|receipts?)\b", re.I)
 
 
+REGIONS = {
+    "台灣": re.compile(r"[台臺]灣|\bTaiwan\b", re.I),
+    "美國": re.compile(r"美國|\b(?:U\.S\.?A?|US|USA|United States)\b"),
+    "英國": re.compile(r"英國|\b(?:U\.?K\.?|Britain|United Kingdom)\b", re.I),
+    "香港": re.compile(r"香港|\bHong Kong\b", re.I),
+    "日本": re.compile(r"日本|\bJapan\b", re.I),
+    "加拿大": re.compile(r"加拿大|\bCanada\b", re.I),
+    "澳洲": re.compile(r"澳洲|澳大利亞|\bAustralia\b", re.I),
+}
+
+MONEY = (r"(?:US\$|NT\$|HK\$|[$€£¥])\s*\d[\d,]*(?:\.\d+)?|"
+         r"\d[\d,]*(?:\.\d+)?\s*(?:美元|美金|新[台臺]幣|[台臺]幣|港元|日圓|歐元|英鎊|元)")
+CHANGE_TO = re.compile(
+    rf"(?:調漲|上漲|調降|下調|降價|漲|升|降|調整|提高|收費)(?:價(?:格)?|月費|年費)?\s*(?:至|到|為)\s*(?P<zh>{MONEY})"
+    rf"|\b(?:rises?|increases?|hikes?|drops?|falls?|jumps?|changes?|goes up)\s+to\s*(?P<en>{MONEY})",
+    re.I,
+)
+PRICE_CONTEXT = re.compile(r"漲價|調漲|漲幅|價格|月費|年費|收費|訂閱費|\b(?:price|pricing|fees?|costs?)\b", re.I)
+PRICE_RATE = re.compile(
+    r"(?:漲幅(?:達|約|為)?|(?:調)?漲(?:價(?:格)?)?(?:達|了|近|約)?|降幅(?:達|約|為)?|(?:調)?降(?:價)?(?:達|近|約)?|"
+    r"\b(?:up|down|rise[sn]?|risen|hikes?|increas(?:e[sd]?|ing)|cuts?)\s*(?:by\s*)?)\s*"
+    r"(?P<rate>\d+(?:\.\d+)?\s*[%％])",
+    re.I,
+)
+PRICE_DELTA = re.compile(
+    rf"(?:漲|降)(?:了|約)?\s*(?P<zh>{MONEY})"
+    rf"|\b(?:rises?|increases?|hikes?|drops?|falls?)\s+by\s*(?P<en>{MONEY})"
+    rf"|(?P<en_prefix>{MONEY})\s+(?:[\w+]+\s+){{0,2}}price\s+(?:hike|increase|cut)",
+    re.I,
+)
+PRICE_DOWN = re.compile(r"降|\b(?:drops?|falls?|down|cuts?)\b", re.I)
+PLAN = re.compile(r"無廣告(?:方案|版)?|含廣告(?:方案|版)?|\bad[- ]free\b|\bad[- ]supported\b", re.I)
+RENEWAL = (
+    ("取消後仍遭扣款", re.compile(r"(?:取消|退訂|解約)後.{0,8}(?:仍|還|繼續|持續|照樣|又|依然).{0,5}(?:扣款|收費)|(?<!not )(?<!never )\b(?:charged|billed).{0,35}after canc", re.I)),
+    ("續訂付款失敗或異常", re.compile(r"(?:續訂|續費|續約).{0,8}(?:失敗|異常)|(?:無法|不能)(?:續訂|續費|續約)|\brenewal (?:failed|failures?|declined)\b", re.I)),
+    ("取消訂閱有困難", re.compile(r"無法(?:取消|退訂|解約)|退訂困難|取消不(?:了|掉)|\b(?:can't|cannot|unable to|hard to) cancel\b", re.I)),
+    ("報導提及自動續訂規則", re.compile(r"自動續[訂約費]|自動更新訂閱|\bauto[ -]?renew\w*\b", re.I)),
+    ("報導提及退款爭議", re.compile(r"退款爭議|拒絕退款|\brefund dispute\b", re.I)),
+)
+
+
+def title_details(title):
+    if IMPERSONATION.search(title):
+        return [], []
+    plans = PLAN.findall(title)
+    scope = [plans[0]] if len(set(plan.casefold() for plan in plans)) == 1 else []
+    regions = [label for label, pattern in REGIONS.items() if pattern.search(title)]
+    if len(regions) == 1:
+        scope.insert(0, regions[0])
+    context = f"（{'・'.join(scope)}）" if scope else ""
+    price = []
+    for match in CHANGE_TO.finditer(title):
+        amount = match.group("zh") or match.group("en")
+        price.append((f"調整後價格{context} {amount}", match.start()))
+    if PRICE_CONTEXT.search(title):
+        for pattern in (PRICE_RATE, PRICE_DELTA):
+            for match in pattern.finditer(title):
+                direction = "降幅" if PRICE_DOWN.search(match[0]) else "漲幅"
+                amount = (match.group("rate") if pattern is PRICE_RATE
+                          else match.group("zh") or match.group("en") or match.group("en_prefix"))
+                price.append((f"{direction}{context} {amount}", match.start()))
+    renewal = [(label, match.start()) for label, pattern in RENEWAL if (match := pattern.search(title))]
+    return price, renewal
+
+
 def public_brand(value):
     name = " ".join(value.split()) if isinstance(value, str) else ""
     if (not NAME.fullmatch(name) or not any(character.isalpha() for character in name)
@@ -122,7 +187,8 @@ def _article_matches(channels, brand, now):
             key = re.sub(r"\W+", "", headline.casefold())
             article = {"title": headline[:350], "publisher": publisher[:120] or "來源未標示",
                        "date": published.date().isoformat(), "url": link, "topics": categories}
-            rank = (direct_match, published)
+            specific_detail = any(title_details(headline))
+            rank = (direct_match, specific_detail, published)
             if key not in deduplicated or rank > deduplicated[key][0]:
                 deduplicated[key] = (rank, article)
     ranked = sorted(deduplicated.values(), key=lambda item: item[0], reverse=True)

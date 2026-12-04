@@ -8,7 +8,7 @@ from zipfile import ZipFile
 from contract_documents import extract_contract
 from official_terms import _fetch_notion, _netflix_sections
 from public_news import parse_news_feed, public_brand, search_public_news
-from public_news_summary import NewsModelUnavailable, sign_news_titles, summarize_news
+from public_news_summary import NewsModelUnavailable, news_highlights, sign_news_titles, summarize_news
 
 
 class ContractDocumentsAndNewsTests(unittest.TestCase):
@@ -106,14 +106,14 @@ class ContractDocumentsAndNewsTests(unittest.TestCase):
                          [["扣款或付款失敗"], ["訂閱收費、續訂與退款"]])
 
     def test_gemini_uses_only_signed_titles_and_rejects_invalid_summaries(self):
-        titles = ["Disney+ 英國方案價格變動", "Disney+ 美國無廣告方案調至 21.49 美元"]
+        titles = ["Disney+ 英國方案漲至 15 英鎊", "Disney+ 美國無廣告方案漲至 21.49 美元"]
         payload = {"titles": titles, "signature": sign_news_titles(titles)}
         duplicates = [
             {"text": "價格調整影響用戶數量", "sources": [1]},
             {"text": "價格調整影響用戶數量。", "sources": [2]},
         ]
         unsupported = {"text": "Disney+ 台灣方案調至 21.49 美元。", "sources": [1]}
-        supported = {"text": "Disney+ 美國無廣告方案調至 21.49 美元。", "sources": [2, 2]}
+        supported = {"text": "Disney+ 美國無廣告方案漲至 21.49 美元。", "sources": [2, 2]}
         with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}):
             with patch("public_news_summary._generate_with_gemini", return_value=duplicates) as gemini:
                 with self.assertRaises(ValueError):
@@ -126,7 +126,7 @@ class ContractDocumentsAndNewsTests(unittest.TestCase):
                     "points": [{**supported, "sources": [2]}]
                 })
                 gemini.assert_called_once_with([
-                    {"id": 1, "title": titles[0]}, {"id": 2, "title": titles[1]}
+                    {"id": 1, "evidence": titles[0]}, {"id": 2, "evidence": titles[1]}
                 ], "test-key")
             with patch("public_news_summary._generate_with_gemini", return_value=[
                 {"text": "未列出的來源", "sources": [3]}
@@ -139,3 +139,30 @@ class ContractDocumentsAndNewsTests(unittest.TestCase):
                 with self.assertRaises(NewsModelUnavailable):
                     summarize_news({"titles": ["Disney+ 訂閱方案價格變動"]})
                 gemini.assert_not_called()
+
+    def test_prices_and_renewal_issues_are_visible_without_gemini(self):
+        titles = [
+            "Disney+、Hulu調漲逾一成，無廣告方案漲到21.49美元",
+            "Disney+傳再漲價！無廣告方案月費大漲13%",
+            "Disney+ 取消後仍被扣款，使用者提出申訴",
+            "Fake Disney+ billing alert claims payments failed",
+        ]
+        self.assertEqual(news_highlights(titles), {
+            "price": [
+                {"text": "調整後價格（無廣告方案） 21.49美元", "sources": [1]},
+                {"text": "漲幅（無廣告方案） 13%", "sources": [2]},
+            ],
+            "renewal": [{"text": "取消後仍遭扣款", "sources": [3]}],
+        })
+
+    def test_gemini_prioritizes_short_price_and_renewal_evidence(self):
+        titles = [f"Disney+ 續訂付款第 {index} 則新聞 " + "內容" * 80 for index in range(10)]
+        titles += ["Disney+ 月費漲到 21.49 美元", "Disney+ 續費失敗"]
+        payload = {"titles": titles, "signature": sign_news_titles(titles)}
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}):
+            with patch("public_news_summary._generate_with_gemini", return_value=[]) as gemini:
+                self.assertEqual(summarize_news(payload), {"points": []})
+        evidence, _ = gemini.call_args.args
+        self.assertEqual(len(evidence), 2)
+        self.assertEqual([row["id"] for row in evidence[:2]], [12, 11])
+        self.assertTrue(all(len(row["evidence"]) <= 127 for row in evidence))

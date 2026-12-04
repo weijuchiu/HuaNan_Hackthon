@@ -26,7 +26,7 @@ from public_terms_search import check_brand_terms, read_searched_terms, search_t
 from mailbox_reader import (MAIL_COOKIE, begin_gmail, browser_session, finish_gmail, forget_gmail,
                             gmail_token, oauth_settings, search_gmail)
 from public_news import public_brand, search_public_news
-from public_news_summary import NewsModelUnavailable, sign_news_titles, summarize_news
+from public_news_summary import NewsModelUnavailable, news_highlights, sign_news_titles, summarize_news
 
 
 ROOT = Path(__file__).resolve().parent
@@ -866,7 +866,9 @@ class UIRequestHandler(BaseHTTPRequestHandler):
             self._send_error_message(502, "目前無法取得即時新聞，可開啟下方公開新聞搜尋。")
             return
         if result["articles"]:
-            result["summary_signature"] = sign_news_titles([article["title"] for article in result["articles"]])
+            titles = [article["title"] for article in result["articles"]]
+            result["summary_signature"] = sign_news_titles(titles)
+            result["highlights"] = news_highlights(titles)
         self._send_json(200, result)
 
     def do_DELETE(self):

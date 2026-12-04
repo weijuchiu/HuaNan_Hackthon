@@ -528,7 +528,7 @@ async function queryPublicNews(brand, signal) {
     });
     const data = await response.json();
     return response.ok ? {articles: data.articles, fetchedAt: data.fetched_at, partial: data.partial,
-        summarySignature: data.summary_signature, error: "", searchLink: true}
+        summarySignature: data.summary_signature, highlights: data.highlights, error: "", searchLink: true}
       : {articles: [], error: data.error || "目前無法取得即時新聞。", searchLink: response.status === 502};
   } catch (error) {
     return {articles: [], error: error.message, searchLink: false};
@@ -588,21 +588,26 @@ function renderNewsSummary(content, points, articles, note) {
   content.replaceChildren(list, detail);
 }
 
-function groupNewsHeadlines(articles) {
-  const topics = new Map();
-  articles.forEach((article, index) => {
-    const topic = article.topics[0];
-    const sources = topics.get(topic) || [];
-    sources.push(index + 1);
-    topics.set(topic, sources);
-  });
-  return [...topics].sort((a, b) => b[1].length - a[1].length).slice(0, 3)
-    .map(([topic, sources]) => ({text: topic + "（" + sources.length + " 則）", sources: sources.slice(0, 2)}));
+function showNewsHighlights(content, {articles, highlights}) {
+  const sections = [
+    ["價格變動", highlights?.price, "本批標題未提供具體漲幅或調整後金額。"],
+    ["續訂與退訂", highlights?.renewal, "本批標題未提到具體續訂或退訂問題。"],
+  ];
+  const details = sections.flatMap(([label, points, empty]) => points?.length
+    ? points.map(point => ({text: label + "｜" + point.text, sources: point.sources}))
+    : [{text: label + "｜" + empty, sources: []}]);
+  renderNewsSummary(content, details, articles, "依本批新聞標題整理，金額及漲幅以各自來源與適用方案為準。");
 }
 
-async function showNewsSummary(heading, content, {articles, summarySignature}, signal) {
-  heading.textContent = "AI 新聞摘要";
-  content.textContent = "正在整理本次搜尋的新聞標題…";
+async function showNewsSummary(heading, content, reply, signal) {
+  const {articles, summarySignature} = reply;
+  heading.textContent = "價格與續訂重點";
+  showNewsHighlights(content, reply);
+  const supplement = document.createElement("div");
+  supplement.className = "subtle";
+  supplement.dataset.newsPending = "";
+  supplement.textContent = "Gemini 正在補充重點…";
+  content.append(supplement);
   try {
     const response = await fetch("/api/public-news/summary", {
       method: "POST", headers: {"Content-Type": "application/json"}, signal,
@@ -611,13 +616,18 @@ async function showNewsSummary(heading, content, {articles, summarySignature}, s
     if (!response.ok) throw new Error("News summary unavailable");
     const {points} = await response.json();
     if (signal.aborted) return;
-    heading.textContent = "Gemini 新聞摘要";
-    renderNewsSummary(content, points, articles, "摘要依本次搜尋的新聞標題整理。詳細資訊請開啟來源。");
+    if (!points.length) {
+      supplement.remove();
+      return;
+    }
+    supplement.className = "";
+    delete supplement.dataset.newsPending;
+    renderNewsSummary(supplement, points, articles, "Gemini 補充");
   } catch {
-    if (signal.aborted) return;
-    heading.textContent = "新聞主題整理";
-    renderNewsSummary(content, groupNewsHeadlines(articles), articles,
-      "AI 目前無法產生摘要，這裡依新聞分類列出本次搜尋重點。");
+    if (!signal.aborted) {
+      delete supplement.dataset.newsPending;
+      supplement.textContent = "Gemini 暫時無法補充，以上重點已依新聞標題整理。";
+    }
   }
 }
 
@@ -755,7 +765,7 @@ function setupPublicNews(subscriptionList) {
       delete title.dataset.pending;
     }
     if (!result.children.length) result.replaceChildren();
-    if (summaryHeading.textContent === "AI 新聞摘要") summary.hidden = true;
+    summaryContent.querySelector("[data-news-pending]")?.remove();
     status.textContent += " 已停止查詢，保留已完成的結果。";
   });
   window.addEventListener("pagehide", () => {
