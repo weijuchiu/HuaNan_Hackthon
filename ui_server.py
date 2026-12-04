@@ -27,7 +27,7 @@ from engine.knowledge import generic_billing_provider
 from engine.loader import load_transactions
 from official_terms import OFFICIAL_TERMS, fetch_official_terms
 from local_rewriter import ModelUnavailable, rewrite_dispute
-from public_terms_search import check_brand_terms, read_searched_terms, search_terms
+from public_terms_search import TERMS_BRAND_ALIASES, check_brand_terms, read_terms_source, search_terms
 from mailbox_reader import (MAIL_COOKIE, begin_gmail, browser_session, finish_gmail, forget_gmail,
                             gmail_token, oauth_settings, search_gmail)
 from public_news import public_brand, search_public_news
@@ -787,6 +787,8 @@ class UIRequestHandler(BaseHTTPRequestHandler):
         if content_type == "text/html":
             rubric_data = escape(json.dumps(CANCELLATION_RUBRIC), quote=True)
             body = body.replace(b'data-rubric=""', f'data-rubric="{rubric_data}"'.encode("ascii"), 1)
+            terms_brands = escape(json.dumps(TERMS_BRAND_ALIASES), quote=True)
+            body = body.replace(b'data-terms-brands=""', f'data-terms-brands="{terms_brands}"'.encode("ascii"), 1)
             body = body.replace(b"<script>", f'<script nonce="{nonce}">'.encode("ascii"))
         self.send_response(200)
         self.send_header("Content-Type", f"{content_type}; charset=utf-8")
@@ -838,7 +840,7 @@ class UIRequestHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         terms_actions = {
             "/api/terms/search": ("brand", search_terms),
-            "/api/terms/read": ("url", read_searched_terms),
+            "/api/terms/read": ("url", read_terms_source),
             "/api/terms/check": ("brand", check_brand_terms),
         }
         if path in terms_actions:

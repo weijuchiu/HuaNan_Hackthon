@@ -7,12 +7,13 @@ const maxContractFiles = 8;
 const maxContractFileBytes = 8 * 1024 * 1024;
 const maxContractTotalText = 1200000;
 const contractTypes = {pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"};
-const termsHelpLinks = new Map([
-  ["switch online", "https://www.nintendo.com/tw/nintendo-switch-online/plan/index.html"],
-  ["nintendo switch online", "https://www.nintendo.com/tw/nintendo-switch-online/plan/index.html"],
-]);
+function termsBrandKey(value) {
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+}
 
 function setupTermsWorkspace(subscriptionList) {
+  const termsPanel = document.querySelector("[data-terms-brands]");
+  const knownBrands = new Map(Object.entries(JSON.parse(termsPanel?.dataset.termsBrands || "{}")));
   const input = document.getElementById("terms-input");
   const files = document.getElementById("contract-files");
   const profile = document.getElementById("contract-profile");
@@ -163,14 +164,22 @@ function setupTermsWorkspace(subscriptionList) {
     updateSubscriptionNews,
     updateTermsSubscriptions(subscriptions) {
       const grouped = new Map();
+      const unmatched = new Set();
       for (const item of subscriptions) {
-        if (item.canonical_name && (!grouped.has(item.canonical_name) || item.status !== "ended")) {
-          grouped.set(item.canonical_name, item.status === "ended");
+        if (!item.canonical_name) continue;
+        const key = termsBrandKey(item.canonical_name);
+        const name = knownBrands.get(key);
+        if (!name) {
+          unmatched.add(key);
+          continue;
         }
+        if (!grouped.has(name)) grouped.set(name, {name, ended: true, aliases: new Set()});
+        const group = grouped.get(name);
+        group.ended = group.ended && item.status === "ended";
+        group.aliases.add(key);
       }
-      const services = [...grouped].map(([name, ended]) => ({name, ended}))
-        .sort((a, b) => a.name.localeCompare(b.name, "zh-TW"));
-      updateTermsSearch(services);
+      const services = [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name, "zh-TW"));
+      updateTermsSearch(services, unmatched.size);
     },
   };
 }
@@ -224,12 +233,12 @@ function setupTermsSearch() {
     try {
       const data = await send("/api/terms/search", {brand}, active.signal);
       if (active.signal.aborted) return;
-      showFallback = true;
       candidates = data.results;
+      showFallback = !candidates.some(candidate => candidate.official);
       results.innerHTML = candidates.length ? candidates.map((candidate, index) => `<article class="terms-finding">
-        <strong>${escapeHtml(candidate.title)}</strong><p>${escapeHtml(candidate.host)}</p>
+        <strong>${escapeHtml(candidate.title)}</strong><p>${candidate.official ? "官方來源 · " : ""}${escapeHtml(candidate.host)}</p>
         <div class="terms-actions"><a href="${escapeHtml(candidate.url)}" target="_blank" rel="noreferrer">開啟來源 ↗</a>
-        <button class="button button-secondary" type="button" data-terms-candidate="${index}">確認來源並擷取</button></div>
+        ${candidate.readable === false ? "" : `<button class="button button-secondary" type="button" data-terms-candidate="${index}">確認來源並擷取</button>`}</div>
       </article>`).join("") : "<p>這次未找到符合的條款頁。</p>";
     } catch (error) {
       if (active.signal.aborted) return;
@@ -238,7 +247,7 @@ function setupTermsSearch() {
     }
     if (showFallback) {
       const fallback = `https://duckduckgo.com/?q=${encodeURIComponent(`${brand} 台灣 使用條款 訂閱`)}`;
-      results.insertAdjacentHTML("beforeend", `<p><a href="${escapeHtml(fallback)}" target="_blank" rel="noreferrer">開啟網頁搜尋 ↗</a></p>${termsHelpLink(brand)}`);
+      results.insertAdjacentHTML("beforeend", `<p><a href="${escapeHtml(fallback)}" target="_blank" rel="noreferrer">開啟網頁搜尋 ↗</a></p>`);
     }
   });
   results.addEventListener("click", async event => {
@@ -264,16 +273,11 @@ function setupTermsSearch() {
     }
   });
 
-  return names => {
+  return (names, unmatched) => {
     reset();
     field.value = "";
-    updateBatch(names);
+    updateBatch(names, unmatched);
   };
-}
-
-function termsHelpLink(brand) {
-  const url = termsHelpLinks.get(brand.trim().toLowerCase());
-  return url ? `<p><a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">任天堂台灣官方方案與續費說明 ↗</a></p>` : "";
 }
 
 function setupTermsBatch(send, retryBrand) {
@@ -296,9 +300,9 @@ function setupTermsBatch(send, retryBrand) {
 
   const checked = () => Array.from(services.querySelectorAll("input:checked"), box => box.value);
   function filterServices() {
-    const query = filter.value.trim().normalize("NFKC").toLocaleLowerCase("zh-TW");
+    const query = termsBrandKey(filter.value);
     for (const label of services.querySelectorAll("label")) {
-      label.hidden = !label.textContent.normalize("NFKC").toLocaleLowerCase("zh-TW").includes(query);
+      label.hidden = !label.dataset.searchNames.includes(query);
     }
     current.hidden = !current.querySelector("label:not([hidden])");
     history.hidden = !ended.querySelector("label:not([hidden])");
@@ -373,7 +377,7 @@ function setupTermsBatch(send, retryBrand) {
     updateSelection();
   });
 
-  return subscriptions => {
+  return (subscriptions, unmatched) => {
     request?.abort();
     request = null;
     status.hidden = true;
@@ -383,9 +387,10 @@ function setupTermsBatch(send, retryBrand) {
     current.replaceChildren();
     ended.replaceChildren();
     let pastCount = 0;
-    for (const {name, ended: historical} of subscriptions) {
+    for (const {name, ended: historical, aliases} of subscriptions) {
       const label = document.createElement("label");
       label.className = "feedback-button";
+      label.dataset.searchNames = [termsBrandKey(name), ...aliases].join("\n");
       const box = document.createElement("input");
       box.type = "checkbox";
       box.value = name;
@@ -395,20 +400,35 @@ function setupTermsBatch(send, retryBrand) {
     }
     form.hidden = !subscriptions.length;
     historySummary.textContent = `歷史訂閱（${pastCount}）`;
-    note.textContent = subscriptions.length ? `目前 ${subscriptions.length - pastCount} 項 · 歷史 ${pastCount} 項`
-      : "目前沒有辨識到訂閱。也可自行輸入公開品牌搜尋。";
+    const summary = subscriptions.length ? `可批次查詢 ${subscriptions.length} 個品牌 · 目前 ${subscriptions.length - pastCount} 項 · 歷史 ${pastCount} 項。`
+      : "本次沒有符合已知官方來源的品牌。";
+    note.textContent = unmatched ? `${summary} 另有 ${unmatched} 個名稱尚未核對官網，可確認公開品牌後到下方搜尋。`
+      : subscriptions.length ? summary : "先匯入並確認資料，即可批次查詢有官方來源的訂閱。";
     filterServices();
     updateSelection();
   };
 }
 
 function showTermsRetry(body, brand, message) {
-  body.innerHTML = `<p>${escapeHtml(message)}</p>${termsHelpLink(brand)}
+  body.innerHTML = `<p>${escapeHtml(message)}</p>
     <button type="button" class="feedback-button" data-retry-terms-brand="${escapeHtml(brand)}">修改品牌名稱重查</button>`;
+}
+
+function officialTermsLinks(sources, openedUrl) {
+  const alternatives = (sources || []).filter(source => source.url !== openedUrl);
+  return alternatives.length ? `<ul>${alternatives.map(source =>
+    `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">${escapeHtml(source.title)} ↗</a></li>`
+  ).join("")}</ul>` : "";
 }
 
 function renderBatchTerms(body, data, clock, brand) {
   if (data.status !== "checked") {
+    if (data.official_links?.length) {
+      const description = data.status === "official_links" ? "已找到官方訂閱說明。"
+        : "已找到官網條款，可開啟原文核對。本次未能自動讀取正文。";
+      body.innerHTML = `<p>${description}</p>${officialTermsLinks(data.official_links)}`;
+      return;
+    }
     const messages = {
       not_found: "找不到可確認為品牌官網的條款。",
       unreadable: "找到候選官網，但目前無法讀取條款正文。",
@@ -422,7 +442,7 @@ function renderBatchTerms(body, data, clock, brand) {
   }
   const document = data.document;
   const region = data.region === "taiwan" ? "台灣官網入口" : "官網入口地區未確認";
-  body.innerHTML = `<p>${region} · <a href="${escapeHtml(document.source_url)}" target="_blank" rel="noreferrer">查看來源 ↗</a> · 擷取時間 ${escapeHtml(clock.format(new Date(document.fetched_at)))}（台灣時間）</p><div></div>`;
+  body.innerHTML = `<p>${region} · <a href="${escapeHtml(document.source_url)}" target="_blank" rel="noreferrer">${escapeHtml(document.title)} ↗</a> · 擷取時間 ${escapeHtml(clock.format(new Date(document.fetched_at)))}（台灣時間）</p>${officialTermsLinks(data.official_links, document.source_url)}<div></div>`;
   const chars = document.sections.reduce((sum, section) => sum + section.text.length, 0);
   renderContractReport(body.lastElementChild, [{name: document.title, sections: document.sections}], [], chars, "general", false);
 }

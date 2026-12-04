@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 from urllib.request import Request, urlopen
+from unicodedata import normalize
 
 from public_news import public_brand
 from official_terms import OFFICIAL_TERMS, fetch_official_terms
@@ -21,7 +22,83 @@ TW_LOCALE = re.compile(r"(?:^|[/._=-])(?:zh[-_]tw|zh[-_]hant[-_]tw|tw|taiwan)(?=
 OTHER_LOCALE = re.compile(r"^/(?:(?:zh|en)-(?:cn|hk|us|gb|au|sg)|(?:hk|cn|jp|sg|uk|us|au|gb|ca|in|my|de|fr)(?:-[a-z]+)?)(?:/|$)", re.I)
 POLICY_ONLY = re.compile(r"privacy|cookies?|community|gift.card|promotional.offer|trial.offer|隱私|私隱|社群|禮物卡", re.I)
 TERMS_DOCUMENT = re.compile(r"terms|agreement|conditions|條款|契約|協議", re.I)
-KNOWN_VERSIONS = {"netflix": "netflix-tw-zh", "notion": "notion-personal"}
+
+
+def _brand_key(value):
+    return " ".join(normalize("NFKC", value).casefold().split())
+
+
+def _official_source(title, url, region="unspecified", *, readable=True):
+    return {"title": title, "url": url, "host": urlsplit(url).hostname, "region": region,
+            "official": True, "readable": readable}
+
+
+APPLE_MEDIA_TERMS = _official_source(
+    "Apple 媒體服務約定條款（台灣）",
+    "https://www.apple.com/tw/legal/internet-services/itunes/tw/terms.html", "taiwan",
+)
+OFFICIAL_BRAND_TERMS = {
+    "Netflix": (
+        _official_source("Netflix 使用條款（台灣繁中入口）", OFFICIAL_TERMS["netflix-tw-zh"][2], "taiwan"),
+        _official_source("Netflix 使用條款（台灣英文入口）", OFFICIAL_TERMS["netflix-tw-en"][2], "taiwan"),
+    ),
+    "Notion": (
+        _official_source("Notion 個人使用條款", OFFICIAL_TERMS["notion-personal"][2]),
+        _official_source("Notion 組織訂閱協議", OFFICIAL_TERMS["notion-organization"][2]),
+        _official_source("Notion 方案、續訂與退款說明",
+                         "https://www.notion.com/help/upgrade-or-downgrade-your-plan", readable=False),
+    ),
+    "Spotify": (_official_source("Spotify 使用條款（台灣）",
+                                 "https://www.spotify.com/tw/legal/end-user-agreement/", "taiwan"),),
+    "Disney+": (
+        _official_source("Disney+ 訂閱協議入口", "https://www.disneyplus.com/legal/subscriber-agreement"),
+        _official_source("Disney+ 訂閱協議存檔（含台灣 2023 年版）",
+                         "https://www.disneyplus.com/zh-tw/welcome/subscriber-agreement", "taiwan", readable=False),
+        _official_source("Disney+ 台灣第三方訂閱說明",
+                         "https://help.disneyplus.com/zh-TW/article/disneyplus-zh-tw-third-party-subscription",
+                         "taiwan", readable=False),
+    ),
+    "YouTube Premium": (
+        _official_source("YouTube 付費服務與 Premium 條款",
+                         "https://www.youtube.com/t/terms_paidservice?hl=zh-TW&gl=TW"),
+    ),
+    "iCloud+": (_official_source("iCloud 條款（繁體中文）",
+                                 "https://www.apple.com/tw/legal/internet-services/icloud/cn_tr/terms.html"),),
+    "Canva Pro": (_official_source("Canva 服務條款（繁體中文）",
+                                   "https://www.canva.com/zh_tw/policies/terms-of-use/"),),
+    "foodpanda pro": (
+        _official_source("foodpanda 平台使用條款（台灣）",
+                         "https://www.foodpanda.com.tw/contents/terms-and-conditions.htm", "taiwan"),
+        _official_source("pandapro 訂閱常見問答",
+                         "https://www.foodpanda.com.tw/contents/subscription-faq", "taiwan", readable=False),
+    ),
+    "myVideo": (
+        _official_source("MyVideo 月租訂閱方案與說明",
+                         "https://www.myvideo.net.tw/event/member/", "taiwan", readable=False),
+    ),
+    "Switch Online": (
+        _official_source("Nintendo Switch Online 自動續費說明（台灣）",
+                         "https://support.nintendo.com/tw/switch/support/nintendo_switch_online/04.html",
+                         "taiwan", readable=False),
+    ),
+    **{name: (APPLE_MEDIA_TERMS,) for name in ("Apple Music", "Apple Arcade", "Apple TV+", "Apple One", "Apple Fitness+")},
+}
+TERMS_BRAND_ALIASES = {
+    **{_brand_key(brand): brand for brand in OFFICIAL_BRAND_TERMS},
+    "notion plus": "Notion", "notion business": "Notion", "spotify premium": "Spotify",
+    "disney plus": "Disney+", "disneyplus": "Disney+", "canva": "Canva Pro",
+    "youtube premium lite": "YouTube Premium", "youtube music premium": "YouTube Premium",
+    "youtubepremium": "YouTube Premium", "icloud": "iCloud+", "pandapro": "foodpanda pro",
+    "nintendo switch online": "Switch Online", "apple tv": "Apple TV+",
+    **{f"icloud+ {size}{space}{unit}": "iCloud+" for size, unit in
+       ((50, "gb"), (200, "gb"), (2, "tb"), (6, "tb"), (12, "tb")) for space in (" ", "")},
+}
+
+
+def _official_brand_sources(brand):
+    return OFFICIAL_BRAND_TERMS.get(TERMS_BRAND_ALIASES.get(_brand_key(brand)), ())
+
+
 BRAND_DOMAINS = {
     "canvapro": "canva.com", "disney": "disneyplus.com", "googleone": "google.com",
     "icloud": "apple.com", "notion": "notion.com", "spotify": "spotify.com",
@@ -70,9 +147,8 @@ class _SearchLinks(HTMLParser):
                                  "host": parsed.hostname})
 
 
-def search_terms(brand):
-    brand = public_brand(brand)
-    params = urlencode({"q": f"{brand} 台灣 使用條款 訂閱", "kl": "tw-tzh"})
+def _search_web(query, locale):
+    params = urlencode({"q": query, "kl": locale})
     request = Request("https://lite.duckduckgo.com/lite/?" + params,
                       headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
     with urlopen(request, timeout=7) as response:
@@ -84,7 +160,18 @@ def search_terms(brand):
     parser = _SearchLinks()
     parser.feed(data.decode("utf-8", errors="replace"))
     unique = {item["url"]: item for item in parser.results}
-    return {"results": list(unique.values())[:12]}
+    return list(unique.values())[:12]
+
+
+def search_terms(value):
+    brand = public_brand(value)
+    official = _official_brand_sources(brand)
+    if official:
+        return {"results": list(official)}
+    results = _search_web(f"{brand} 台灣 使用條款 訂閱", "tw-tzh")
+    if not results:
+        results = _search_web(f"{brand} terms of service subscription", "us-en")
+    return {"results": results}
 
 
 def _batch_candidate(brand, candidate):
@@ -109,15 +196,26 @@ def _batch_candidate(brand, candidate):
     return {**candidate, "region": "taiwan" if taiwan else "unspecified"}
 
 
+def read_terms_source(url):
+    version = next((key for key, source in OFFICIAL_TERMS.items() if source[2] == url), None)
+    return fetch_official_terms(version) if version else read_searched_terms(url)
+
+
 def check_brand_terms(value):
     brand = public_brand(value)
-    key = KNOWN_VERSIONS.get(brand.casefold())
-    failed_sources = []
-    if key == "netflix-tw-zh":
+    official = _official_brand_sources(brand)
+    if official:
+        primary = official[0]
+        result = {"official_links": list(official)}
+        if not primary["readable"]:
+            return {"status": "official_links", **result}
         try:
-            return {"status": "checked", "region": "taiwan", "document": fetch_official_terms(key)}
+            document = read_terms_source(primary["url"])
         except (ValueError, OSError, http.client.HTTPException):
-            failed_sources.append(OFFICIAL_TERMS[key][2])
+            return {"status": "unreadable", **result}
+        return {"status": "checked", "region": primary["region"], "document": document, **result}
+
+    failed_sources = []
     search_failed = False
     try:
         candidates = [match for item in search_terms(brand)["results"]
@@ -129,10 +227,8 @@ def check_brand_terms(value):
     taiwan = [item for item in candidates if item["region"] == "taiwan"]
     other = [item for item in candidates if item["region"] == "unspecified"]
     attempts = [(item["url"], item["region"], read_searched_terms, item["url"]) for item in taiwan]
-    if key and key != "netflix-tw-zh":
-        attempts.append((OFFICIAL_TERMS[key][2], "unspecified", fetch_official_terms, key))
     attempts.extend((item["url"], item["region"], read_searched_terms, item["url"]) for item in other)
-    for url, region, reader, source in attempts[:3 - len(failed_sources)]:
+    for url, region, reader, source in attempts[:3]:
         try:
             return {"status": "checked", "region": region, "document": reader(source)}
         except (ValueError, OSError, http.client.HTTPException):

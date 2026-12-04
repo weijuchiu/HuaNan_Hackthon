@@ -37,8 +37,8 @@
     .local-pill { display: flex; align-items: center; gap: 6px; justify-self: end; white-space: nowrap; color: #5b5852; font-size: 12px; }
     .local-pill i { width: 7px; height: 7px; flex: none; display: inline-block; border-radius: 50%; background: #c34a2c; }
     .workspace-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-    .workspace-nav a { padding: 7px 12px; border-radius: 7px; color: #595750; text-decoration: none; white-space: nowrap; font-size: 13px; font-weight: 650; }
-    .workspace-nav a:hover, .workspace-nav a[aria-current="page"] { color: var(--ink); background: #eae7df; }
+    .workspace-nav :is(a, [data-subscription-route]) { padding: 7px 12px; border-radius: 7px; border: 0; background: transparent; color: #595750; text-decoration: none; text-align: start; white-space: nowrap; font-size: 13px; font-weight: 650; }
+    .workspace-nav :is(a, [data-subscription-route]):is(:hover, [aria-current="page"]) { color: var(--ink); background: #eae7df; }
     .workspace-nav-group { position: relative; display: flex; align-items: center; border-radius: 7px; }
     .workspace-nav-group:has(> a[aria-current="page"]) { background: #eae7df; }
     .workspace-nav-group > a { padding-inline-end: 4px; }
@@ -48,8 +48,8 @@
     .workspace-subnav { position: absolute; top: calc(100% + 5px); inset-inline-start: 0; z-index: 5; display: grid; width: max-content; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: 0 8px 24px #322a201a; }
     .workspace-nav-group:last-child .workspace-subnav, #review-subnav { inset-inline: auto 0; }
     .section-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
-    .section-nav a { padding: 8px 13px; border: 1px solid #d9d5ca; border-radius: 9px; background: #fffdf9; color: var(--ink); text-decoration: none; }
-    .section-nav a[aria-current] { background: #23201d; color: #fffdf9; }
+    .section-nav :is(a, [data-subscription-route]) { padding: 8px 13px; border: 1px solid #d9d5ca; border-radius: 9px; background: #fffdf9; color: var(--ink); text-decoration: none; }
+    .section-nav :is(a, [data-subscription-route])[aria-current] { background: #23201d; color: #fffdf9; }
     .source-tools { margin: 20px 0; }
     .source-tools h2 { margin-top: 0; }
     .comparison-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; margin: 16px 0; }
@@ -167,7 +167,7 @@
     .analysis-empty a { color: var(--green-deep); font-weight: 700; }
     .analysis-empty h2 { margin: 0 0 5px; font-size: 18px; }
     .subscription-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 6px; margin-inline: -6px; }
-    .subscription-tabs a { flex: none; white-space: nowrap; }
+    .subscription-tabs button { flex: none; white-space: nowrap; }
     .analysis-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .rule-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
     .review-list { display: grid; gap: 18px; }
@@ -526,7 +526,7 @@
       .topbar { min-height: 0; grid-template-columns: minmax(max-content, 1fr) auto; gap: 9px 12px; padding: 12px 0 7px; }
       .topbar .local-pill { grid-row: 1; grid-column: 2; }
       .workspace-nav { grid-row: 2; grid-column: 1 / -1; gap: 3px; }
-      .workspace-nav a { padding: 6px 9px; }
+      .workspace-nav :is(a, [data-subscription-route]) { padding: 6px 9px; }
     }
     @media (max-width: 700px) {
       .csv-rule-forms { grid-template-columns: minmax(0, 1fr); }
@@ -586,7 +586,9 @@
           <a class="workspace-main-link" href="#review">我的訂閱</a>
           <button type="button" class="workspace-nav-toggle" aria-label="我的訂閱分項" aria-expanded="false" aria-controls="review-subnav"></button>
           <div class="workspace-subnav" id="review-subnav" hidden>
-            <a href="#review">扣款待辦</a><a href="#subscriptions">訂閱總覽</a><a href="#portfolio">預算試算</a>
+            <button type="button" data-subscription-route="review">扣款待辦</button>
+            <button type="button" data-subscription-route="subscriptions">訂閱總覽</button>
+            <button type="button" data-subscription-route="portfolio">預算試算</button>
           </div>
         </div>
         <div class="workspace-nav-group">
@@ -877,9 +879,9 @@
           <details class="date-help"><summary aria-label="目前分頁的說明">？</summary><p id="subscription-tab-help"></p></details></div>
       </header>
       <nav class="section-nav subscription-tabs" aria-label="我的訂閱">
-        <a id="review-tab" href="#review">扣款待辦</a>
-        <a id="subscriptions-tab" href="#subscriptions">訂閱總覽</a>
-        <a id="portfolio-tab" href="#portfolio">預算試算</a>
+        <button id="review-tab" type="button" data-subscription-route="review">扣款待辦</button>
+        <button id="subscriptions-tab" type="button" data-subscription-route="subscriptions">訂閱總覽</button>
+        <button id="portfolio-tab" type="button" data-subscription-route="portfolio">預算試算</button>
       </nav>
     </div>
     <section data-view="review" aria-labelledby="review-tab" hidden>
@@ -1019,13 +1021,13 @@
         <a href="#public-news">近 90 天公開新聞</a>
         <a href="#consumer-rights">台灣消費規定與申訴管道</a>
       </nav>
-      <section class="panel terms-workbench source-tools" data-terms-panel="official-terms-title" aria-labelledby="official-terms-title">
+      <section class="panel terms-workbench source-tools" data-terms-panel="official-terms-title" data-terms-brands="" aria-labelledby="official-terms-title">
         <h2 id="official-terms-title" tabindex="-1">搜尋訂閱條款</h2>
-        <h3>本次資料辨識到的訂閱</h3>
+        <h3>本次資料中有官方來源的訂閱</h3>
         <p id="terms-case-status" class="subtle" role="status" hidden></p>
-        <p id="terms-services-note" class="subtle">先匯入並確認資料，就會列出辨識到的訂閱。</p>
+        <p id="terms-services-note" class="subtle">先匯入並確認資料，即可批次查詢有官方來源的訂閱。</p>
         <form id="terms-batch-form" hidden>
-          <label for="terms-service-filter">搜尋已辨識的服務</label>
+          <label for="terms-service-filter">篩選可批次查詢的服務</label>
           <input id="terms-service-filter" type="search" autocomplete="off" placeholder="例如 Netflix">
           <p id="terms-service-no-match" class="subtle" hidden>找不到符合的服務。也可到下方自行輸入公開品牌。</p>
           <div id="terms-services-list">
@@ -1036,7 +1038,7 @@
             </details>
           </div>
           <p id="terms-batch-selection" class="subtle" aria-live="polite"></p>
-          <p class="subtle">只勾選可公開的品牌名稱。確認後，僅以勾選的名稱與固定關鍵字搜尋，優先讀取台灣版條款。</p>
+          <p class="subtle">確認後直接查詢所勾選品牌的官網，優先讀取台灣版條款。</p>
           <div class="terms-actions">
             <button class="button button-primary" id="terms-batch-submit" type="submit" disabled>確認並批次查詢</button>
             <button class="button button-secondary" id="terms-batch-stop" type="button" hidden>停止查詢</button>
@@ -1211,6 +1213,7 @@
     const portfolioRequired = new Set();
     const feedbackStorageKey = "subscription-review-feedback-v1";
     const connectionsStorageKey = "subscription-review-bank-consents-v1";
+    const analysisSessionKey = "subscription-review-analysis-session-v1";
     let simulatedBanks = [];
     let bankConnections = [];
     const bankImports = new Map();
@@ -1225,7 +1228,7 @@
     const termsPanels = [...document.querySelectorAll("[data-terms-panel]")];
     const termsSections = new Map(termsPanels.map(panel => [panel.dataset.termsPanel, panel]));
     const subscriptionHeader = document.getElementById("subscription-workspace-header");
-    const subscriptionTabs = [...subscriptionHeader.querySelectorAll(".subscription-tabs a")];
+    const subscriptionTabs = [...document.querySelectorAll("[data-subscription-route]")];
     const subscriptionHelp = document.getElementById("subscription-tab-help");
     const subscriptionTabHelp = new Map([
       ["review", "按日期查看待確認的續費與已扣款交易。"],
@@ -1276,7 +1279,7 @@
       if (isSubscription) {
         if (subscriptionHeader.parentElement !== view) view.prepend(subscriptionHeader);
         for (const tab of subscriptionTabs) {
-          if (tab.hash === `#${route}`) tab.setAttribute("aria-current", "page");
+          if (tab.dataset.subscriptionRoute === route) tab.setAttribute("aria-current", "page");
           else tab.removeAttribute("aria-current");
         }
         const help = subscriptionTabHelp.get(route);
@@ -1433,16 +1436,19 @@
         setOpenNav(toggle === openNavToggle ? null : toggle);
         return;
       }
-      if (event.target.closest(".workspace-nav a") || !mainNav.contains(event.target)) setOpenNav(null);
-      const link = event.target.closest('a[href^="#"]');
-      if (!link?.hash || link.hasAttribute("download") || (link.target && link.target !== "_self") ||
-          event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest(".workspace-nav :is(a, [data-subscription-route])") || !mainNav.contains(event.target)) setOpenNav(null);
+      const control = event.target.closest('a[href^="#"], button[data-subscription-route]');
+      if (!control || event.defaultPrevented || event.button !== 0) return;
+      const subscriptionRoute = control.dataset.subscriptionRoute;
+      if (!subscriptionRoute && (!control.hash || control.hasAttribute("download") ||
+          (control.target && control.target !== "_self") || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
       event.preventDefault();
-      const inPageTab = link.closest("#terms-tabs, .subscription-tabs");
-      if (link.hash !== window.location.hash) history.pushState(null, "", link.hash);
+      const hash = subscriptionRoute ? `#${subscriptionRoute}` : control.hash;
+      const inPageTab = control.closest("#terms-tabs, .subscription-tabs");
+      if (hash !== window.location.hash) history.pushState(null, "", hash);
       else if (inPageTab) return;
       showView(!inPageTab);
-      if (inPageTab) link.focus({preventScroll: true});
+      if (inPageTab) control.focus({preventScroll: true});
     });
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape" || !openNavToggle) return;
@@ -2103,10 +2109,18 @@
       const data = await response.json();
       if (version !== analysisVersion || !canApply()) return false;
       if (!response.ok) throw new Error(data.error || "分析失敗，請檢查輸入資料。");
+      applyAnalysisResult(data);
+      saveCancellationAnalysis(data);
+      saveAnalysisSession(data);
+      if ((startView === "data" || startView === "rules") && window.location.hash === startRoute) window.location.hash = "review";
+      else showView();
+      return true;
+    }
+
+    function applyAnalysisResult(data) {
       receiptNames.clear();
       clearReceiptResult();
       currentResult = data;
-      saveCancellationAnalysis(data);
       const candidates = new Map((data.receipt_candidates || []).map(row => [row.txn_id, row]));
       appleCandidateIds = new Set(candidates.keys());
       for (const evidence of data.imported_receipt_names || []) {
@@ -2130,9 +2144,37 @@
       renderSummary();
       renderReview();
       renderSubscriptions();
-      if ((startView === "data" || startView === "rules") && window.location.hash === startRoute) window.location.hash = "review";
-      else showView();
-      return true;
+    }
+
+    function clearAnalysisSession() {
+      try {
+        sessionStorage.removeItem(analysisSessionKey);
+      } catch {
+        // The current result can still be used in memory when browser storage is unavailable.
+      }
+    }
+
+    function saveAnalysisSession(data) {
+      // The result views do not use the transaction preview or the old catalog suggestion list.
+      const {case_dataset, knowledge_suggestions, ...result} = data;
+      try {
+        sessionStorage.setItem(analysisSessionKey, JSON.stringify(result));
+      } catch {
+        clearAnalysisSession();
+      }
+    }
+
+    function restoreAnalysisSession() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(analysisSessionKey));
+        if (!saved?.overview || !Array.isArray(saved.subscriptions)) return;
+        applyAnalysisResult(saved);
+        showView();
+      } catch {
+        clearAnalysisSession();
+        currentResult = null;
+        showView();
+      }
     }
 
     document.querySelector("[data-exit-demo]").addEventListener("click", () => {
@@ -2140,6 +2182,7 @@
       const isDemo = currentResult.source === "demo";
       analysisVersion += 1;
       currentResult = null;
+      clearAnalysisSession();
       appleCandidateIds.clear();
       document.getElementById("terms-case-status").hidden = true;
       resetReviewProgress();
@@ -2167,7 +2210,9 @@
       const data = currentResult;
       const subscriptions = data.subscriptions.filter(item => item.status !== "ended");
       const suspected = subscriptions.filter(item => item.status === "suspected").length;
-      const hasCostEstimate = subscriptions.some(item => item.annual_cost_twd != null);
+      const hasActiveCostEstimate = subscriptions.some(item => item.status === "active" && item.annual_cost_twd != null);
+      const activeAnnualEstimate = data.overview.annual_total_active_only_twd;
+      const activeMonthlyEstimate = Math.floor(activeAnnualEstimate / 12);
       const previousMonth = data.previous_month;
       const period = previousMonth ? `${previousMonth.start_date} 至 ${previousMonth.end_date}` : "";
       const previousMonthNote = previousMonth?.transaction_count
@@ -2176,8 +2221,8 @@
       const metrics = [
         ["上月交易金額合計", previousMonth ? money(previousMonth.net_twd) : "—", previousMonthNote],
         ["目前訂閱服務", String(subscriptions.length), suspected ? `含 ${suspected} 項疑似訂閱` : "持續扣款"],
-        ["月均訂閱支出估算", hasCostEstimate ? money(data.overview.monthly_total_twd) : "—",
-          hasCostEstimate ? `年化估計 ${money(data.overview.annual_total_twd)}` : "扣款週期或金額資料不足"]
+        ["月均訂閱支出估算", hasActiveCostEstimate ? money(activeMonthlyEstimate) : "—",
+          hasActiveCostEstimate ? `持續扣款 · 年化估計 ${money(activeAnnualEstimate)}` : "目前沒有可估算的持續扣款"]
       ];
       document.getElementById("metrics").innerHTML = metrics.map(([label, value, note]) =>
         `<div class="metric"><div class="metric-label">${escapeHtml(label)}</div><div class="metric-value">${escapeHtml(value)}</div><div class="metric-note">${escapeHtml(note)}</div></div>`
@@ -3804,6 +3849,8 @@
       updateFeedbackCount();
       setFeedbackStatus("已刪除全部回饋規則。");
     }
+
+    restoreAnalysisSession();
   </script>
 </body>
 </html>
