@@ -9,15 +9,17 @@ from engine.step3_cycle import analyze_cycle
 from engine.step4_amount import analyze_amount
 from engine.knowledge import match_catalog
 
+def transaction_available(row, as_of):
+    return (max(value for value in (row["date"], row["txn_date"], row["posted_date"]) if value) <= as_of
+            and (not row.get("txn_at") or row["txn_at"].astimezone(TAIPEI).date() <= as_of))
+
+
 def run_pipeline(input_path, alias_path, date_field=None, minimal=False,
-                 catalog=None, feedback_rules=None, as_of=None):
-    transactions = read_transactions(input_path, date_field=date_field, minimal=minimal)
+                 catalog=None, feedback_rules=None, as_of=None, *, per_row_date=False):
+    transactions = read_transactions(input_path, date_field=date_field, minimal=minimal,
+                                     per_row_date=per_row_date)
     if as_of is not None:
-        transactions = [
-            row for row in transactions
-            if max(value for value in (row["date"], row["txn_date"], row["posted_date"]) if value) <= as_of
-            and (not row.get("txn_at") or row["txn_at"].astimezone(TAIPEI).date() <= as_of)
-        ]
+        transactions = [row for row in transactions if transaction_available(row, as_of)]
     aliases = read_aliases(alias_path)
     annotated, unresolved = normalize_transactions(
         transactions, aliases, catalog=catalog, feedback_rules=feedback_rules

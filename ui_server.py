@@ -5,6 +5,7 @@ import http.client
 import io
 import json
 import logging
+import re
 import secrets
 import threading
 from datetime import date, datetime, timedelta, timezone
@@ -16,6 +17,7 @@ from xml.etree.ElementTree import ParseError
 from engine import config
 from engine.full_pipeline import run_full_pipeline
 from engine.source_reconciliation import reconcile_transactions
+from engine.source_dataset import prepare_dataset
 from mock_data.expanded_demo import expanded_demo
 from contract_documents import MAX_DOCUMENT_BYTES, extract_contract
 from engine.knowledge import generic_billing_provider
@@ -294,8 +296,93 @@ def csv_comparison_profile(payload):
             continue
         start, end = accounts.get(account, (row["date"], row["date"]))
         accounts[account] = (min(start, row["date"]), max(end, row["date"]))
-    return {"accounts": [{"id": account, "start": start.isoformat(), "end": end.isoformat()}
+    return {"transaction_count": len(source_rows),
+            "accounts": [{"id": account, "start": start.isoformat(), "end": end.isoformat()}
                          for account, (start, end) in sorted(accounts.items())]}
+
+
+def prepare_source_request(payload):
+    fields = {"sources", "access_tokens", "csv_content", "receipts", "as_of",
+              "date_field", "overlap", "decisions", "dataset_id", "feedback_rules", "renewal_firewall"}
+    if not isinstance(payload, dict) or not set(payload) <= fields:
+        raise ValueError("資料集請求格式無效。")
+    sources = payload.get("sources")
+    if (not isinstance(sources, list) or not 1 <= len(sources) <= 3
+            or any(source not in ("api", "csv", "email") for source in sources)
+            or len(set(sources)) != len(sources)):
+        raise ValueError("請選擇至少一個已匯入的來源。")
+    as_of = _parse_as_of(payload.get("as_of"))
+    date_field = payload.get("date_field")
+    if date_field not in (None, "txn_date", "posted_date"):
+        raise ValueError("CSV 日期欄位無效。")
+    decisions = payload.get("decisions", {})
+    if (not isinstance(decisions, dict) or len(decisions) > 3000
+            or any(not re.fullmatch(r"[a-f0-9]{24}", key) or not isinstance(value, str) or len(value) > 300
+                   for key, value in decisions.items())):
+        raise ValueError("待核對項目的選擇格式無效。")
+
+    api_rows, csv_rows, receipts = None, None, None
+    consents = {}
+    if "api" in sources:
+        tokens = payload.get("access_tokens")
+        if (not isinstance(tokens, list) or not 1 <= len(tokens) <= len(BANKS)
+                or any(not isinstance(token, str) or not token for token in tokens)):
+            raise ValueError("請先匯入授權交易。")
+        consents = {token: _get_active_consent(token) for token in tokens}
+        if len({item["bank_id"] for item in consents.values()}) != len(tokens):
+            raise ValueError("同一家模擬銀行不可重複匯入。")
+        api_rows = [row for consent in consents.values() for row in _read_authorized_rows(consent)[1]]
+    if "csv" in sources:
+        csv_rows = _read_csv_content(payload.get("csv_content"), date_field)
+    if "email" in sources:
+        receipts = payload.get("receipts")
+        if not isinstance(receipts, list) or not 1 <= len(receipts) <= 50:
+            raise ValueError("請先匯入 1 至 50 封訂閱收據。")
+
+    overlap = None
+    info = payload.get("overlap")
+    if info is not None:
+        if (api_rows is None or csv_rows is None or not isinstance(info, dict)
+                or set(info) != {"access_token", "csv_account", "csv_start", "csv_end"}
+                or not all(isinstance(value, str) and value for value in info.values())):
+            raise ValueError("請選擇對應銀行、CSV 帳戶及期間。")
+        consent = consents.get(info["access_token"])
+        account = info["csv_account"]
+        if (not consent or not any((row.get("account_id") or "").strip() == account for row in csv_rows)):
+            raise ValueError("找不到選定的銀行或 CSV 帳戶。")
+        start = max(consent["period_start"], _parse_as_of(info["csv_start"]))
+        end = min(consent["period_end"], _parse_as_of(info["csv_end"]))
+        if start > end:
+            raise ValueError("銀行授權與 CSV 匯出期間沒有交集，請核對日期。")
+        overlap = consent["account_id"], account, start, end
+
+    return prepare_dataset(api_rows, csv_rows, receipts, as_of, date_field, overlap, decisions)
+
+
+def analyze_confirmed_sources(payload):
+    prepared = prepare_source_request(payload)
+    if payload.get("dataset_id") != prepared["dataset_id"]:
+        raise ValueError("來源或待核對選擇已改變，請重新比對後再確認。")
+    if not prepared["rows"]:
+        raise ValueError("資料集沒有可分析的交易。")
+    rules = payload.get("renewal_firewall")
+    mapping = prepared["account_mapping"]
+    if mapping and isinstance(rules, dict):
+        csv_account, api_account = mapping
+        rules = {
+            group: [{**rule, "account_id": api_account} if isinstance(rule, dict)
+                    and rule.get("account_id") == csv_account else rule for rule in values]
+            if isinstance(values, list) else values for group, values in rules.items()
+        }
+    result = analyze_request(
+        {"as_of": payload.get("as_of"), "feedback_rules": payload.get("feedback_rules"), "renewal_firewall": rules},
+        prepared_rows=prepared["rows"],
+    )
+    if result["transaction_count"] != prepared["preview"]["transaction_count"]:
+        raise ValueError("分析的筆數與預覽不符，請重新比對。")
+    result.update({"source": "multi_source", "case_dataset": prepared["preview"],
+                   "imported_receipt_names": prepared["email_evidence"]})
+    return result
 
 
 def analyze_open_finance(payload):
@@ -402,15 +489,15 @@ def receipt_comparison_candidates(payload):
     return {"receipt_candidates": _apple_receipt_candidates(load_transactions(rows))}
 
 
-def analyze_request(payload, *, coverage="limited"):
-    """Run the full pipeline for the demo dataset or a CSV string."""
+def analyze_request(payload, *, coverage="limited", prepared_rows=None):
+    """Run the full pipeline for the demo dataset, CSV, or a confirmed local ledger."""
     if not isinstance(payload, dict):
         raise ValueError("請求格式無效。")
 
     date_field = payload.get("date_field")
     if date_field not in ALLOWED_DATE_FIELDS:
         raise ValueError("日期欄位只能選擇自動、txn_date 或 posted_date。")
-    is_demo = payload.get("demo") is True
+    is_demo = prepared_rows is None and payload.get("demo") is True
     is_expanded = is_demo and payload.get("demo_variant") == "expanded"
     default_date = config.AS_OF.isoformat() if is_demo else None
     as_of = _parse_as_of(payload.get("as_of", default_date))
@@ -441,11 +528,11 @@ def analyze_request(payload, *, coverage="limited"):
             additional_rules=additional_rules,
         )
     else:
-        content = payload.get("csv_content")
-        if not isinstance(content, str):
-            raise ValueError("請先選擇 CSV 交易檔案。")
+        rows = prepared_rows
+        if rows is None:
+            rows = _read_csv_content(payload.get("csv_content"), date_field)
         result = run_full_pipeline(
-            _read_csv_content(content, date_field),
+            rows,
             DATA_DIR / "merchant_alias.csv",
             DATA_DIR,
             as_of=as_of,
@@ -453,6 +540,7 @@ def analyze_request(payload, *, coverage="limited"):
             feedback_rules=feedback_rules,
             firewall_options=firewall_options,
             coverage=coverage,
+            per_row_date=prepared_rows is not None,
         )
     transaction_count = len(result["transactions_annotated"])
 
@@ -773,7 +861,7 @@ class UIRequestHandler(BaseHTTPRequestHandler):
             self._lookup_public_news()
             return
         if path not in ("/api/analyze", "/api/consents", "/api/open-finance/analyze", "/api/open-finance/compare",
-                        "/api/source/receipt-candidates", "/api/source/csv-profile"):
+                        "/api/source/receipt-candidates", "/api/source/csv-profile", "/api/source/preview", "/api/source/analyze"):
             self._send_error_message(404, "找不到分析介面。")
             return
         try:
@@ -788,6 +876,10 @@ class UIRequestHandler(BaseHTTPRequestHandler):
                 response = receipt_comparison_candidates(payload)
             elif path == "/api/source/csv-profile":
                 response = csv_comparison_profile(payload)
+            elif path == "/api/source/preview":
+                response = prepare_source_request(payload)["preview"]
+            elif path == "/api/source/analyze":
+                response = analyze_confirmed_sources(payload)
             else:
                 response = analyze_request(payload)
         except OverflowError as error:

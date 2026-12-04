@@ -59,6 +59,8 @@
     .comparison-groups details, .legal-links article { padding: 12px 14px; border: 1px solid #e4dfd3; border-radius: 10px; overflow-wrap: anywhere; }
     .comparison-groups summary { cursor: pointer; }
     .comparison-groups ul { padding-left: 20px; }
+    .dataset-preview { max-block-size: min(55vh, 420px); overflow: auto; }
+    .dataset-preview th { position: sticky; top: 0; background: var(--paper); }
     .legal-links h3 { margin: 0; font-size: 16px; }
     .legal-links p { margin: 6px 0; }
     h1, h2 { letter-spacing: -.035em; }
@@ -335,6 +337,9 @@
     .source-card { min-width: 0; padding: clamp(18px, 3vw, 30px); border-radius: 15px; }
     .source-card .open-finance-head h2 { font-size: clamp(21px, 3.8vw, 28px); }
     .source-card h2 { font-size: 20px; }
+    [data-source-section] { margin-block: 0 18px; scroll-margin-top: 16px; }
+    #email-receipt-tools { scroll-margin-top: 16px; }
+    .mail-message-scroll { max-block-size: 22rem; overflow: auto; padding: 0 6px; }
     .source-card .open-finance { padding: 0; border: 0; background: none; }
     .source-card .open-finance-controls { margin-top: 16px; }
     .source-card .open-finance-controls label, .source-card .setup-options label { font-size: 12px; }
@@ -559,7 +564,7 @@
           <a class="workspace-main-link" href="#data">資料來源</a>
           <button type="button" class="workspace-nav-toggle" aria-label="資料來源分項" aria-expanded="false" aria-controls="data-subnav"></button>
           <div class="workspace-subnav" id="data-subnav" hidden>
-            <a href="#data">銀行 API</a><a href="#data-file">CSV（Excel）</a><a href="#email-receipt">Email 自動接入</a><a href="#data-compare">多來源比對</a>
+            <a href="#data-api">銀行 API</a><a href="#data-file">CSV（Excel）</a><a href="#email-receipt">Email 自動接入</a><a href="#data-compare">多來源比對</a>
           </div>
         </div>
         <div class="workspace-nav-group">
@@ -607,30 +612,30 @@
 
     <section data-view="data" aria-labelledby="data-title" hidden>
     <header class="page-heading">
-      <h1 class="view-title" id="data-title" tabindex="-1">銀行 API</h1>
-      <p id="data-view-note">連結模擬銀行，讀取授權期間的交易明細。</p>
+      <h1 class="view-title" id="data-title" tabindex="-1">資料來源</h1>
+      <p>匯入銀行 API、CSV 和 Email 收據，再比對要採用的資料。</p>
     </header>
     <nav class="section-nav source-nav" aria-label="資料來源操作步驟">
-      <div class="source-nav-step"><p>1. 先準備資料</p><div class="source-nav-links"><a href="#data" aria-current="page">銀行 API</a><a href="#data-file">CSV（Excel）</a><a href="#email-receipt">Email 自動接入</a></div></div>
+      <div class="source-nav-step"><p>1. 先準備資料</p><div class="source-nav-links"><a href="#data-api">銀行 API</a><a href="#data-file">CSV（Excel）</a><a href="#email-receipt">Email 自動接入</a></div></div>
       <span class="source-nav-arrow" aria-hidden="true">→</span>
       <div class="source-nav-step">
         <p>2. 再比對</p>
         <div class="source-compare-row">
           <a class="source-compare-link" href="#data-compare"><span>多來源比對</span><small data-compare-progress>0／3 個已就緒</small></a>
-          <details class="date-help source-compare-help"><summary aria-label="多來源比對的就緒條件">？</summary><p>任兩個即可比對</p></details>
+          <details class="date-help source-compare-help"><summary aria-label="多來源比對的就緒條件">？</summary><p>匯入後可選擇一個或多個來源</p></details>
         </div>
       </div>
     </nav>
-    <section class="setup-card source-card" data-source-panel="data" aria-labelledby="open-finance-title">
+    <div class="data-controls"><div class="analysis-date-control"><label class="option">分析基準日 <input type="date" id="as-of"></label><details class="date-help"><summary aria-label="分析基準日的說明">？</summary><p>把這一天當作分析時的「今天」。系統用截至當天的帳單估算續扣。連結銀行時，所選的授權天數也從這一天往回計算。</p></details></div></div>
+    <section class="setup-card source-card" id="data-api" data-source-section aria-labelledby="open-finance-title">
       <section class="open-finance" aria-labelledby="open-finance-title">
         <div class="open-finance-head">
           <div>
-            <h2 id="open-finance-title">連結模擬銀行</h2>
+            <h2 id="open-finance-title" tabindex="-1">銀行 API · 連結模擬銀行</h2>
             <p>選擇銀行和資料期間，檢視授權範圍。最多可連結三家。</p>
           </div>
           <span class="demo-tag">只查看交易</span>
         </div>
-        <div data-date-slot class="data-controls"><div class="analysis-date-control"><label class="option">分析基準日 <input type="date" id="as-of"></label><details class="date-help"><summary aria-label="分析基準日的說明">？</summary><p>把這一天當作分析時的「今天」。系統用截至當天的帳單估算續扣。連結銀行時，所選的授權天數也從這一天往回計算。</p></details></div></div>
         <div class="open-finance-controls">
           <label>模擬銀行
             <select id="bank-select"><option value="">正在載入銀行…</option></select>
@@ -658,16 +663,17 @@
         </div>
         <div class="connected-banks" id="connected-banks" aria-live="polite"></div>
         <div class="open-finance-controls">
-          <button type="button" class="button button-primary" id="open-finance-analyze-button" disabled>取得授權資料並分析</button>
+          <button type="button" class="button button-primary" id="open-finance-analyze-button" disabled>匯入已授權交易</button>
         </div>
+        <p id="bank-import-status" class="subtle" role="status"></p>
         <div class="flow-note">授權僅讀取所選期間的模擬交易，15 分鐘後失效，可隨時撤銷。</div>
       </section>
     </section>
-    <section class="setup-card source-card" data-source-panel="data-file" aria-labelledby="csv-title" hidden>
+    <section class="setup-card source-card" id="data-file" data-source-section aria-labelledby="csv-title">
       <div class="section-heading">
-        <div><h2 id="csv-title">匯入 CSV 或 Excel 匯出的帳單</h2><div class="subtle">Excel 請另存為 CSV UTF-8，再選擇檔案。交易在本機分析。</div></div>
+        <div><h2 id="csv-title" tabindex="-1">匯入 CSV 或 Excel 匯出的帳單</h2><div class="subtle">Excel 請另存為 CSV UTF-8，再選擇檔案。交易在本機分析。</div></div>
       </div>
-      <div data-date-slot class="data-controls"><span>對照範例 CSV 時，基準日請設為 2026-11-05，日期欄位選「自動辨識」。</span></div>
+      <p class="subtle">對照範例 CSV 時，基準日請設為 2026-11-05，日期欄位選「自動辨識」。</p>
       <div class="upload-row">
         <div class="file-drop" id="drop-zone">
           <div class="upload-icon">↑</div>
@@ -688,40 +694,104 @@
           </select>
         </label>
         <div class="actions">
-          <button type="button" class="button button-primary" id="analyze-button" disabled>開始分析</button>
+          <button type="button" class="button button-primary" id="analyze-button" disabled>前往多來源比對</button>
         </div>
       </div>
+      <p id="csv-import-status" class="subtle" role="status">選擇檔案後會先檢查並暫存資料。</p>
       <p><a class="feedback-button" href="#rules">設定這份 CSV 的扣款規則或取消憑證</a></p>
       <p><a href="/downloads/transactions_web_demo.csv" download>下載範例 CSV</a></p>
     </section>
-      <section class="panel source-card" data-source-panel="data-compare" aria-labelledby="source-compare-title" hidden>
-        <h2 id="source-compare-title">比對流程</h2>
+    <section class="panel source-card" id="email-receipt" data-source-section aria-labelledby="email-receipt-title">
+      <h2 id="email-receipt-title" tabindex="-1">Email 自動接入</h2>
+      <section class="terms-workbench" aria-labelledby="mail-search-title">
+        <h3 id="mail-search-title">自動搜尋訂閱信</h3>
+        <p>先用「訂閱、subscribe、自動扣款、續約」等關鍵字找信，再用本機分類模型排除促銷和一般購物信。</p>
+        <p id="mail-status" role="status">正在確認本機信箱設定…</p>
+        <div class="terms-actions">
+          <a id="gmail-connect" href="/api/mail/connect" class="button button-primary" hidden>連結 Gmail（唯讀）</a>
+          <label class="option">搜尋期間 <select id="mail-window"><option value="30">最近 30 天</option><option value="90" selected>最近 90 天</option><option value="180">最近 180 天</option></select></label>
+          <button id="gmail-search" class="button button-primary" type="button" hidden>開始搜尋</button>
+
+          <button id="gmail-disconnect" class="button button-secondary" type="button" hidden>中斷本機連線</button>
+        </div>
+        <p id="mail-demo-status" class="subtle" role="status">模擬信箱尚未授權。</p>
+        <div class="terms-actions">
+          <button id="mail-demo" class="button button-secondary" type="button" aria-expanded="false" aria-controls="mail-demo-consent">模擬 OAuth 2.0 授權</button>
+          <button id="mail-demo-search" class="button button-primary" type="button" hidden>搜尋模擬訂閱信</button>
+          <button id="mail-demo-disconnect" class="button button-secondary" type="button" hidden>撤銷模擬授權</button>
+        </div>
+        <section class="consent-review" id="mail-demo-consent" aria-labelledby="mail-demo-consent-title" hidden>
+          <h4 id="mail-demo-consent-title">模擬 OAuth 2.0 唯讀授權</h4>
+          <p>模擬帳戶 <strong>demo@example.test</strong>。授權後可搜尋合成的訂閱信並讀取主旨、日期和摘要。</p>
+          <p>這是本機演示，無須登入 Google。授權可隨時撤銷，重新整理頁面後失效。</p>
+          <div class="terms-actions">
+            <button id="mail-demo-allow" class="button button-primary" type="button">允許唯讀存取</button>
+            <button id="mail-demo-cancel" class="button button-secondary" type="button">取消模擬授權</button>
+          </div>
+        </section>
+        <div id="mail-results" aria-live="polite"></div>
+        <p class="subtle">模擬搜尋期間以分析基準日為準。實際 Gmail 搜尋每次最多讀取 20 封符合關鍵字的信，資料在本機分類。</p>
+      </section>
+      <p class="subtle">比對 APPLE.COM/BILL 或進行多來源比對時，請<a href="#email-receipt-tools">讀取單封 Apple 訂閱收據</a>。</p>
+      <details class="panel terms-workbench source-tools" id="email-receipt-tools">
+      <summary>補充工具 · 貼上或匯入單封 Apple 收據</summary>
+      <div class="terms-layout">
+        <section class="panel terms-workbench" aria-labelledby="receipt-input-title">
+          <h2 id="receipt-input-title">匯入單封收據</h2>
+          <label for="email-receipt-file">選擇收據純文字檔（.txt）</label>
+          <input id="email-receipt-file" type="file" accept=".txt,text/plain">
+          <label for="email-receipt-input">也可貼上付款平台、品項、交易日期、總額及訂閱週期</label>
+          <textarea id="email-receipt-input" rows="6" maxlength="16000" autocomplete="off" spellcheck="false" autocorrect="off"></textarea>
+          <div class="terms-actions">
+            <button type="button" class="button button-secondary" id="receipt-example-apple">帶入合成訂閱收據</button>
+            <button type="button" class="button button-secondary" id="receipt-example-purchase">帶入合成購物收據</button>
+            <button type="button" class="button button-secondary" id="receipt-clear">清除</button>
+          </div>
+        </section>
+        <section class="panel terms-workbench" aria-labelledby="receipt-review-title">
+          <h2 id="receipt-review-title">比對結果</h2>
+          <label for="receipt-source">交易來源</label>
+          <select id="receipt-source">
+            <option value="analysis">本次已分析的交易</option>
+            <option value="synthetic">合成 Apple 帳單</option>
+          </select>
+          <div class="terms-actions"><button type="button" class="button button-primary" id="receipt-match">解析並匯入收據</button></div>
+          <div id="receipt-result" aria-live="polite"></div>
+          <p id="receipt-import-status" class="subtle" role="status">尚未匯入收據。</p>
+          <ul id="receipt-import-list"></ul>
+          <button id="clear-imported-receipts" type="button" class="button button-secondary" hidden>清除已匯入收據</button>
+        </section>
+      </div>
+      </details>
+    </section>
+      <section class="panel source-card" id="data-compare" data-source-section aria-labelledby="source-compare-title">
+        <h2 id="source-compare-title" tabindex="-1">多來源比對</h2>
         <div class="compare-preparation">
-          <h3>1. 準備至少兩個來源</h3>
+          <h3>匯入狀態</h3>
           <ul class="compare-readiness">
-            <li data-source-ready="api"><strong>銀行 API</strong><span data-source-status>尚未授權</span><a href="#data">連結模擬銀行</a></li>
+            <li data-source-ready="api"><strong>銀行 API</strong><span data-source-status>尚未授權</span><a href="#data-api">連結模擬銀行</a></li>
             <li data-source-ready="csv"><strong>CSV（Excel）</strong><span data-source-status>尚未選檔</span><a href="#data-file">選擇交易 CSV</a></li>
             <li data-source-ready="email"><strong>Apple 訂閱收據</strong><span data-source-status>尚未讀取單封收據</span><a href="#email-receipt-tools">讀取 Apple 訂閱收據</a></li>
           </ul>
         </div>
-        <h3>2. 選擇已就緒的來源並比對</h3>
-        <p class="subtle" id="source-compare-status" role="status">還需要準備 2 個來源。</p>
+        <h3>選擇要納入的來源</h3>
+        <p class="subtle" id="source-compare-status" role="status">請先匯入資料。</p>
         <form id="source-compare-form" hidden>
-          <p class="subtle">API 與 CSV 可核對交易明細。Email 收據可核對 Apple 代收的金額和日期。</p>
+          <p class="subtle">選好來源後，先查看各來源筆數、重複紀錄和待核對項目。</p>
           <fieldset class="compare-sources">
             <legend>選擇要比對的來源</legend>
             <label><input type="checkbox" data-compare-source="api"> 銀行 API</label>
             <label><input type="checkbox" data-compare-source="csv"> CSV（Excel）</label>
             <label><input type="checkbox" data-compare-source="email"> Email 收據</label>
           </fieldset>
+          <label class="demo-check" id="compare-account-confirm-field" hidden><input id="compare-confirm" type="checkbox"> 已確認要比對的 API 與 CSV 是同一帳戶</label>
           <div class="comparison-fields">
-            <label id="compare-bank-field">已授權銀行<select id="source-compare-bank" required><option value="">請先連結模擬銀行</option></select></label>
+            <label id="compare-bank-field" data-compare-pair>對應銀行<select id="source-compare-bank" required><option value="">請先連結模擬銀行</option></select></label>
             <label data-compare-pair>CSV 對應帳戶<select name="csv_account" required><option value="">請選擇 CSV 帳戶</option></select></label>
             <label data-compare-pair>CSV 匯出開始日<input name="csv_start" type="date" required></label>
             <label data-compare-pair>CSV 匯出結束日<input name="csv_end" type="date" required></label>
           </div>
-          <label class="demo-check" data-compare-pair><input id="compare-confirm" type="checkbox" required> 我已確認銀行與 CSV 為同一帳戶，並核對實際匯出期間。預填日期取自檔案內的交易。</label>
-          <div class="terms-actions"><button type="submit" id="source-compare-run" class="button button-primary" disabled>開始比對</button></div>
+          <div class="terms-actions"><button type="submit" id="source-compare-run" class="button button-primary" disabled>比對並預覽資料集</button></div>
         </form>
         <div id="source-compare-result" hidden></div>
       </section>
@@ -773,7 +843,7 @@
         <ul class="csv-rule-list" id="csv-rule-list"></ul>
         <div class="rule-apply">
           <a class="feedback-button" id="rules-select-file" href="#data-file">前往資料來源選擇 CSV</a>
-          <button class="button button-primary" id="rules-analyze-button" type="button" hidden>套用規則並分析</button>
+          <button class="button button-primary" id="rules-analyze-button" type="button" hidden>前往多來源比對</button>
           <span class="subtle" id="rules-file-status"></span>
         </div>
       </section>
@@ -782,7 +852,7 @@
     <div class="analysis-context" id="analysis-context" hidden>
       <span>資料來源 <strong id="analysis-source-label"></strong></span>
       <span>分析基準日 <time id="analysis-reference-date"></time></span>
-      <button class="feedback-button" type="button" data-exit-demo hidden>退出範例</button>
+      <button class="feedback-button" type="button" data-exit-demo hidden>取消案例分析</button>
     </div>
 
     <div id="subscription-workspace-header" hidden>
@@ -928,7 +998,8 @@
       <section class="panel terms-workbench source-tools" data-terms-panel="official-terms-title" aria-labelledby="official-terms-title">
         <h2 id="official-terms-title" tabindex="-1">搜尋訂閱條款</h2>
         <h3>本次資料辨識到的訂閱</h3>
-        <p id="terms-services-note" class="subtle">先匯入或分析資料，就會列出辨識到的訂閱。</p>
+        <p id="terms-case-status" class="subtle" role="status" hidden></p>
+        <p id="terms-services-note" class="subtle">先匯入並確認資料，就會列出辨識到的訂閱。</p>
         <form id="terms-batch-form" hidden>
           <label for="terms-service-filter">搜尋已辨識的服務</label>
           <input id="terms-service-filter" type="search" autocomplete="off" placeholder="例如 Netflix">
@@ -1054,65 +1125,6 @@
       </section>
     </section>
 
-    <section data-view="email-receipt" aria-labelledby="email-receipt-title" hidden>
-      <header class="page-heading">
-        <h1 class="view-title" id="email-receipt-title" tabindex="-1">Email 自動接入</h1>
-        <p>搜尋訂閱收據、續約提醒與取消通知。你也可以用單封收據核對 Apple 帳單。</p>
-      </header>
-      <nav class="section-nav source-nav" aria-label="資料來源操作步驟">
-        <div class="source-nav-step"><p>1. 先準備資料</p><div class="source-nav-links"><a href="#data">銀行 API</a><a href="#data-file">CSV（Excel）</a><a href="#email-receipt" aria-current="page">Email 自動接入</a></div></div>
-        <span class="source-nav-arrow" aria-hidden="true">→</span>
-        <div class="source-nav-step">
-          <p>2. 再比對</p>
-          <div class="source-compare-row">
-            <a class="source-compare-link" href="#data-compare"><span>多來源比對</span><small data-compare-progress>0／3 個已就緒</small></a>
-            <details class="date-help source-compare-help"><summary aria-label="多來源比對的就緒條件">？</summary><p>任兩個即可比對</p></details>
-          </div>
-        </div>
-      </nav>
-      <section class="panel terms-workbench source-card" aria-labelledby="mail-search-title">
-        <h2 id="mail-search-title">自動搜尋訂閱信</h2>
-        <p>先用「訂閱、subscribe、自動扣款、續約」等關鍵字找信，再用本機分類模型排除促銷和一般購物信。</p>
-        <p id="mail-status" role="status">正在確認本機信箱設定…</p>
-        <div class="terms-actions">
-          <a id="gmail-connect" href="/api/mail/connect" class="button button-primary" hidden>連結 Gmail（唯讀）</a>
-          <label class="option">搜尋期間 <select id="mail-window"><option value="30">最近 30 天</option><option value="90" selected>最近 90 天</option><option value="180">最近 180 天</option></select></label>
-          <button id="gmail-search" class="button button-primary" type="button" hidden>開始搜尋</button>
-          <button id="mail-demo" class="button button-secondary" type="button">試跑合成信箱</button>
-          <button id="gmail-disconnect" class="button button-secondary" type="button" hidden>中斷本機連線</button>
-        </div>
-        <div id="mail-results" aria-live="polite"></div>
-        <p class="subtle">每次最多檢查 20 封符合關鍵字的信。主旨、日期及可取得的摘要只在本機分類，不送往外部 AI。</p>
-      </section>
-      <p class="subtle">比對 APPLE.COM/BILL 或進行多來源比對時，請<a href="#email-receipt-tools">讀取單封 Apple 訂閱收據</a>。</p>
-      <details class="panel terms-workbench source-tools" id="email-receipt-tools">
-      <summary>補充工具 · 貼上或匯入單封 Apple 收據</summary>
-      <div class="terms-layout">
-        <section class="panel terms-workbench" aria-labelledby="receipt-input-title">
-          <h2 id="receipt-input-title">匯入單封收據</h2>
-          <label for="email-receipt-file">選擇收據純文字檔（.txt）</label>
-          <input id="email-receipt-file" type="file" accept=".txt,text/plain">
-          <label for="email-receipt-input">也可貼上付款平台、品項、交易日期、總額及訂閱週期</label>
-          <textarea id="email-receipt-input" rows="6" maxlength="16000" autocomplete="off" spellcheck="false" autocorrect="off"></textarea>
-          <div class="terms-actions">
-            <button type="button" class="button button-secondary" id="receipt-example-apple">帶入合成訂閱收據</button>
-            <button type="button" class="button button-secondary" id="receipt-example-purchase">帶入合成購物收據</button>
-            <button type="button" class="button button-secondary" id="receipt-clear">清除</button>
-          </div>
-        </section>
-        <section class="panel terms-workbench" aria-labelledby="receipt-review-title">
-          <h2 id="receipt-review-title">比對結果</h2>
-          <label for="receipt-source">交易來源</label>
-          <select id="receipt-source">
-            <option value="analysis">本次已分析的交易</option>
-            <option value="synthetic">合成 Apple 帳單</option>
-          </select>
-          <div class="terms-actions"><button type="button" class="button button-primary" id="receipt-match">解析並核對</button></div>
-          <div id="receipt-result" aria-live="polite"></div>
-        </section>
-      </div>
-      </details>
-    </section>
 
     <footer>扣款有據 · 本機模擬 · 請以原始帳單為準。</footer>
   </main>
@@ -1177,20 +1189,17 @@
     const connectionsStorageKey = "subscription-review-bank-consents-v1";
     let simulatedBanks = [];
     let bankConnections = [];
+    const bankImports = new Map();
+    let bankImportBusy = false;
     const views = [...document.querySelectorAll("[data-view]")];
-    const sourcePanels = [...document.querySelectorAll("[data-source-panel]")];
-    const sourceTabs = [...document.querySelectorAll(".source-nav a")];
-    const analysisDateLabel = document.getElementById("as-of").closest(".analysis-date-control");
+    const sourceTargets = new Map([...document.querySelectorAll("[data-source-section], #email-receipt-tools")]
+      .map(section => [section.id, section]));
+    const sourceLinks = [...document.querySelectorAll(".source-nav a")];
     const brandName = document.getElementById("brand-name").textContent;
     const navLinks = [...document.querySelectorAll(".workspace-nav .workspace-main-link")];
     const termsTabs = document.getElementById("terms-tabs");
     const termsPanels = [...document.querySelectorAll("[data-terms-panel]")];
     const termsSections = new Map(termsPanels.map(panel => [panel.dataset.termsPanel, panel]));
-    const sourceHeadings = {
-      data: ["銀行 API", "連結模擬銀行，讀取授權期間的交易明細。"],
-      "data-file": ["CSV（Excel）", "選擇從銀行或 Excel 匯出的交易 CSV，在本機分析訂閱與扣款。"],
-      "data-compare": ["多來源比對", "先準備至少兩個來源，再核對交易明細與 Apple 訂閱收據。"],
-    };
     const subscriptionHeader = document.getElementById("subscription-workspace-header");
     const subscriptionTabs = [...subscriptionHeader.querySelectorAll(".subscription-tabs a")];
     const subscriptionHelp = document.getElementById("subscription-tab-help");
@@ -1211,16 +1220,18 @@
     const compareStatus = document.getElementById("source-compare-status");
     const compareResult = document.getElementById("source-compare-result");
     const compareConfirm = document.getElementById("compare-confirm");
+    const receiptImports = new Map();
     let comparisonReceipt = null;
     let compareRequest = null;
     let compareSelectionCustomized = false;
+    let compareDecisions = {};
+    let compareSnapshot = null;
     let csvProfile = null;
     let csvProfileStatus = "";
 
     function activeView() {
       const route = window.location.hash.slice(1);
-      if (route === "setup-title" || sourcePanels.some(panel => panel.dataset.sourcePanel === route)) return "data";
-      if (route === "email-receipt-tools") return "email-receipt";
+      if (route === "setup-title" || sourceTargets.has(route)) return "data";
       if (route === "risk") return "review";
       if (Object.hasOwn(reviewPeriods, route)) return "review";
       if (termsSections.has(route)) return "terms";
@@ -1232,10 +1243,9 @@
       const route = activeView();
       const fragment = window.location.hash.slice(1);
       const isSubscription = subscriptionTabHelp.has(route);
-      const parent = route === "email-receipt" ? "data"
-        : (isSubscription || route === "rules") ? "review" : route;
+      const parent = isSubscription || route === "rules" ? "review" : route;
       const view = views.find(item => item.dataset.view === route);
-      let sourceTab = route === "email-receipt" ? "email-receipt" : null;
+      const sourceTarget = route === "data" ? sourceTargets.get(fragment) : null;
       views.forEach(item => { item.hidden = item !== view; });
       subscriptionHeader.hidden = !isSubscription;
       if (isSubscription) {
@@ -1259,21 +1269,12 @@
         }
       }
       if (route === "data") {
-        const sourceRoute = window.location.hash.slice(1);
-        const selected = sourcePanels.find(panel => panel.dataset.sourcePanel === sourceRoute) || sourcePanels[0];
-        sourcePanels.forEach(panel => { panel.hidden = panel !== selected; });
-        const [title, note] = sourceHeadings[selected.dataset.sourcePanel];
-        document.getElementById("data-title").textContent = title;
-        document.getElementById("data-view-note").textContent = note;
-        sourceTab = selected.dataset.sourcePanel;
-        const dateSlot = selected.querySelector("[data-date-slot]");
-        if (dateSlot && analysisDateLabel.parentElement !== dateSlot) dateSlot.prepend(analysisDateLabel);
-      }
-      if (sourceTab) {
-        sourceTabs.forEach(link => {
-          if (link.hash === `#${sourceTab}`) link.setAttribute("aria-current", "page");
+        const activeAnchor = fragment === "email-receipt-tools" ? "#email-receipt" : window.location.hash;
+        for (const link of sourceLinks) {
+          if (link.hash === activeAnchor) link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
-        });
+        }
+        if (fragment === "email-receipt-tools") sourceTarget.open = true;
       }
       navLinks.forEach(link => {
         if (link.hash === `#${parent}`) link.setAttribute("aria-current", "page");
@@ -1288,6 +1289,7 @@
       const emptyPanel = document.getElementById("analysis-empty");
       const prompt = analysisPrompts[route];
       emptyPanel.hidden = !prompt || Boolean(currentResult);
+      for (const button of analysisExampleButtons) button.closest(".sample-source").hidden = Boolean(currentResult);
       if (!emptyPanel.hidden) {
         document.getElementById("analysis-empty-title").textContent = prompt[0];
         document.getElementById("analysis-empty-note").textContent = prompt[1];
@@ -1295,7 +1297,6 @@
       }
       document.getElementById("analysis-context").hidden = !currentResult || (!isSubscription && route !== "terms");
       if (route === "rules") refreshRuleAnalysisAction();
-      if (window.location.hash === "#email-receipt-tools") document.getElementById("email-receipt-tools").open = true;
       if (moveFocus) {
         if (route === "review" && linkedReviewKey) {
           const key = linkedReviewKey;
@@ -1310,10 +1311,9 @@
             return;
           }
         }
-        if (window.location.hash === "#email-receipt-tools") {
-          const summary = document.querySelector("#email-receipt-tools summary");
-          summary.focus();
-          summary.scrollIntoView();
+        if (sourceTarget) {
+          sourceTarget.querySelector("h2, summary").focus({preventScroll: true});
+          sourceTarget.scrollIntoView({block: "start"});
           return;
         }
         if (termsSections.has(fragment)) {
@@ -1394,7 +1394,8 @@
     });
 
     document.getElementById("as-of").value = new Date().toLocaleDateString("en-CA");
-    showView(window.location.hash === "#risk" || termsSections.has(window.location.hash.slice(1)));
+    const initialAnchor = window.location.hash.slice(1);
+    showView(initialAnchor === "risk" || termsSections.has(initialAnchor) || sourceTargets.has(initialAnchor));
     window.addEventListener("hashchange", () => showView(true));
     const mainNav = document.querySelector(".workspace-nav");
     let openNavToggle = null;
@@ -1422,7 +1423,7 @@
       event.preventDefault();
       const inPageTab = link.closest("#terms-tabs, .subscription-tabs");
       if (link.hash !== window.location.hash) history.pushState(null, "", link.hash);
-      else if (inPageTab || link.closest(".source-nav")) return;
+      else if (inPageTab) return;
       showView(!inPageTab);
       if (inPageTab) link.focus({preventScroll: true});
     });
@@ -1439,7 +1440,7 @@
     document.getElementById("review-consent-button").addEventListener("click", reviewConsent);
     document.getElementById("grant-consent-button").addEventListener("click", grantConsent);
     document.getElementById("cancel-consent-button").addEventListener("click", closeConsentReview);
-    document.getElementById("open-finance-analyze-button").addEventListener("click", analyzeOpenFinance);
+    document.getElementById("open-finance-analyze-button").addEventListener("click", importOpenFinance);
     portfolioBudgetInput.addEventListener("input", () => {
       portfolioBudgets[portfolioCostBasis.value] = portfolioBudgetInput.value;
       renderPortfolioPlan();
@@ -1553,7 +1554,7 @@
         ? `${(selectedFile.size / 1024).toFixed(1)} KB · 由本機服務分析`
         : "必要欄位：txn_date 或 posted_date、amount_twd、raw_description";
       document.getElementById("drop-zone").classList.toggle("has-file", Boolean(selectedFile));
-      analyzeButton.disabled = analysisBusy || !selectedFile;
+      analyzeButton.disabled = true;
       refreshRuleAnalysisAction();
       compareConfirm.checked = false;
       prepareCsvComparison(selectedFile);
@@ -1584,37 +1585,19 @@
       });
     }
 
-    analyzeButton.addEventListener("click", analyzeSelectedCsv);
-    rulesAnalyzeButton.addEventListener("click", analyzeSelectedCsv);
+    analyzeButton.addEventListener("click", () => {
+      if (csvProfile) window.location.hash = "data-compare";
+    });
+    rulesAnalyzeButton.addEventListener("click", () => {
+      if (csvProfile) window.location.hash = "data-compare";
+    });
 
     function refreshRuleAnalysisAction() {
       rulesAnalyzeButton.hidden = !selectedFile;
-      rulesAnalyzeButton.disabled = analysisBusy || !selectedFile;
+      rulesAnalyzeButton.disabled = analysisBusy || !csvProfile;
       document.getElementById("rules-select-file").hidden = Boolean(selectedFile);
       document.getElementById("rules-file-status").textContent = selectedFile
         ? `目前選擇 ${selectedFile.name}${receiptNames.size ? " · 重新分析會清除本次補名" : ""}` : "";
-    }
-
-    async function analyzeSelectedCsv() {
-      if (!selectedFile || analysisBusy) return;
-      if (selectedFile.size > 10 * 1024 * 1024) {
-        showError("檔案超過 10 MB，請匯出較小的 CSV 後再試。");
-        return;
-      }
-      setLoading(true);
-      try {
-        const csvContent = await selectedFile.text();
-        await analyze({
-          csv_content: csvContent,
-          date_field: document.getElementById("date-field").value || null,
-          as_of: document.getElementById("as-of").value,
-          renewal_firewall: csvRules
-        });
-      } catch (error) {
-        showError(error.message || "讀取檔案失敗，請確認這是 UTF-8 格式的 CSV。");
-      } finally {
-        setLoading(false);
-      }
     }
 
     analysisExampleButtons.forEach(button => button.addEventListener("click", analyzeExample));
@@ -1707,7 +1690,10 @@
       document.getElementById("review-consent-button").disabled =
         !simulatedBanks.length || bankConnections.length >= 3;
       const activeConnections = bankConnections.filter(item => item.status === "active");
-      document.getElementById("open-finance-analyze-button").disabled = analysisBusy || activeConnections.length === 0;
+      for (const token of bankImports.keys()) {
+        if (!activeConnections.some(item => item.token === token)) bankImports.delete(token);
+      }
+      document.getElementById("open-finance-analyze-button").disabled = analysisBusy || bankImportBusy || activeConnections.length === 0;
       container.innerHTML = bankConnections.map((connection, index) => {
         const active = connection.status === "active";
         const bankName = connection.bank_name ||
@@ -1726,11 +1712,12 @@
       });
       const selectedBank = compareBank.value;
       compareBank.replaceChildren(new Option("請選擇已授權銀行", ""));
-      for (const connection of activeConnections) {
+      const imported = activeConnections.filter(item => bankImports.has(item.token));
+      for (const connection of imported) {
         compareBank.add(new Option(`${connection.bank_name} · ${connection.account_label || "授權帳戶"}`, connection.bank_id));
       }
-      compareBank.value = activeConnections.some(item => item.bank_id === selectedBank) ? selectedBank
-        : activeConnections.length === 1 ? activeConnections[0].bank_id : "";
+      compareBank.value = imported.some(item => item.bank_id === selectedBank) ? selectedBank
+        : imported.length === 1 ? imported[0].bank_id : "";
       resetSourceComparison();
     }
 
@@ -1741,11 +1728,18 @@
     async function prepareCsvComparison(file) {
       csvProfile = null;
       csvProfileStatus = "";
+      const status = document.getElementById("csv-import-status");
+      status.textContent = file ? "正在檢查 CSV…" : "選擇檔案後會先檢查並暫存資料。";
+      analyzeButton.disabled = true;
       const account = compareForm.elements.namedItem("csv_account");
       account.replaceChildren(new Option("請選擇 CSV 帳戶", ""));
       for (const name of ["csv_start", "csv_end"]) compareForm.elements.namedItem(name).value = "";
       resetSourceComparison();
-      if (!file || !file.size || file.size > 10 * 1024 * 1024) return;
+      if (!file) return;
+      if (!file.size || file.size > 10 * 1024 * 1024) {
+        status.textContent = "請選擇非空且不超過 10 MB 的 CSV。";
+        return;
+      }
       try {
         const content = await file.text();
         if (selectedFile !== file) return;
@@ -1757,12 +1751,16 @@
         if (selectedFile !== file) return;
         if (!response.ok) throw new Error(response.status === 404 ? "請重啟本機服務以讀取 CSV 帳戶。" : result.error);
         csvProfile = result;
+        status.textContent = `已匯入 ${result.transaction_count} 筆 CSV 交易，可繼續匯入其他來源。`;
+        analyzeButton.disabled = analysisBusy;
+        refreshRuleAnalysisAction();
         for (const item of result.accounts) account.add(new Option(item.id, item.id));
         if (result.accounts.length === 1) account.value = result.accounts[0].id;
         fillCompareDates();
       } catch (error) {
         if (selectedFile !== file) return;
         csvProfileStatus = error.message || "無法檢查 CSV。";
+        status.textContent = csvProfileStatus;
       }
       resetSourceComparison();
     }
@@ -1777,17 +1775,20 @@
     function resetSourceComparison() {
       compareRequest?.abort();
       compareRequest = null;
+      compareSnapshot = null;
+      compareDecisions = {};
       compareResult.hidden = true;
       compareResult.replaceChildren();
-      const bankCount = bankConnections.filter(item => item.status === "active").length;
+      const bankCount = bankImports.size;
+      const bankRows = [...bankImports.values()].reduce((total, count) => total + count, 0);
       const csvReady = Boolean(csvProfile);
       const readiness = {
-        api: {ready: bankCount > 0, label: bankCount ? `已就緒 · ${bankCount} 家模擬銀行已授權` : "尚未授權"},
-        csv: {ready: csvReady, label: csvReady ? `已就緒 · ${selectedFile.name}`
+        api: {ready: bankCount > 0, label: bankCount ? `已匯入 ${bankRows} 筆 · ${bankCount} 家銀行` : "尚未匯入授權交易"},
+        csv: {ready: csvReady, label: csvReady ? `已匯入 ${csvProfile.transaction_count} 筆 · ${selectedFile.name}`
           : csvProfileStatus || (selectedFile ? (selectedFile.size && selectedFile.size <= 10 * 1024 * 1024
             ? "正在檢查 CSV…" : "請選擇非空且不超過 10 MB 的 CSV") : "尚未選檔")},
         email: {ready: Boolean(comparisonReceipt), label: comparisonReceipt
-          ? `已就緒 · ${comparisonReceipt.synthetic ? "合成收據" : "Apple 收據"} ${comparisonReceipt.date}` : "尚未讀取收據"},
+          ? `已匯入 ${receiptImports.size} 封收據` : "尚未匯入收據"},
       };
       const availableSources = Object.keys(readiness);
       const readySources = availableSources.filter(key => readiness[key].ready);
@@ -1799,145 +1800,160 @@
       for (const counter of document.querySelectorAll("[data-compare-progress]")) {
         counter.textContent = `${readySources.length}／${availableSources.length} 個已就緒`;
       }
-      compareForm.hidden = readySources.length < 2;
+      compareForm.hidden = !readySources.length;
       for (const input of compareForm.querySelectorAll("[data-compare-source]")) {
         input.disabled = !readiness[input.dataset.compareSource].ready;
         if (input.disabled) input.checked = false;
-        else if (!compareSelectionCustomized) input.checked = readySources.indexOf(input.dataset.compareSource) < 2;
+        else if (!compareSelectionCustomized) input.checked = true;
       }
       const sources = selectedCompareSources();
-      const bankAndCsv = sources.has("api") && sources.has("csv");
-      document.getElementById("compare-bank-field").hidden = compareBank.disabled = !sources.has("api");
+      const canMapAccount = sources.has("api") && sources.has("csv") && Boolean(csvProfile?.accounts.length);
+      document.getElementById("compare-account-confirm-field").hidden = compareConfirm.disabled = !canMapAccount;
+      if (!canMapAccount) compareConfirm.checked = false;
       for (const field of compareForm.querySelectorAll("[data-compare-pair]")) {
-        field.hidden = field.querySelector("input, select").disabled = !bankAndCsv;
+        field.hidden = field.querySelector("input, select").disabled = !compareConfirm.checked;
       }
-      const needsBank = sources.has("api") && !compareBank.value;
-      const missingAccounts = bankAndCsv && csvProfile?.accounts.length === 0;
-      document.getElementById("source-compare-run").disabled = sources.size < 2 || needsBank || missingAccounts;
-      compareStatus.textContent = compareForm.hidden
-        ? `還需要準備 ${2 - readySources.length} 個來源，才能開始比對。`
-        : sources.size < 2 ? "請勾選至少兩個已就緒的來源。"
-        : needsBank ? "請選擇要比對的已授權銀行。"
-        : missingAccounts ? "CSV 沒有帳戶欄位，請選含帳戶識別的檔案，或選 CSV 與 Email 比對。"
-        : bankAndCsv ? "請核對 CSV 的帳戶與匯出日期。"
-        : `已選擇 ${sources.size} 個來源，可以開始比對。`;
+      document.getElementById("source-compare-run").disabled = !sources.size;
+      compareStatus.textContent = sources.size ? `已選擇 ${sources.size} 個已匯入來源。` : "請先匯入並選擇資料來源。";
     }
 
     compareForm.addEventListener("input", event => {
       if (event.target.matches("[data-compare-source]")) compareSelectionCustomized = true;
       if (event.target.name === "csv_account") fillCompareDates();
-      if (event.target !== compareConfirm) {
-        compareConfirm.checked = false;
-      }
       resetSourceComparison();
     });
+    for (const id of ["as-of", "date-field"]) {
+      document.getElementById(id).addEventListener("change", resetSourceComparison);
+    }
     resetSourceComparison();
-    compareForm.addEventListener("submit", async event => {
+
+    compareForm.addEventListener("submit", event => {
       event.preventDefault();
-      const sources = selectedCompareSources();
-      const bankAndCsv = sources.has("api") && sources.has("csv");
-      const connection = bankConnections.find(item => item.bank_id === compareBank.value && item.status === "active");
-      if (sources.size < 2 || (sources.has("api") && !connection) || (sources.has("csv") && !selectedFile)
-        || (sources.has("email") && !comparisonReceipt) || compareRequest) return;
-      if (sources.has("csv") && selectedFile.size > 10 * 1024 * 1024) {
-        compareStatus.textContent = "檔案超過 10 MB，請匯出較小的 CSV 後再試。";
-        return;
+      compareDecisions = {};
+      previewSources();
+    });
+
+    async function sourcePayload() {
+      const sources = [...selectedCompareSources()];
+      const payload = {sources, as_of: document.getElementById("as-of").value,
+        date_field: document.getElementById("date-field").value || null, decisions: {...compareDecisions}};
+      if (sources.includes("api")) payload.access_tokens = [...bankImports.keys()];
+      if (sources.includes("csv")) payload.csv_content = await selectedFile.text();
+      if (sources.includes("email")) payload.receipts = [...receiptImports.values()].map(
+        ({service, date, currency, amount, synthetic}) => ({service, date, currency, amount, synthetic: Boolean(synthetic)})
+      );
+      if (compareConfirm.checked) {
+        const fields = Object.fromEntries(new FormData(compareForm));
+        const bank = bankConnections.find(item => item.bank_id === compareBank.value && bankImports.has(item.token));
+        if (!bank) throw new Error("請選擇已匯入的銀行。");
+        payload.overlap = {
+          access_token: bank.token, csv_account: fields.csv_account,
+          csv_start: fields.csv_start, csv_end: fields.csv_end,
+        };
       }
-      const file = selectedFile;
-      const receipt = comparisonReceipt;
-      const fields = Object.fromEntries(new FormData(compareForm));
+      return payload;
+    }
+
+    async function previewSources() {
+      if (!selectedCompareSources().size || !compareForm.reportValidity() || compareRequest) return;
       const request = new AbortController();
       compareRequest = request;
-      compareStatus.textContent = "正在本機比對交易…";
+      compareSnapshot = null;
+      compareStatus.textContent = "正在本機比對並產生資料集…";
       document.getElementById("source-compare-run").disabled = true;
       try {
-        const content = sources.has("csv") ? await file.text() : null;
-        async function comparePost(endpoint, body) {
-          const response = await fetch(endpoint, {
-            method: "POST", headers: { "Content-Type": "application/json" }, signal: request.signal,
-            body: JSON.stringify(body)
-          });
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.error || "比對失敗。");
-          return data;
-        }
-        const ledgerComparison = bankAndCsv ? await comparePost("/api/open-finance/compare", {
-          ...fields, csv_content: content, access_token: connection.token
-        }) : null;
-        const scopedReceipt = !ledgerComparison || (receipt?.date >= ledgerComparison.common_start && receipt?.date <= ledgerComparison.common_end);
-        const receipts = sources.has("email") && scopedReceipt ? await Promise.allSettled(
-          [...sources].filter(source => source !== "email").map(async source => {
-            const data = await comparePost("/api/source/receipt-candidates", source === "api"
-              ? {source, access_token: connection.token}
-              : {source, csv_content: content, ...(bankAndCsv ? {csv_account: fields.csv_account} : {}) });
-            const candidates = ledgerComparison ? data.receipt_candidates.filter(row => {
-              const date = row.txn_date || row.posted_date;
-              return date >= ledgerComparison.common_start && date <= ledgerComparison.common_end;
-            }) : data.receipt_candidates;
-            return [source, matchEmailReceipt(receipt, candidates)];
-          })
-        ) : [];
+        const payload = await sourcePayload();
         if (request.signal.aborted) return;
-        compareResult.replaceChildren();
-        if (ledgerComparison) renderSourceComparison(ledgerComparison);
-        if (sources.has("email")) renderReceiptComparison(receipt, receipts, scopedReceipt);
-        compareStatus.textContent = receipts.some(item => item.status === "rejected") ? "比對完成，部分來源無法讀取。" : "比對完成。";
+        const response = await fetch("/api/source/preview", {
+          method: "POST", headers: {"Content-Type": "application/json"}, signal: request.signal,
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (request.signal.aborted) return;
+        if (!response.ok) throw new Error(data.error || "比對失敗。");
+        compareSnapshot = {payload, dataset: data};
+        renderDatasetPreview(data);
+        compareStatus.textContent = "比對完成。請查看合併資料集與待核對項目。";
       } catch (error) {
-        if (!request.signal.aborted) compareStatus.textContent = error.message || "無法完成比對。";
+        if (!request.signal.aborted) {
+          compareStatus.textContent = error.message || "無法完成比對。";
+          compareResult.replaceChildren();
+          compareResult.hidden = true;
+        }
       } finally {
         if (compareRequest === request) {
           compareRequest = null;
           document.getElementById("source-compare-run").disabled = false;
         }
       }
+    }
+
+    function renderDatasetPreview(data) {
+      const sourceLabels = {api: "銀行 API", csv: "CSV", email: "Email"};
+      const conflicts = {
+        amount: "交易金額不同", posting_date: "入帳日不同",
+        multiple_different_amounts: "同日有多筆候選",
+        email_match: "收據需要核對交易", email_amount: "外幣收據缺少相符扣款",
+      };
+      const sources = Object.entries(data.source_counts).map(([source, count]) =>
+        `<li>${sourceLabels[source]} ${count} 筆${data.after_date[source] ? `（${data.after_date[source]} 筆晚於分析基準日）` : ""}</li>`
+      ).join("");
+      const preview = data.transactions.map(row =>
+        `<tr><td>${escapeHtml(row.date)}</td><td>${escapeHtml(row.name)}</td><td>${money(row.amount_twd)}</td>
+          <td>${row.references.map(ref => escapeHtml(sourceLabels[ref.source] + (ref.synthetic ? "（合成）" : ""))).join("、")}</td></tr>`
+      ).join("");
+      const pending = data.conflicts.map(item => `<li class="terms-finding">
+        <strong>${escapeHtml(conflicts[item.reason] || "待核對")} · ${item.record_count} 筆</strong>
+        ${item.receipt ? `<p>${escapeHtml(item.receipt.name)} · ${escapeHtml(item.receipt.date)} · ${escapeHtml(item.receipt.currency)} ${escapeHtml(item.receipt.amount)}</p>` : ""}
+        ${item.rows.map(row => `<p>${escapeHtml(row.id)} · ${escapeHtml(row.name)} · ${escapeHtml(row.date)} · ${money(row.amount_twd)}</p>`).join("")}
+        <label>採用方式 <select data-conflict-id="${escapeHtml(item.id)}">${item.options.map(option =>
+          `<option value="${escapeHtml(option.value)}" ${option.value === item.choice ? "selected" : ""}>${escapeHtml(option.label)}</option>`).join("")}</select></label>
+      </li>`).join("");
+      compareResult.innerHTML = `<section class="source-tools">
+        <h3>合併資料集</h3>
+        <ul>${sources}</ul>
+        <p><strong>合併後 ${data.transaction_count} 筆</strong> · 合併重複 ${data.duplicate_count} 筆 · 待核對 ${data.unresolved_count} 組</p>
+        ${!data.account_confirmed && data.source_counts.api !== undefined && data.source_counts.csv !== undefined
+          ? '<p class="subtle">銀行 API 和 CSV 暫以不同帳戶列計。若兩者來自同一帳戶，請勾選並指定對應帳戶再比對。</p>' : ""}
+        ${pending ? `<h4>待核對的資料</h4><p class="subtle">預設暫不納入待核對資料。可選擇採用方式後重新查看筆數。</p><ul>${pending}</ul>` : ""}
+        ${preview ? `<div class="comparison-groups dataset-preview" role="region" aria-labelledby="dataset-preview-caption" tabindex="0">
+          <table><caption id="dataset-preview-caption">資料集預覽（最多 ${new Intl.NumberFormat("zh-TW").format(data.preview_limit ?? 12)} 筆）</caption>
+          <thead><tr><th>日期</th><th>帳單描述</th><th>金額</th><th>來源</th></tr></thead>
+          <tbody>${preview}</tbody></table></div>` : "<p>目前沒有可納入的交易。</p>"}
+        <div class="terms-actions">
+          <button type="button" class="button button-primary" data-confirm-source-dataset ${data.transaction_count ? "" : "disabled"}>確認資料集並開始分析</button>
+        </div>
+      </section>`;
+      compareResult.hidden = false;
+    }
+    compareResult.addEventListener("click", async event => {
+      const button = event.target.closest("[data-confirm-source-dataset]");
+      const snapshot = compareSnapshot;
+      if (!button || !snapshot || compareRequest || analysisBusy) return;
+      const {payload, dataset} = snapshot;
+      button.disabled = true;
+      setLoading(true);
+      compareStatus.textContent = "正在分析已確認的資料集…";
+      try {
+        const applied = await analyze({
+          ...payload, dataset_id: dataset.dataset_id,
+          ...(payload.sources.includes("csv") ? {renewal_firewall: csvRules} : {}),
+        }, "/api/source/analyze", () => compareSnapshot === snapshot);
+        if (applied) compareStatus.textContent = "已將資料集用於我的訂閱與條款與權益。";
+      } catch (error) {
+        if (compareSnapshot === snapshot) compareStatus.textContent = error.message || "無法分析資料集。";
+      } finally {
+        setLoading(false);
+        if (button.isConnected) button.disabled = false;
+      }
     });
-
-    function renderReceiptComparison(receipt, matches, inScope) {
-      const statuses = {matched: "找到一筆相符交易", posting_only: "僅入帳日相符，請核對實際交易日",
-        ambiguous: "有多筆候選，請逐筆核對", unmatched: "在所選帳單中未找到相符交易"};
-      compareResult.insertAdjacentHTML("beforeend", `<section class="source-tools">
-        <h3>${receipt.synthetic ? "合成 " : ""}Email 收據對照</h3>
-        <p>${escapeHtml(receipt.service)} · ${escapeHtml(receipt.date)} · ${escapeHtml(receipt.currency)} ${escapeHtml(receipt.amount)}</p>
-        ${receipt.synthetic ? '<p class="subtle">這封收據來自合成案例。所選帳單可能沒有這筆範例交易。</p>' : ""}
-        ${inScope ? matches.map(item => {
-          if (item.status === "rejected") return `<p>${escapeHtml(item.reason.message || "無法讀取交易來源。")}</p>`;
-          const [source, match] = item.value;
-          return `<div class="terms-finding"><strong>${source === "api" ? "銀行 API" : "CSV"} · ${statuses[match.status]}</strong>
-            ${match.matches.map(row => `<p>${receiptTransactionLabel(row)}</p>`).join("")}</div>`;
-        }).join("") : "<p>這封收據的交易日不在銀行 API 與 CSV 的共同期間內。</p>"}
-      </section>`);
-      compareResult.hidden = false;
-    }
-
-    function renderSourceComparison(result) {
-      const labels = {
-        matched: "兩邊都查到", api_only: "只在 API", csv_only: "只在 CSV",
-        difference: "欄位有差異", ambiguous: "多筆候選，待核對", outside_scope: "期間外或資料不足"
-      };
-      const reasons = {
-        posting_date: "入帳日不同", amount: "同日、同帳單描述，金額不同",
-        multiple_different_amounts: "同日同描述有多筆候選",
-        outside_period: "交易日在共同期間以外", missing_date: "缺交易日", missing_merchant: "缺帳單描述"
-      };
-      function formatSide(rows, count) {
-        if (!count) return "—";
-        const entries = rows.map(row => [row.id, row.transaction_date || "缺交易日",
-          row.posted_date ? `入帳 ${row.posted_date}` : "", money(row.amount_twd)].filter(Boolean).join(" · "));
-        if (count > rows.length) entries.push(`另有 ${count - rows.length} 筆`);
-        return escapeHtml(entries.join("；"));
-      }
-      function formatBucket([key, bucket]) {
-        return `<details><summary><strong>${labels[key]}</strong> · API ${bucket.api_count} 筆 ／ CSV ${bucket.csv_count} 筆</summary>
-          ${bucket.samples.length ? `<ul>${bucket.samples.map(sample => `<li>
-            ${sample.reason ? `<strong>${reasons[sample.reason]}</strong><br>` : ""}
-            API　${formatSide(sample.api, sample.api_count)}<br>CSV　${formatSide(sample.csv, sample.csv_count)}</li>`).join("")}</ul><p class="subtle">最多預覽 6 組，筆數包含全部結果。</p>`
-              : "<p>這一類沒有紀錄。</p>"}</details>`;
-      }
-      compareResult.innerHTML = `<p><strong>${escapeHtml(result.bank_name)}</strong> · 共同期間 ${escapeHtml(result.common_start)} 至 ${escapeHtml(result.common_end)}</p>
-        <p class="subtle">略過 CSV 中其他或未識別帳戶的 ${result.csv_other_account_count} 筆。單一來源出現的紀錄是核對線索；這份比對不會變更訂閱分析。</p>
-        <div class="comparison-groups">${Object.entries(result.buckets).map(formatBucket).join("")}</div>`;
-      compareResult.hidden = false;
-    }
+    compareResult.addEventListener("change", event => {
+      const control = event.target.closest("[data-conflict-id]");
+      if (!control || compareRequest) return;
+      compareDecisions[control.dataset.conflictId] = control.value;
+      for (const item of compareResult.querySelectorAll("[data-conflict-id]")) item.disabled = true;
+      previewSources();
+    });
 
     function reviewConsent() {
       const bank = simulatedBanks.find(item => item.bank_id === document.getElementById("bank-select").value);
@@ -2021,27 +2037,35 @@
       renderConnections();
     }
 
-    async function analyzeOpenFinance() {
-      if (analysisBusy) return;
-      const tokens = bankConnections.filter(item => item.status === "active").map(item => item.token);
-      if (!tokens.length) return;
-      setLoading(true);
-      try {
-        await analyze({
-          access_tokens: tokens,
-          as_of: document.getElementById("as-of").value
-        }, "/api/open-finance/analyze");
-      } catch (error) {
-        showError(error.message || "無法取得授權交易資料。");
-        await Promise.all(bankConnections.map(refreshConnection));
-        renderConnections();
-      } finally {
-        setLoading(false);
-      }
+    async function importOpenFinance() {
+      if (analysisBusy || bankImportBusy) return;
+      const active = bankConnections.filter(item => item.status === "active");
+      if (!active.length) return;
+      const status = document.getElementById("bank-import-status");
+      bankImportBusy = true;
+      document.getElementById("open-finance-analyze-button").disabled = true;
+      status.textContent = "正在匯入授權交易…";
+      const imported = await Promise.allSettled(active.map(async connection => {
+        const response = await fetch("/api/transactions", {
+          headers: {"Authorization": `Bearer ${connection.token}`}
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        if (bankConnections.includes(connection) && connection.status === "active") {
+          bankImports.set(connection.token, data.transaction_count);
+        }
+      }));
+      const failed = imported.filter(item => item.status === "rejected").length;
+      if (failed) await Promise.all(bankConnections.map(refreshConnection));
+      bankImportBusy = false;
+      renderConnections();
+      const count = [...bankImports.values()].reduce((total, rows) => total + rows, 0);
+      status.textContent = `已匯入 ${count} 筆銀行交易。${failed ? ` ${failed} 家未能讀取，請檢查授權。` : "可繼續匯入其他來源。"}`;
     }
 
-    async function analyze(payload, endpoint = "/api/analyze") {
+    async function analyze(payload, endpoint = "/api/analyze", canApply = () => true) {
       const startView = activeView();
+      const startRoute = window.location.hash;
       const version = ++analysisVersion;
       const response = await fetch(endpoint, {
         method: "POST",
@@ -2049,15 +2073,26 @@
         body: JSON.stringify({ ...payload, feedback_rules: readFeedbackRules() })
       });
       const data = await response.json();
-      if (version !== analysisVersion) return;
+      if (version !== analysisVersion || !canApply()) return false;
       if (!response.ok) throw new Error(data.error || "分析失敗，請檢查輸入資料。");
       receiptNames.clear();
       clearReceiptResult();
       currentResult = data;
-      appleCandidateIds = new Set((data.receipt_candidates || []).map(row => row.txn_id));
+      const candidates = new Map((data.receipt_candidates || []).map(row => [row.txn_id, row]));
+      appleCandidateIds = new Set(candidates.keys());
+      for (const evidence of data.imported_receipt_names || []) {
+        const row = candidates.get(evidence.txn_id);
+        if (row) receiptNames.set(row.txn_id, {...row, service: evidence.service});
+      }
       resetReviewProgress();
-      updateSubscriptionNews(data);
-      updateTermsSubscriptions(data.subscriptions);
+      const termServices = data.subscriptions.concat(
+        [...receiptNames.values()].map(row => ({canonical_name: row.service, status: "suspected"}))
+      );
+      updateSubscriptionNews({...data, subscriptions: termServices});
+      updateTermsSubscriptions(termServices);
+      const termsCase = document.getElementById("terms-case-status");
+      termsCase.hidden = data.source !== "multi_source";
+      termsCase.textContent = termsCase.hidden ? "" : `已分析本次資料集的 ${data.transaction_count} 筆交易。`;
       subscriptionPage = 0;
       subscriptionSearch.value = "";
       const categories = [...new Set(data.subscriptions.map(item => item.category || "未分類"))].sort((a, b) => a.localeCompare(b, "zh-TW"));
@@ -2066,30 +2101,37 @@
       renderSummary();
       renderReview();
       renderSubscriptions();
-      if ((startView === "data" || startView === "rules") && activeView() === startView) window.location.hash = "review";
+      if ((startView === "data" || startView === "rules") && window.location.hash === startRoute) window.location.hash = "review";
       else showView();
+      return true;
     }
 
     document.querySelector("[data-exit-demo]").addEventListener("click", () => {
-      if (currentResult?.source !== "demo") return;
+      if (!currentResult) return;
+      const isDemo = currentResult.source === "demo";
       analysisVersion += 1;
       currentResult = null;
+      appleCandidateIds.clear();
+      document.getElementById("terms-case-status").hidden = true;
       resetReviewProgress();
       reviewAttentionServices.clear();
       receiptNames.clear();
       clearReceiptResult();
-      if (comparisonReceipt?.synthetic) setComparisonReceipt();
+      if (isDemo) {
+        for (const [key, receipt] of receiptImports) {
+          if (receipt.synthetic) receiptImports.delete(key);
+        }
+        renderReceiptImports();
+      }
+      resetSourceComparison();
       updateSubscriptionNews({});
       updateTermsSubscriptions([]);
       for (const id of ["review-list", "review-summary", "metrics", "subscription-list", "confirmed-receipt-list",
         "knowledge-suggestions", "portfolio-result", "portfolio-items", "portfolio-budget-chart", "portfolio-category-chart"]) {
         document.getElementById(id).replaceChildren();
       }
+      window.location.hash = "data";
       showView(true);
-      if (!document.getElementById("analysis-empty").hidden) {
-        document.getElementById("analysis-empty-title").scrollIntoView({block: "nearest"});
-        document.querySelector("#analysis-empty a").focus({preventScroll: true});
-      }
     });
 
     function renderSummary() {
@@ -2103,12 +2145,13 @@
       document.getElementById("metrics").innerHTML = metrics.map(([label, value, note]) =>
         `<div class="metric"><div class="metric-label">${escapeHtml(label)}</div><div class="metric-value">${escapeHtml(value)}</div><div class="metric-note">${escapeHtml(note)}</div></div>`
       ).join("");
-      const source = data.source === "open_finance" ? `銀行 API（${data.institutions.length} 個模擬帳戶）`
+      const source = data.source === "multi_source" ? `本次資料集（${data.transaction_count} 筆）`
+        : data.source === "open_finance" ? `銀行 API（${data.institutions.length} 個模擬帳戶）`
         : data.source === "demo" ? "模擬範例" : "你匯入的 CSV";
       document.getElementById("analysis-source-label").textContent = source;
       const date = document.getElementById("analysis-reference-date");
       date.dateTime = date.textContent = data.as_of;
-      document.querySelector("[data-exit-demo]").hidden = data.source !== "demo";
+      document.querySelector("[data-exit-demo]").hidden = false;
       renderPortfolioOptimizer();
       renderKnowledgeSuggestions();
     }
@@ -3020,24 +3063,67 @@
       compareForm.querySelector('[data-compare-source="email"]').checked = true;
       resetSourceComparison();
     });
-    function setComparisonReceipt(receipt = null) {
-      if (!comparisonReceipt && !receipt) return;
-      comparisonReceipt = receipt;
+    function receiptImportKey(receipt) {
+      return JSON.stringify([receipt.synthetic, receipt.service, receipt.date, receipt.currency, receipt.amount]);
+    }
+    function renderReceiptImports() {
+      const list = document.getElementById("receipt-import-list");
+      list.replaceChildren(...[...receiptImports.entries()].map(([key, receipt]) => {
+        const row = document.createElement("li");
+        row.textContent = `${receipt.service} · ${receipt.date} · ${receipt.currency} ${receipt.amount} ${receipt.synthetic ? "（合成）" : ""} `;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "feedback-button";
+        remove.textContent = "移除";
+        remove.addEventListener("click", () => {
+          receiptImports.delete(key);
+          renderReceiptImports();
+        });
+        row.append(remove);
+        return row;
+      }));
+      comparisonReceipt = [...receiptImports.values()].at(-1) || null;
+      document.getElementById("receipt-import-status").textContent = receiptImports.size
+        ? `已匯入 ${receiptImports.size} 封訂閱收據，可繼續匯入其他來源。` : "尚未匯入收據。";
+      document.getElementById("clear-imported-receipts").hidden = !receiptImports.size;
       resetSourceComparison();
     }
+    function importReceipts(receipts) {
+      const additions = new Map(receipts.map(receipt => [receiptImportKey(receipt), receipt]));
+      const remaining = [...additions.keys()].filter(key => !receiptImports.has(key));
+      if (receiptImports.size + remaining.length > 50) {
+        throw new Error("本次最多匯入 50 封收據，請先移除不用的收據。");
+      }
+      if (remaining.length) {
+        for (const key of remaining) receiptImports.set(key, additions.get(key));
+        renderReceiptImports();
+      }
+      return remaining.length;
+    }
+    function importReceipt(receipt) {
+      try {
+        importReceipts([receipt]);
+        return true;
+      } catch (error) {
+        receiptResult.textContent = error.message;
+        return false;
+      }
+    }
+    document.getElementById("clear-imported-receipts").addEventListener("click", () => {
+      receiptImports.clear();
+      renderReceiptImports();
+    });
     receiptInput.addEventListener("input", () => {
       receiptFileVersion += 1;
       receiptFromExample = false;
-      setComparisonReceipt();
       clearReceiptResult();
     });
     receiptSource.addEventListener("change", clearReceiptResult);
-    function clearReceipt(keepComparison = false) {
+    function clearReceipt() {
       receiptFileVersion += 1;
       receiptFile.value = "";
       receiptInput.value = "";
       receiptFromExample = false;
-      if (!keepComparison) setComparisonReceipt();
       clearReceiptResult();
     }
     receiptFile.addEventListener("change", async () => {
@@ -3046,7 +3132,6 @@
       if (!file) return;
       const version = ++receiptFileVersion;
       receiptFromExample = false;
-      setComparisonReceipt();
       clearReceiptResult();
       try {
         if (!/\.txt$/i.test(file.name) || file.size > 64000) {
@@ -3085,8 +3170,7 @@
       document.getElementById(`receipt-example-${key}`).addEventListener("click", () => {
         receiptFileVersion += 1;
         receiptFromExample = true;
-        setComparisonReceipt();
-        receiptInput.value = emailReceiptExamples[key];
+          receiptInput.value = emailReceiptExamples[key];
         receiptSource.value = currentResult?.demo_variant === "expanded" ? "analysis" : "synthetic";
         clearReceiptResult();
       });
@@ -3099,7 +3183,7 @@
       const synthetic = receiptSource.value === "synthetic";
       const analysis = currentResult;
       const receipt = parseEmailReceipt(receiptInput.value);
-      setComparisonReceipt(receipt.status === "subscription" ? {...receipt, synthetic: receiptFromExample} : null);
+      if (receipt.status === "subscription" && !importReceipt({...receipt, synthetic: receiptFromExample})) return;
       const candidates = synthetic ? emailReceiptExampleTransactions : analysis?.receipt_candidates || [];
       const result = matchEmailReceipt(receipt, candidates);
       const messages = {
@@ -3109,7 +3193,7 @@
         ambiguous: synthetic ? "找到多筆合成扣款候選。" : "有多筆候選，請選擇要補名的交易。",
         matched: synthetic ? "已配對一筆合成 Apple 扣款。" : "找到一筆相符的 Apple 扣款。請確認是否要補上方案名稱。",
         posting_only: "只找到一筆入帳日期候選，仍需核對實際交易日期。",
-        unmatched: !synthetic && !currentResult ? "已讀到訂閱訊號。請先到資料來源分析帳單，再回來核對。" : "已讀到訂閱訊號，但交易來源沒有相符的 Apple 扣款。",
+        unmatched: !synthetic && !currentResult ? "已匯入訂閱收據，可繼續匯入其他來源或前往多來源比對。" : "已讀到訂閱訊號，但交易來源沒有相符的 Apple 扣款。",
       };
       const details = receipt.status === "subscription" ? `<p>${escapeHtml(receipt.service)} · ${escapeHtml(receipt.cycle || "週期待確認")} · ${escapeHtml(receipt.currency)} ${escapeHtml(receipt.amount)} · ${escapeHtml(receipt.date)}</p>` : "";
       const canConfirm = !synthetic && analysis && result.matches.length > 0;
@@ -3148,7 +3232,7 @@
         const name = confirmedReceiptName(receipt, result.matches, selection(), postingVerified.checked);
         if (!name) return;
         receiptNames.set(name.txn_id, name);
-        clearReceipt(true);
+        clearReceipt();
         renderSubscriptions();
         receiptResult.innerHTML = `<div class="terms-finding"><strong>已補名為 ${escapeHtml(name.service)}</strong>
           <p>${receiptTransactionLabel(name)}</p><div class="review-help"><a href="#subscriptions">查看我的訂閱</a><a href="#data-compare" data-use-receipt>用這封收據做多來源比對</a></div></div>`;
@@ -3171,7 +3255,7 @@
         <button type="button" class="feedback-button" data-remove-receipt="${escapeHtml(name.txn_id)}">移除補名</button></article>`).join("");
     }
     const {updateSubscriptionNews, updateTermsSubscriptions} = setupTermsWorkspace(list);
-    setupMailboxWorkspace();
+    setupMailboxWorkspace(importReceipts, () => document.getElementById("as-of").value);
 
     function cancellationStepDifference(difficulty) {
       return Math.max(-Infinity, ...(difficulty?.paths || []).map(path => path.step_difference ?? -Infinity));
@@ -3466,11 +3550,11 @@
     function setLoading(value) {
       analysisBusy = value;
       loading.style.display = value ? "block" : "none";
-      analyzeButton.disabled = value || !selectedFile;
+      analyzeButton.disabled = value || !csvProfile;
       analysisExampleButtons.forEach(button => { button.disabled = value; });
       refreshRuleAnalysisAction();
       document.getElementById("open-finance-analyze-button").disabled =
-        value || !bankConnections.some(item => item.status === "active");
+        value || bankImportBusy || !bankConnections.some(item => item.status === "active");
       document.getElementById("grant-consent-button").disabled = value;
       document.getElementById("review-consent-button").disabled = value || bankConnections.length >= 3;
       chooseFileButton.disabled = value;

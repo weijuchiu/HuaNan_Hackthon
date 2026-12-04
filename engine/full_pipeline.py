@@ -169,7 +169,7 @@ def _knowledge_suggestions(groups):
 
 def run_full_pipeline(input_path, alias_path, rules_dir, as_of=None,
                       date_field=None, minimal=False, feedback_rules=None,
-                      firewall_options=None, coverage="limited", additional_rules=None):
+                      firewall_options=None, coverage="limited", additional_rules=None, *, per_row_date=False):
     as_of = as_of or config.AS_OF
     if not isinstance(as_of, date):
         as_of = date.fromisoformat(str(as_of))
@@ -186,6 +186,7 @@ def run_full_pipeline(input_path, alias_path, rules_dir, as_of=None,
         catalog=rules["subscription_catalog"],
         feedback_rules=feedback_rules,
         as_of=as_of,
+        per_row_date=per_row_date,
     )
     rules["usage_signal_map"] = config.USAGE_SIGNAL_MAP
     example_path = Path(__file__).resolve().parents[1] / "mock_data" / "output" / "transactions_mock.csv"

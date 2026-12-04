@@ -58,18 +58,19 @@ def _timestamp(value, row_number):
         raise ValueError(f"Invalid txn_at at row {row_number}: expected an ISO timestamp with time zone") from error
 
 
-def load_transactions(rows, date_field=None, minimal=False):
+def load_transactions(rows, date_field=None, minimal=False, *, per_row_date=False):
     """Normalize CSV-like rows while tolerating absent optional columns."""
     loaded = []
     source_ids = {}
     imports = {}
     for row_number, raw in enumerate(rows, 1):
         row = dict(raw)
-        if date_field:
-            selected_field = date_field
-            date_value = row.get(date_field)
+        preferred = date_field or (row.get("_case_date_field") if per_row_date else None)
+        if preferred:
+            selected_field = preferred
+            date_value = row.get(preferred)
             if date_value in (None, ""):
-                raise ValueError("No value for requested date field: %s" % date_field)
+                raise ValueError("No value for requested date field: %s" % preferred)
         else:
             selected_field = None
             date_value = None
@@ -173,9 +174,9 @@ def load_transactions(rows, date_field=None, minimal=False):
     return loaded
 
 
-def read_transactions(path, date_field=None, minimal=False):
+def read_transactions(path, date_field=None, minimal=False, *, per_row_date=False):
     if isinstance(path, list):
-        return load_transactions(path, date_field=date_field, minimal=minimal)
+        return load_transactions(path, date_field=date_field, minimal=minimal, per_row_date=per_row_date)
     with open(path, "r", encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     return load_transactions(rows, date_field=date_field, minimal=minimal)

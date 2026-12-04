@@ -20,13 +20,15 @@ def _sample(row):
     }
 
 
-def reconcile_transactions(api_rows, csv_rows, start, end, sample_limit=6):
+def reconcile_transactions(api_rows, csv_rows, start, end, sample_limit=6, on_group=None):
     """Use actual transaction dates for scope and withhold ambiguous pairings."""
     kinds = ("matched", "api_only", "csv_only", "difference", "ambiguous", "outside_scope")
     result = {kind: {"api_count": 0, "csv_count": 0, "samples": []} for kind in kinds}
     groups = defaultdict(lambda: {"api": [], "csv": []})
 
     def record(kind, api=(), csv=(), reason=None):
+        if on_group is not None:
+            on_group(kind, api, csv, reason)
         bucket = result[kind]
         bucket["api_count"] += len(api)
         bucket["csv_count"] += len(csv)

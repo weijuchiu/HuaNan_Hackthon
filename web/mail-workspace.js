@@ -31,27 +31,70 @@ function classifyMailboxMessage(subject, snippet) {
   return flags[6] ? "取消或解約通知" : flags[5] ? "續約提醒" : "扣款或續訂收據";
 }
 
-const sampleMailbox = [
-  {subject: "iCloud+ 訂閱已續訂", snippet: "自動扣款成功。這是本期訂閱收據。", date: "2026-11-05"},
-  {subject: "Your Notion subscription will renew soon", snippet: "Upcoming renewal for your workspace.", date: "2026-11-04"},
-  {subject: "Netflix 取消訂閱確認", snippet: "已取消續約，會籍將維持到計費週期結束。", date: "2026-11-03"},
-  {subject: "Subscribe today for a 40% discount", snippet: "Our best sale offer ends this week.", date: "2026-11-03"},
-  {subject: "您的購物訂單已出貨", snippet: "一般購物付款收據，品項已出貨。", date: "2026-11-02"},
+const demoPlans = [
+  ["iCloud+ 200 GB", 90], ["Apple Music", 165], ["Apple TV+", 250],
+  ["Apple Arcade", 220], ["YouTube Premium", 199], ["Disney+", 270],
+  ["Spotify Premium", 149], ["Notion Plus", 320], ["Canva Pro", 390],
+  ["StudyFlow", 120], ["晨星日曆", 60], ["慢讀書房", 180],
+  ["Focus Garden", 80], ["有聲日記", 150], ["Sketch Notes", 130],
+  ["山海地圖", 100], ["小廚日常", 110], ["Film Lab", 210],
+  ["Doodle Studio", 160], ["居家瑜珈", 200], ["晴雨天氣", 70],
+  ["Recipe Vault", 140], ["樂器練習室", 190], ["Daily Journal", 95],
+  ["跑步紀錄", 155], ["語言練習", 175], ["Cloud Gallery", 240],
+  ["好眠時鐘", 85], ["Plant Journal", 105], ["Photo Deck", 230],
 ];
 
-function setupMailboxWorkspace() {
+function demoMailbox(asOf, days) {
+  const reference = Date.parse(`${asOf}T00:00:00Z`);
+  const dateAt = offset => new Date(reference - offset * 86400000).toISOString().slice(0, 10);
+  const receipts = demoPlans.map(([service, amount], index) => {
+    const date = dateAt(1 + index % 27);
+    return {
+      subject: `${service} 訂閱已續訂`, snippet: "自動扣款成功。這是本期訂閱收據。", date,
+      receipt: {service, cycle: "每月", date, currency: "TWD", amount: receiptAmountKey(amount), synthetic: true},
+    };
+  });
+  const other = [
+    ["有聲日記即將續訂", "即將續訂，請查看下一期帳單。", 2],
+    ["Cloud Gallery subscription will renew soon", "Upcoming renewal for your plan.", 7],
+    ["語言練習即將續約", "訂閱即將到期並自動續約。", 17],
+    ["每日拼圖取消訂閱確認", "已取消續約，訂閱維持到本期結束。", 4],
+    ["數位報刊取消訂閱", "已取消訂閱。", 12],
+    ["Sketch Notes 取消訂閱確認", "取消續訂成功。", 35],
+    ["手帳素材週末優惠", "限時促銷搶購和特價折扣。", 3],
+    ["您的購物訂單已出貨", "一般購物付款收據，品項已出貨。", 6],
+    ["語言電子報", "本週電子報含促銷與折扣。", 11],
+    ["訂閱週報促銷", "訂閱優惠折扣，請參考本期電子報。", 20],
+    ["年度創作工具取消訂閱", "已取消續約，會籍將維持到計費週期結束。", 120],
+  ].map(([subject, snippet, offset]) => ({subject, snippet, date: dateAt(offset)}));
+  const start = dateAt(days - 1);
+  return receipts.concat(other).filter(message => message.date >= start)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function setupMailboxWorkspace(importReceipts, readReferenceDate) {
   const status = document.getElementById("mail-status");
   const result = document.getElementById("mail-results");
   const connect = document.getElementById("gmail-connect");
   const disconnect = document.getElementById("gmail-disconnect");
   const search = document.getElementById("gmail-search");
   const demo = document.getElementById("mail-demo");
+  const demoConsent = document.getElementById("mail-demo-consent");
+  const demoAllow = document.getElementById("mail-demo-allow");
+  const demoCancel = document.getElementById("mail-demo-cancel");
+  const demoSearch = document.getElementById("mail-demo-search");
+  const demoDisconnect = document.getElementById("mail-demo-disconnect");
+  const demoStatus = document.getElementById("mail-demo-status");
+  const windowSelect = document.getElementById("mail-window");
   let active = null;
+  let demoAuthorized = false;
+  let showingDemo = false;
   const failedConsent = new URLSearchParams(location.search).get("mail") === "unavailable";
 
   function clearResults() {
     active?.abort();
     active = null;
+    showingDemo = false;
     result.replaceChildren();
     search.disabled = false;
   }
@@ -64,31 +107,99 @@ function setupMailboxWorkspace() {
       disconnect.hidden = search.hidden = !connected;
       status.textContent = connected ? "Gmail 已唯讀連結。可開始搜尋。"
         : configured ? (failedConsent ? "未完成 Gmail 授權，可重新連結。" : "請先由 Google 授權唯讀連結。")
-        : "本機尚未設定 Gmail OAuth。可先試跑合成信箱。";
+        : "本機尚未設定 Gmail OAuth，可使用模擬信箱。";
     } catch {
-      status.textContent = "目前無法讀取連線狀態，可先試跑合成信箱。";
+      status.textContent = "目前無法讀取 Gmail 連線狀態，可使用模擬信箱。";
     }
   }
   function showMessages({messages, more, failed = 0}, synthetic) {
+    showingDemo = synthetic;
     const candidates = messages.flatMap(message => {
       const type = classifyMailboxMessage(message.subject, message.snippet);
       return type ? [{message, type}] : [];
     });
     const summary = document.createElement("p");
     summary.textContent = `${synthetic ? "合成信箱" : "Gmail"} · 已檢查 ${messages.length} 封 · 找到 ${candidates.length} 封訂閱相關信。${more ? " 另有符合關鍵字的郵件，可縮短期間再查。" : ""}${failed ? ` ${failed} 封未能讀取。` : ""}`;
+    const scroller = document.createElement("div");
+    scroller.className = "mail-message-scroll";
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region");
+    scroller.setAttribute("aria-label", "訂閱郵件搜尋結果");
     const list = document.createElement("ul");
     for (const {message, type} of candidates) {
       const row = document.createElement("li");
       const subject = document.createElement("strong");
       subject.textContent = message.subject || "無主旨";
       row.append(subject, ` · ${type}${message.date ? ` · ${message.date}` : ""}`);
+      if (message.receipt) row.append(` · NT$ ${Number(message.receipt.amount)}`);
       list.append(row);
     }
-    result.replaceChildren(summary, list);
+    scroller.append(list);
+    result.replaceChildren(summary);
+    if (candidates.length) result.append(scroller);
+
+    const receipts = candidates.flatMap(({message}) => message.receipt ? [message.receipt] : []);
+    if (synthetic && receipts.length) {
+      const actions = document.createElement("div");
+      actions.className = "terms-actions";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "button button-primary";
+      button.textContent = `匯入 ${receipts.length} 封模擬收據`;
+      const status = document.createElement("p");
+      status.className = "subtle";
+      status.setAttribute("role", "status");
+      button.addEventListener("click", () => {
+        if (!demoAuthorized) return;
+        try {
+          const added = importReceipts(receipts);
+          status.textContent = added ? `已新增 ${added} 封至多來源比對。` : "本批收據已經匯入。";
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      });
+      actions.append(button);
+      result.append(actions, status);
+    }
+  }
+
+  function renderDemoAuthorization(message) {
+    demo.hidden = demoAuthorized;
+    demoSearch.hidden = demoDisconnect.hidden = !demoAuthorized;
+    demoConsent.hidden = true;
+    demo.setAttribute("aria-expanded", "false");
+    demoStatus.textContent = message;
   }
   demo.addEventListener("click", () => {
+    demoConsent.hidden = false;
+    demo.setAttribute("aria-expanded", "true");
+    demoAllow.focus();
+  });
+  demoCancel.addEventListener("click", () => {
+    renderDemoAuthorization("已取消模擬授權。");
+    demo.focus();
+  });
+  demoAllow.addEventListener("click", () => {
+    if (demoConsent.hidden) return;
+    demoAuthorized = true;
+    renderDemoAuthorization("模擬信箱已取得 OAuth 2.0 唯讀授權，可以開始搜尋。");
+    demoSearch.focus();
+  });
+  demoSearch.addEventListener("click", () => {
+    if (!demoAuthorized) return;
     clearResults();
-    showMessages({messages: sampleMailbox}, true);
+    const asOf = receiptDate(readReferenceDate());
+    if (!asOf) {
+      result.textContent = "請先設定有效的分析基準日。";
+      return;
+    }
+    showMessages({messages: demoMailbox(asOf, Number(windowSelect.value))}, true);
+  });
+  demoDisconnect.addEventListener("click", () => {
+    demoAuthorized = false;
+    if (showingDemo) clearResults();
+    renderDemoAuthorization("已撤銷模擬信箱的唯讀授權。");
+    demo.focus();
   });
   disconnect.addEventListener("click", async () => {
     clearResults();
@@ -107,7 +218,7 @@ function setupMailboxWorkspace() {
     search.disabled = true;
     result.textContent = "正在搜尋訂閱相關郵件…";
     try {
-      const days = Number(document.getElementById("mail-window").value);
+      const days = Number(windowSelect.value);
       const reply = await fetch("/api/mail/search", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({days}), signal: request.signal,
@@ -125,6 +236,10 @@ function setupMailboxWorkspace() {
       }
     }
   });
-  window.addEventListener("pagehide", clearResults);
+  window.addEventListener("pagehide", () => {
+    clearResults();
+    demoAuthorized = false;
+    renderDemoAuthorization("模擬信箱尚未授權。");
+  });
   refreshMailStatus();
 }

@@ -27,6 +27,7 @@ class LocalUIAnalysisTests(unittest.TestCase):
             "no-account,,2026-12-01,2026-12-02,30,OTHER\n"
         )
         self.assertEqual(ui_server.csv_comparison_profile({"csv_content": content}), {
+            "transaction_count": 4,
             "accounts": [
                 {"id": "card_a", "start": "2026-11-05", "end": "2026-11-15"},
                 {"id": "card_b", "start": "2026-10-01", "end": "2026-10-01"},
