@@ -26,6 +26,7 @@ from public_terms_search import check_brand_terms, read_searched_terms, search_t
 from mailbox_reader import (MAIL_COOKIE, begin_gmail, browser_session, finish_gmail, forget_gmail,
                             gmail_token, oauth_settings, search_gmail)
 from public_news import public_brand, search_public_news
+from public_news_summary import NewsModelUnavailable, sign_news_titles, summarize_news
 
 
 ROOT = Path(__file__).resolve().parent
@@ -367,7 +368,7 @@ def expanded_demo_csv():
     rows, _, _ = expanded_demo_input()
     fields = list(dict.fromkeys(key for row in rows for key in row))
     output = io.StringIO(newline="")
-    writer = csv.DictWriter(output, fieldnames=fields)
+    writer = csv.DictWriter(output, fieldnames=fields, lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
     return output.getvalue().encode("utf-8-sig")
@@ -756,6 +757,18 @@ class UIRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/contracts/extract":
             self._extract_local_contract()
             return
+        if path == "/api/public-news/summary":
+            try:
+                if not 0 < int(self.headers.get("Content-Length", "0")) <= 32768:
+                    raise ValueError("新聞標題資料過長。")
+                result = summarize_news(self._read_json_payload())
+            except (ValueError, OverflowError) as error:
+                self._send_error_message(400, str(error))
+            except NewsModelUnavailable:
+                self._send_error_message(503, "AI 目前無法產生摘要。")
+            else:
+                self._send_json(200, result)
+            return
         if path == "/api/public-news":
             self._lookup_public_news()
             return
@@ -852,6 +865,8 @@ class UIRequestHandler(BaseHTTPRequestHandler):
         except (OSError, ValueError, ParseError):
             self._send_error_message(502, "目前無法取得即時新聞，可開啟下方公開新聞搜尋。")
             return
+        if result["articles"]:
+            result["summary_signature"] = sign_news_titles([article["title"] for article in result["articles"]])
         self._send_json(200, result)
 
     def do_DELETE(self):

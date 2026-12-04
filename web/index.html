@@ -1020,20 +1020,25 @@
             <p><a href="#data">前往資料來源</a></p>
             <div class="terms-actions">
               <button id="csv-news-run" type="button" class="button button-primary" disabled>確認並查詢勾選品牌</button>
-              <button id="csv-news-cancel" type="button" class="button button-secondary" hidden>停止查詢</button>
             </div>
-            <p id="csv-news-status" class="subtle" role="status"></p>
-            <div id="csv-news-results"></div>
           </section>
           <form id="public-news-form">
             <label for="report-service">公開品牌名稱</label>
             <input id="report-service" type="text" list="public-brand-options" maxlength="60" required autocomplete="off" placeholder="例如 World Gym 或 Netflix">
             <datalist id="public-brand-options"></datalist>
             <p id="public-news-note" class="subtle">查詢只會送出你確認的公開品牌與固定關鍵字。請勿填入姓名、帳號或帳單描述。</p>
-            <button type="submit" class="button button-secondary">查退訂與扣款新聞</button>
+            <div class="terms-actions">
+              <button type="submit" class="button button-secondary">即時搜尋公開新聞</button>
+              <button id="csv-news-cancel" type="button" class="button button-secondary" hidden>停止查詢</button>
+            </div>
           </form>
-          <p class="subtle">使用 Google 新聞可取得的標題，以品牌和關鍵字篩選。各篇的分類是查核線索，詳細情況請開啟原始報導。</p>
+          <p class="subtle">每次搜尋都會連線查詢 Google 新聞的台灣與美國版，涵蓋退訂、收費、續訂、退款、漲價、會員方案與消費爭議。分類依新聞標題判斷，詳細情況請開啟原始報導。</p>
+          <p id="csv-news-status" class="subtle" role="status"></p>
           <div id="public-report-results" aria-live="polite"></div>
+          <section id="public-news-summary" class="terms-finding" aria-labelledby="public-news-summary-title" hidden>
+            <h3 id="public-news-summary-title">AI 新聞摘要</h3>
+            <div id="public-news-summary-content" aria-live="polite"></div>
+          </section>
         </section>
       <section class="panel source-tools" id="consumer-rights" data-terms-panel="consumer-rights" aria-labelledby="consumer-rights-title" hidden>
         <h2 id="consumer-rights-title" tabindex="-1">台灣消費規定與申訴管道</h2>

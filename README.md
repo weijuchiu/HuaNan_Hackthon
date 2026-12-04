@@ -35,6 +35,10 @@ SubSight 協助使用者從交易紀錄中整理疑似訂閱與固定支出，�
 
 以 `OLLAMA_NO_CLOUD=1` 啟動本機 Ollama，並在啟動網站的環境設定 `SUBSIGHT_LOCAL_REWRITE_MODEL` 為已下載模型的完整名稱。改寫介面只連到 `127.0.0.1:11434`。日期、金額、帳單識別與憑證行由瀏覽器保留，其餘文字才交給模型。尚未設定模型時，可以用內建語氣規則預覽常見的強硬、精簡或禮貌改寫。
 
+### 公開新聞 AI 摘要
+
+啟動前設定環境變數 `GEMINI_API_KEY`，即可優先以 Gemini 產生摘要。預設模型為 `gemini-3.6-flash`，可用 `SUBSIGHT_GEMINI_MODEL` 指定其他支援結構化輸出的 Gemini 模型。只有本次搜尋取得的公開新聞標題與來源編號會傳送給 Gemini，金鑰由後端讀取。Gemini 尚未設定或暫時無法使用時，頁面會依新聞分類顯示帶來源的主題整理。
+
 ### Windows PowerShell
 
 ```powershell

@@ -158,9 +158,9 @@ function setupTermsWorkspace(subscriptionList) {
   window.addEventListener("pagehide", clearContracts);
   setupOfficialTerms();
   const updateTermsSearch = setupTermsSearch();
-  setupPublicNews(subscriptionList);
+  const updateSubscriptionNews = setupPublicNews(subscriptionList);
   return {
-    updateSubscriptionNews: setupSubscriptionNews(),
+    updateSubscriptionNews,
     updateTermsSubscriptions(subscriptions) {
       const grouped = new Map();
       for (const item of subscriptions) {
@@ -527,19 +527,25 @@ async function queryPublicNews(brand, signal) {
       body: JSON.stringify({brand}),
     });
     const data = await response.json();
-    return response.ok ? {articles: data.articles, error: "", searchLink: true}
+    return response.ok ? {articles: data.articles, fetchedAt: data.fetched_at, partial: data.partial,
+        summarySignature: data.summary_signature, error: "", searchLink: true}
       : {articles: [], error: data.error || "目前無法取得即時新聞。", searchLink: response.status === 502};
   } catch (error) {
     return {articles: [], error: error.message, searchLink: false};
   }
 }
 
-function renderNewsMatches(brand, {articles, error, searchLink}) {
-  const url = `https://news.google.com/search?q=${encodeURIComponent(`"${brand}" (退訂 OR 解約 OR 扣款 OR 付款失敗) when:90d`)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
-  return `${error ? `<p>${escapeHtml(error)}</p>` : articles.length ? articles.map(article => `<article class="terms-finding">
+function renderNewsMatches(brand, {articles, fetchedAt, partial, error, searchLink}) {
+  const url = `https://news.google.com/search?q=${encodeURIComponent(`"${brand}" (退訂 OR 訂閱 OR 扣款 OR 退款 OR 漲價 OR subscription OR billing OR refund) when:90d`)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+  const fetched = fetchedAt ? new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei", dateStyle: "medium", timeStyle: "short"
+  }).format(new Date(fetchedAt)) : "";
+  return `${fetched ? `<p class="subtle">查詢時間 <time datetime="${escapeHtml(fetchedAt)}">${escapeHtml(fetched)}（台灣時間）</time></p>` : ""}
+    ${partial ? '<p class="subtle">部分新聞來源暫時未回應，以下顯示已取得的結果。</p>' : ""}
+    ${error ? `<p>${escapeHtml(error)}</p>` : articles.length ? articles.map(article => `<article class="terms-finding">
     <strong><a href="${escapeHtml(article.url)}" target="_blank" rel="noreferrer">${escapeHtml(article.title)}</a></strong>
     <p>${escapeHtml(article.date)} · ${escapeHtml(article.publisher)} · ${escapeHtml(article.topics.join("、"))}</p></article>`).join("")
-    : "<p>本次新聞來源中無符合品牌與問題關鍵字的標題。</p>"}
+    : "<p>這次未找到相關報導。可試用品牌別名，或開啟 Google 新聞繼續搜尋。</p>"}
     ${searchLink ? `<p><a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">開啟 Google 新聞搜尋 ↗</a></p>` : ""}`;
 }
 
@@ -559,92 +565,221 @@ function newsWindowLabel(when = new Date()) {
   return `${first.toISOString().slice(0, 10)} 至 ${when.toISOString().slice(0, 10)}（UTC）`;
 }
 
-function setupSubscriptionNews() {
+function renderNewsSummary(content, points, articles, note) {
+  const list = document.createElement("ul");
+  for (const point of points) {
+    const item = document.createElement("li");
+    item.append(point.text);
+    for (const index of point.sources) {
+      const article = articles[index - 1];
+      const link = document.createElement("a");
+      link.href = article.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = "[" + index + "]";
+      link.setAttribute("aria-label", "來源 " + index + "：" + article.title);
+      item.append(" ", link);
+    }
+    list.append(item);
+  }
+  const detail = document.createElement("p");
+  detail.className = "subtle";
+  detail.textContent = note;
+  content.replaceChildren(list, detail);
+}
+
+function groupNewsHeadlines(articles) {
+  const topics = new Map();
+  articles.forEach((article, index) => {
+    const topic = article.topics[0];
+    const sources = topics.get(topic) || [];
+    sources.push(index + 1);
+    topics.set(topic, sources);
+  });
+  return [...topics].sort((a, b) => b[1].length - a[1].length).slice(0, 3)
+    .map(([topic, sources]) => ({text: topic + "（" + sources.length + " 則）", sources: sources.slice(0, 2)}));
+}
+
+async function showNewsSummary(heading, content, {articles, summarySignature}, signal) {
+  heading.textContent = "AI 新聞摘要";
+  content.textContent = "正在整理本次搜尋的新聞標題…";
+  try {
+    const response = await fetch("/api/public-news/summary", {
+      method: "POST", headers: {"Content-Type": "application/json"}, signal,
+      body: JSON.stringify({titles: articles.map(article => article.title), signature: summarySignature}),
+    });
+    if (!response.ok) throw new Error("News summary unavailable");
+    const {points} = await response.json();
+    if (signal.aborted) return;
+    heading.textContent = "Gemini 新聞摘要";
+    renderNewsSummary(content, points, articles, "摘要依本次搜尋的新聞標題整理。詳細資訊請開啟來源。");
+  } catch {
+    if (signal.aborted) return;
+    heading.textContent = "新聞主題整理";
+    renderNewsSummary(content, groupNewsHeadlines(articles), articles,
+      "AI 目前無法產生摘要，這裡依新聞分類列出本次搜尋重點。");
+  }
+}
+
+function publicNewsResult(brand, range, reply) {
+  const historical = Object.hasOwn(cancellationReports, brand) ? cancellationReports[brand] : [];
+  return `<p><strong>${escapeHtml(brand)}</strong> · ${escapeHtml(range)}</p>
+    ${renderNewsMatches(brand, reply)}
+    ${historical.length ? `<details class="terms-finding"><summary>另查已整理的監管紀錄與官方說明</summary>
+      ${historical.map(record => `<p><strong>${escapeHtml(record.type)}</strong> · ${escapeHtml(record.region)}${record.date ? ` · ${escapeHtml(record.date)}` : ""}
+      <br>${escapeHtml(record.summary)} <a href="${escapeHtml(record.url)}" target="_blank" rel="noreferrer">查看來源 ↗</a></p>`).join("")}</details>` : ""}`;
+}
+
+function setupPublicNews(subscriptionList) {
+  const form = document.getElementById("public-news-form");
+  const input = document.getElementById("report-service");
+  const result = document.getElementById("public-report-results");
+  const summary = document.getElementById("public-news-summary");
+  const summaryHeading = document.getElementById("public-news-summary-title");
+  const summaryContent = document.getElementById("public-news-summary-content");
+  const note = document.getElementById("public-news-note");
+  const initialNote = note.textContent;
+  const button = form.querySelector('button[type="submit"]');
+  const options = document.getElementById("public-brand-options");
   const run = document.getElementById("csv-news-run");
   const cancel = document.getElementById("csv-news-cancel");
   const scope = document.getElementById("csv-news-scope");
   const status = document.getElementById("csv-news-status");
-  const result = document.getElementById("csv-news-results");
   const choices = document.getElementById("news-brand-choices");
   const confirmation = document.getElementById("news-confirmation");
   const skippedList = document.getElementById("news-skipped");
   const selection = () => [...choices.querySelectorAll("input:checked")].map(box => box.value);
-  let request = null;
+  for (const brand of [...publicNewsBrands].sort()) options.append(new Option(brand));
+  let newsRequest = null;
+  let batchRunning = false;
 
   function updateSelection() {
     const selected = selection();
-    run.disabled = Boolean(request) || !selected.length;
-    cancel.hidden = !request;
-    for (const box of choices.querySelectorAll("input")) box.disabled = Boolean(request);
+    run.disabled = batchRunning || !selected.length;
+    cancel.hidden = !batchRunning;
+    for (const box of choices.querySelectorAll("input")) box.disabled = batchRunning;
     confirmation.textContent = selected.length ? `將送出 ${selected.length} 個公開品牌及固定關鍵字 · ${selected.join("、")}`
       : "請先勾選你要查詢的公開品牌。";
   }
-  choices.addEventListener("change", updateSelection);
-  function stop() {
-    request?.abort();
-    request = null;
+
+  function endSearch() {
+    newsRequest?.abort();
+    newsRequest = null;
+    batchRunning = false;
+    button.disabled = false;
     updateSelection();
   }
-  cancel.addEventListener("click", () => {
-    stop();
-    for (const title of result.querySelectorAll("summary[data-pending]")) {
-      title.textContent = `${title.dataset.pending} · 已停止`;
-      delete title.dataset.pending;
+
+  function clearNews() {
+    endSearch();
+    status.textContent = "";
+    result.replaceChildren();
+    summary.hidden = true;
+    summaryContent.replaceChildren();
+    note.textContent = initialNote;
+  }
+
+  async function searchSingle(brand, range, request) {
+    result.textContent = `正在向 Google 新聞查詢 ${brand} 近 90 天的公開報導…`;
+    button.disabled = true;
+    const reply = await queryPublicNews(brand, request.signal);
+    if (request.signal.aborted) return;
+    button.disabled = false;
+    result.innerHTML = publicNewsResult(brand, range, reply);
+    if (reply.articles.length) {
+      summary.hidden = false;
+      await showNewsSummary(summaryHeading, summaryContent, reply, request.signal);
     }
-    status.textContent += " 已停止查詢，保留已完成的結果。";
-  });
-  window.addEventListener("pagehide", stop);
-  run.addEventListener("click", async () => {
-    const queue = selection();
-    if (!queue.length || request) return;
-    const active = new AbortController();
-    const range = newsWindowLabel();
-    const slots = queue.map(brand => {
+  }
+
+  async function searchBatch(brands, range, request) {
+    const entries = brands.map(brand => {
       const entry = document.createElement("details");
       const title = document.createElement("summary");
       title.textContent = `${brand} · 等待查詢`;
       title.dataset.pending = brand;
       entry.className = "terms-finding";
       entry.append(title);
-      return entry;
+      return {brand, entry, title};
     });
-    request = active;
-    updateSelection();
-    result.replaceChildren(...slots);
+    result.replaceChildren(...entries.map(({entry}) => entry));
     let next = 0, completed = 0, failed = 0;
-    const byTopic = new Map();
-    const progress = () => {
-      const breakdown = [...byTopic].map(([topic, count]) => `${topic} ${count} 則`).join(" · ");
-      status.textContent = `${range} · 已查 ${completed}／${queue.length} 個品牌 · ${failed} 個查詢失敗。` +
-        (breakdown ? ` ${breakdown}。` : completed === queue.length && failed < completed ? " 本次來源未找到符合標題。" : "");
+    const updateProgress = () => {
+      status.textContent = `${range} · 已查 ${completed}／${brands.length} 個品牌 · ${failed} 個查詢失敗。`;
     };
     async function checkNext() {
-      while (next < queue.length && !active.signal.aborted) {
-        const index = next++;
-        const brand = queue[index];
-        const reply = await queryPublicNews(brand, active.signal);
-        if (active.signal.aborted) return;
+      while (next < entries.length && !request.signal.aborted) {
+        const {brand, entry, title} = entries[next++];
+        const reply = await queryPublicNews(brand, request.signal);
+        if (request.signal.aborted) return;
         completed++;
         if (reply.error) failed++;
-        else for (const article of reply.articles) {
-          for (const topic of article.topics) byTopic.set(topic, (byTopic.get(topic) || 0) + 1);
-        }
         const label = reply.error ? "查詢失敗" : reply.articles.length ? `${reply.articles.length} 則報導` : "未找到相關報導";
-        const title = slots[index].querySelector("summary");
         title.textContent = `${brand} · ${label}`;
         delete title.dataset.pending;
-        slots[index].insertAdjacentHTML("beforeend", renderNewsMatches(brand, reply));
-        slots[index].open = reply.articles.length > 0;
-        progress();
+        entry.insertAdjacentHTML("beforeend", renderNewsMatches(brand, reply));
+        entry.open = reply.articles.length > 0;
+        updateProgress();
       }
     }
-    progress();
+    updateProgress();
     await Promise.all([checkNext(), checkNext()]);
-    if (request === active) stop();
+  }
+
+  async function lookUp(brands, fromBatch = false) {
+    clearNews();
+    if (!brands.length) return;
+    const request = new AbortController();
+    const range = newsWindowLabel();
+    newsRequest = request;
+    batchRunning = fromBatch;
+    updateSelection();
+    if (fromBatch) {
+      input.value = brands.length === 1 ? brands[0] : "";
+      if (brands.length > 1) note.textContent = `已帶入 ${brands.length} 個公開品牌，下方會依品牌顯示結果。`;
+      input.focus({preventScroll: true});
+      form.scrollIntoView({block: "center"});
+    }
+    if (brands.length === 1) await searchSingle(brands[0], range, request);
+    else await searchBatch(brands, range, request);
+    if (newsRequest === request) endSearch();
+  }
+
+  input.addEventListener("input", clearNews);
+  choices.addEventListener("change", updateSelection);
+  run.addEventListener("click", () => lookUp(selection(), true));
+  cancel.addEventListener("click", () => {
+    endSearch();
+    for (const title of result.querySelectorAll("summary[data-pending]")) {
+      title.textContent = `${title.dataset.pending} · 已停止`;
+      delete title.dataset.pending;
+    }
+    if (!result.children.length) result.replaceChildren();
+    if (summaryHeading.textContent === "AI 新聞摘要") summary.hidden = true;
+    status.textContent += " 已停止查詢，保留已完成的結果。";
+  });
+  window.addEventListener("pagehide", () => {
+    clearNews();
+    input.value = "";
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const brand = input.value.trim();
+    lookUp(brand ? [brand] : []);
+  });
+  subscriptionList.addEventListener("click", event => {
+    const link = event.target.closest("[data-public-report-brand]");
+    if (!link) return;
+    clearNews();
+    input.value = link.dataset.publicReportBrand;
+    if (input.value) {
+      note.textContent = "已帶入公開品牌名稱。確認後可按下方按鈕查詢。";
+      input.focus();
+    } else note.textContent = "請填入此商家的公開品牌名稱，再開始查詢。";
   });
 
   return analysis => {
-    stop();
+    if (batchRunning) clearNews();
     const {brands, skipped} = subscriptionNewsScope(analysis);
     choices.replaceChildren(...brands.map(brand => {
       const label = document.createElement("label");
@@ -662,72 +797,8 @@ function setupSubscriptionNews() {
     document.getElementById("news-skipped-list").textContent = skipped.length
       ? `${skipped.join("、")}。這些名稱未確認為可批次查詢的公開品牌，可自行確認公開名稱後單查。` : "";
     updateSelection();
-    status.textContent = "";
-    result.replaceChildren();
     scope.textContent = !analysis?.subscriptions ? "先分析帳單或載入範例。"
       : brands.length ? `可查詢 ${brands.length} 個公開品牌。`
       : "本次資料沒有可自動查詢的已知公開品牌。可在下方輸入商家的公開名稱。";
   };
-}
-
-function setupPublicNews(subscriptionList) {
-  const form = document.getElementById("public-news-form");
-  const input = document.getElementById("report-service");
-  const result = document.getElementById("public-report-results");
-  const note = document.getElementById("public-news-note");
-  const initialNote = note.textContent;
-  const button = form.querySelector("button");
-  const options = document.getElementById("public-brand-options");
-  for (const brand of [...publicNewsBrands].sort()) options.append(new Option(brand));
-  let newsRequest = null;
-
-  function clearNews() {
-    newsRequest?.abort();
-    newsRequest = null;
-    result.replaceChildren();
-    note.textContent = initialNote;
-    button.disabled = false;
-  }
-  input.addEventListener("input", clearNews);
-  window.addEventListener("pagehide", () => {
-    clearNews();
-    input.value = "";
-  });
-
-  async function lookUp() {
-    clearNews();
-    const brand = input.value.trim();
-    if (!brand) return;
-    const request = new AbortController();
-    const range = newsWindowLabel();
-    newsRequest = request;
-    button.disabled = true;
-    result.textContent = `正在查詢 ${brand} 的近 90 天公開新聞…`;
-    const reply = await queryPublicNews(brand, request.signal);
-    if (request.signal.aborted) return;
-    newsRequest = null;
-    button.disabled = false;
-    const historical = Object.hasOwn(cancellationReports, brand) ? cancellationReports[brand] : [];
-    result.innerHTML = `<p><strong>${escapeHtml(brand)}</strong> · ${range}</p>
-      ${renderNewsMatches(brand, reply)}
-      ${historical.length ? `<details class="terms-finding"><summary>另查已整理的監管紀錄與官方說明</summary>
-        ${historical.map(record => `<p><strong>${escapeHtml(record.type)}</strong> · ${escapeHtml(record.region)}${record.date ? ` · ${escapeHtml(record.date)}` : ""}
-        <br>${escapeHtml(record.summary)} <a href="${escapeHtml(record.url)}" target="_blank" rel="noreferrer">查看來源 ↗</a></p>`).join("")}</details>` : ""}`;
-  }
-
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    lookUp();
-  });
-  subscriptionList.addEventListener("click", event => {
-    const link = event.target.closest("[data-public-report-brand]");
-    if (!link) return;
-    clearNews();
-    input.value = link.dataset.publicReportBrand;
-    if (input.value) {
-      note.textContent = "已帶入公開品牌名稱。確認後可按下方按鈕查詢。";
-      input.focus();
-    }
-    else note.textContent = "請填入此商家的公開品牌名稱，再開始查詢。";
-  });
 }

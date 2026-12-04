@@ -7,7 +7,8 @@ from zipfile import ZipFile
 
 from contract_documents import extract_contract
 from official_terms import _fetch_notion, _netflix_sections
-from public_news import parse_news_feed, public_brand
+from public_news import parse_news_feed, public_brand, search_public_news
+from public_news_summary import NewsModelUnavailable, sign_news_titles, summarize_news
 
 
 class ContractDocumentsAndNewsTests(unittest.TestCase):
@@ -72,3 +73,69 @@ class ContractDocumentsAndNewsTests(unittest.TestCase):
         for private in ("person@example.com", "0999-555-111", "https://example.com"):
             with self.subTest(value=private), self.assertRaises(ValueError):
                 public_brand(private)
+
+    def test_live_news_keeps_a_successful_edition_and_matches_brand_aliases(self):
+        feed = b"""<rss><channel>
+            <item><title>Disney Plus subscription price increases</title>
+              <pubDate>Fri, 27 Nov 2026 12:00:00 GMT</pubDate>
+              <link>https://example.com/prices</link></item>
+            <item><title>Disney Plus launches a new show</title>
+              <pubDate>Fri, 27 Nov 2026 12:00:00 GMT</pubDate>
+              <link>https://example.com/show</link></item>
+            <item><title>Disney+ payment failed</title>
+              <pubDate>Thu, 26 Nov 2026 12:00:00 GMT</pubDate>
+              <link>https://example.com/failed</link></item>
+        </channel></rss>"""
+
+        def fetch(request, timeout):
+            if "gl=TW" in request.full_url:
+                raise TimeoutError()
+            self.assertIn("gl=US", request.full_url)
+            return BytesIO(feed)
+
+        now = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        with patch("public_news.urlopen", side_effect=fetch) as network:
+            with patch("public_news.datetime") as clock:
+                clock.now.return_value = now
+                result = search_public_news("disney+")
+
+        self.assertEqual(network.call_count, 2)
+        self.assertTrue(result["partial"])
+        self.assertEqual(result["fetched_at"], now.isoformat())
+        self.assertEqual([row["topics"] for row in result["articles"]],
+                         [["扣款或付款失敗"], ["訂閱收費、續訂與退款"]])
+
+    def test_gemini_uses_only_signed_titles_and_rejects_invalid_summaries(self):
+        titles = ["Disney+ 英國方案價格變動", "Disney+ 美國無廣告方案調至 21.49 美元"]
+        payload = {"titles": titles, "signature": sign_news_titles(titles)}
+        duplicates = [
+            {"text": "價格調整影響用戶數量", "sources": [1]},
+            {"text": "價格調整影響用戶數量。", "sources": [2]},
+        ]
+        unsupported = {"text": "Disney+ 台灣方案調至 21.49 美元。", "sources": [1]}
+        supported = {"text": "Disney+ 美國無廣告方案調至 21.49 美元。", "sources": [2, 2]}
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}):
+            with patch("public_news_summary._generate_with_gemini", return_value=duplicates) as gemini:
+                with self.assertRaises(ValueError):
+                    summarize_news({**payload, "titles": ["未經新聞搜尋驗證的資料"]})
+                gemini.assert_not_called()
+                with self.assertRaises(NewsModelUnavailable):
+                    summarize_news(payload)
+            with patch("public_news_summary._generate_with_gemini", return_value=[unsupported, supported]) as gemini:
+                self.assertEqual(summarize_news(payload), {
+                    "points": [{**supported, "sources": [2]}]
+                })
+                gemini.assert_called_once_with([
+                    {"id": 1, "title": titles[0]}, {"id": 2, "title": titles[1]}
+                ], "test-key")
+            with patch("public_news_summary._generate_with_gemini", return_value=[
+                {"text": "未列出的來源", "sources": [3]}
+            ]), self.assertRaises(NewsModelUnavailable):
+                summarize_news(payload)
+
+    def test_missing_gemini_key_does_not_generate_an_ai_summary(self):
+        with patch.dict("os.environ", {"GEMINI_API_KEY": ""}):
+            with patch("public_news_summary._generate_with_gemini") as gemini:
+                with self.assertRaises(NewsModelUnavailable):
+                    summarize_news({"titles": ["Disney+ 訂閱方案價格變動"]})
+                gemini.assert_not_called()
